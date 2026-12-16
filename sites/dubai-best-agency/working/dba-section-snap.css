@@ -1,28 +1,30 @@
 /* ==========================================================================
-   dba-section-snap.css  —  Dubai Best Agency
-   SITE-WIDE RULE (see /CLAUDE.md): sections glide into the previous / next
-   section when scrolling. Kept in its OWN file so it can be turned off by
-   removing one <link>, independent of dba-overrides.css.
+   dba-section-snap.css  —  Dubai Best Agency          *** EXPERIMENTAL / OFF ***
+   Goal (project rule, see /CLAUDE.md): sections glide into the previous /
+   next section when scrolling. This file is the native CSS scroll-snap
+   attempt. It is NOT part of the default delivery: do not link it unless
+   you have tried it on a real mouse, trackpad and phone.
 
-   Mechanism: native CSS scroll-snap, `proximity` (never `mandatory`).
-   Why proximity:   `mandatory` trapped users inside the tall property list
-                    in testing (the next snap point is ~900px away).
-   Why not tall sections: a section taller than the screen is NOT a snap
-                    point (.dba-market below); it scrolls freely inside.
-   Known trait:     snapping is magnetic. Tiny scrolls (≲250px) close to a
-                    snap point settle back to it; deliberate scrolls pass.
-   Reduced motion:  off for people who asked for it.
-   Opt out of one section: add data-snap="off".
+   What testing showed (Chromium, wheel notches of 100px):
+   - `mandatory`: traps users inside the tall property list.
+   - `proximity` with header/hero as snap points: a normal mouse wheel can
+     NOT scroll away from the hero at all (page looks frozen).
+   - `proximity` without header/hero (this file): desktop reaches the end,
+     but on phone widths small scrolls still settle back at snap points
+     further down the page.
+   Snapping is magnetic: small scrolls near a snap point return to it.
+
+   Kept in its own file so it can never affect dba-overrides.css.
+   Off for reduced motion. A section can opt out with data-snap="off".
    ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-snap-type: y proximity; }
 }
 
-/* Snap points = header, hero, and every section that fits on one screen. */
-.dba-home :is(.zen-nav, main > section, .dba-footer):not([data-snap="off"]) {
+/* Snap points: sections that fit on one screen. The header and hero are NOT
+   snap points (they froze the page). The filtered property list (.dba-market)
+   is taller than the screen, so it is excluded too. Exclusions live INSIDE
+   the selector so they can never lose a specificity fight. */
+.dba-home :is(main > section, .dba-footer):not(.zen-hero):not(.dba-market):not([data-snap="off"]) {
   scroll-snap-align: start;
 }
-
-/* Taller than the screen on every device (the filtered property list):
-   no snap point, so it can never trap the scroll. */
-.dba-home .dba-market { scroll-snap-align: none; }

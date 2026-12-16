@@ -1,21 +1,14 @@
 /* ==========================================================================
-   section-snap.template.css  —  copy to sites/<site>/working/<prefix>-section-snap.css
-   SITE-WIDE RULE: sections glide into the previous / next section on scroll.
-   Native CSS scroll-snap, `proximity` (NEVER `mandatory`: it traps users in
-   tall sections). Separate file so it can be removed with one <link>.
-
-   Adapt only the two selector lists below, then run
-   `node shared/tools/check-scroll-snap.js <preview.html>` (see /CLAUDE.md).
+   section-snap.template.css  —  EXPERIMENTAL, off by default.
+   Copy to sites/<site>/working/<prefix>-section-snap.css only to TRY it.
+   Native CSS scroll-snap is magnetic: small scrolls (a 100px mouse notch)
+   near a snap point settle back to it. Findings are in /CLAUDE.md.
+   Never `mandatory`. Never make the header/hero a snap point.
+   Put exclusions INSIDE the selector with :not() (specificity!).
    ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-snap-type: y proximity; }
 }
-
-/* 1) Snap points: the site's header/hero and every top-level section. */
-PAGE_ROOT :is(HEADER, MAIN > section, FOOTER):not([data-snap="off"]) {
+PAGE_ROOT :is(MAIN > section, FOOTER):not(HERO_SECTION):not(.TALL_SECTION):not([data-snap="off"]) {
   scroll-snap-align: start;
 }
-
-/* 2) Sections that are taller than a phone screen (long lists, grids):
-      NOT snap points, so the scroll can never be trapped inside them. */
-PAGE_ROOT .TALL_SECTION { scroll-snap-align: none; }
