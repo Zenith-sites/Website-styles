@@ -212,12 +212,12 @@
 
 /* 9b. Property section on one screen (desktop AND tablet, screen at least 760px tall).
        Compact controls + page selector moved up into the toolbar; the cards fill the
-       remaining height. Desktop (≥1100px): 2 rows of 3 vertical cards. Tablet (701–1099px):
+       remaining height. Needs ≥760px of screen height (≥860px for portrait tablets ≤920px wide). Desktop (≥1100px): 2 rows of 3 vertical cards. Tablet (701–1099px):
        3 rows of 2 horizontal cards (photo left, text right).
        Shorter screens keep the natural, taller layout (the glide script then scrolls
        inside the section normally), and so does a filtered/sorted view with 9 cards
        (3 rows on desktop, 5 on tablet) — that content simply does not fit one screen. */
-@media (min-width: 701px) and (min-height: 760px) {
+@media (min-width: 921px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 860px) {
   .dba-home .dba-market {
     min-height: 100svh; padding-block: 22px 20px;
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
@@ -261,7 +261,7 @@
   .dba-home .dba-market .dba-section-title p { display: none; }     /* short screens: drop the sub-heading to save a line */
 }
 /* tablet: compact controls (one row of filters, short title) + 2 columns x 3 rows of horizontal cards */
-@media (min-width: 701px) and (max-width: 1099px) and (min-height: 760px) {
+@media (min-width: 921px) and (max-width: 1099px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 860px) {
   .dba-home .dba-market { padding-block: 14px 12px; row-gap: 8px; }
   .dba-home .dba-market > .dba-section-title { flex-wrap: nowrap; }
   .dba-home .dba-market .dba-section-title h2 { font-size: 26px; letter-spacing: -.8px; white-space: nowrap; }
