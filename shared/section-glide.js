@@ -13,6 +13,7 @@
  *   - touch (phones/tablets) stays 100% native — the script only reacts to
  *     wheel and keyboard
  *   - trackpad momentum is absorbed: one gesture = one section
+ *   - in-page links (#section) glide to the section start (below a sticky header)
  *   - ignored inside <dialog>/modals, selects, inputs, scrollable inner boxes,
  *     with Ctrl (zoom), and under prefers-reduced-motion
  *   - opt-out for any element / subtree: data-glide="off"
@@ -50,17 +51,25 @@
   }
 
   // Stops: one per section; the first stop absorbs everything above it (header) and starts at 0.
+  // top    = scroll position that shows the section's start just below a sticky header
+  // docTop / bottom = the section's extent in the document
   function stops() {
     var off = headerH(), list = [];
     var nodes = document.querySelectorAll(SELECTOR);
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el.closest('[data-glide="off"]') || !el.offsetHeight) continue;
-      var r = el.getBoundingClientRect();
-      list.push({ el: el, top: r.top + y() - off, bottom: r.bottom + y() });
+      var r = el.getBoundingClientRect(), dt = r.top + y();
+      list.push({ el: el, top: dt - off, docTop: dt, bottom: r.bottom + y() });
     }
     if (list.length && list[0].top < vh() * 0.25) list[0].top = 0;
     return { list: list, view: vh() - off, off: off };
+  }
+
+  // A section is "tall" when it cannot be fully shown at once (below the sticky header).
+  function isTall(s, i) {
+    var st = s.list[i];
+    return i === 0 && st.top === 0 ? st.bottom > vh() + EDGE : st.bottom - st.docTop > s.view + EDGE;
   }
 
   function current(s) {            // index of the stop containing the viewport top
@@ -76,20 +85,27 @@
     var i = current(s), cur = s.list[i], pos = y(), view = s.view;
     if (dir > 0) {
       if (pos >= maxScroll() - EDGE) return null;
-      var tall = cur.bottom - cur.top > view + EDGE;
-      if (tall && cur.bottom > pos + s.off + view + EDGE) return null;   // still inside a tall section: native
+      if (isTall(s, i) && cur.bottom > pos + vh() + EDGE) return null;   // still inside a tall section: native
       if (i === s.list.length - 1) return maxScroll();
       return Math.min(s.list[i + 1].top, maxScroll());
     }
     if (pos <= EDGE) return null;
     if (pos > cur.top + EDGE) {                                         // mid-section
-      if (cur.bottom - cur.top > view + EDGE) return null;               // tall section: native until its top
+      if (isTall(s, i)) return null;                                     // tall section: native until its top
       return Math.max(cur.top, 0);
     }
     if (i === 0) return 0;
-    var p = s.list[i - 1], pTall = p.bottom - p.top > view + EDGE;
+    var p = s.list[i - 1];
     // coming back from below into a tall section: land on its bottom part, then scroll natively
-    return Math.max(0, pTall ? Math.max(p.top, p.bottom - s.off - view) : p.top);
+    return Math.max(0, isTall(s, i - 1) ? Math.max(p.top, p.bottom - vh()) : p.top);
+  }
+
+  // Scroll position that shows `el` (a section, or something inside one) at the start of its section.
+  function topFor(el) {
+    var s = stops(), sec = null;
+    for (var i = 0; i < s.list.length; i++) if (s.list[i].el === el || s.list[i].el.contains(el)) { sec = s.list[i]; break; }
+    var to = sec ? sec.top : el.getBoundingClientRect().top + y() - s.off;
+    return Math.max(0, Math.min(to, maxScroll()));
   }
 
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -134,16 +150,18 @@
     var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * vh() : e.deltaY;
     if (Math.abs(e.deltaX) > Math.abs(dy) || dy === 0) return;
     var dir = dy > 0 ? 1 : -1, now = performance.now();
-    if (ignoreTarget(e.target, dir)) return;
 
+    // Gesture bookkeeping comes BEFORE the target check: while a glide runs, the element under a still pointer changes
+    // (a <select> may pass under it); those events must neither leak to native scrolling nor hide the gesture's rhythm.
     var gap = now - lastWheel; lastWheel = now;
     if (gap > QUIET_MS) { acc = 0; lockUntilQuiet = false; }   // a new gesture begins
-    if (anim) { e.preventDefault(); return; }                   // swallow input while gliding
+    if (anim) { if (e.cancelable) e.preventDefault(); return; } // swallow input while gliding
     if (lockUntilQuiet) {
       // momentum tail of the previous gesture: swallow — unless the user clearly starts a new strong notch after the glide settled
       if (now - glideEnd > 500 && Math.abs(dy) >= 80 && gap > 40) lockUntilQuiet = false;
       else { e.preventDefault(); return; }
     }
+    if (ignoreTarget(e.target, dir)) return;
     if (dir !== accDir) { acc = 0; accDir = dir; }
     acc += dy;
     var to = target(dir);
@@ -168,9 +186,35 @@
     glideTo(to);
   }
 
+  // In-page links (#section): glide to the section instead of jumping, keep the URL hash, move focus for keyboard/screen-reader users.
+  function samePage(a) {
+    if (!a.hash || a.hash.length < 2) return false;
+    var raw = a.getAttribute('href') || '';
+    if (raw.charAt(0) === '#') return true;
+    return a.origin === location.origin && a.pathname === location.pathname;
+  }
+  function onClick(e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+    if (!a || a.target === '_blank' || !samePage(a)) return;
+    var id = decodeURIComponent(a.hash.slice(1)), el = document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    var to = topFor(el);
+    if (reduce.matches) window.scrollTo({ top: to, left: 0, behavior: 'instant' }); else glideTo(to);
+    try { history.pushState(null, '', '#' + id); } catch (err) { /* sandboxed frames may refuse */ }
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', onClick);
+  window.addEventListener('load', function () {      // landing with a #hash: put the section at its start
+    var id = location.hash && decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
+    if (el) window.scrollTo({ top: topFor(el), left: 0, behavior: 'instant' });
+  });
+
   window.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('keydown', onKey);
   ['touchstart', 'mousedown'].forEach(function (n) { window.addEventListener(n, cancel, { passive: true }); });
 
-  window.__sectionGlide = { target: target, stops: stops, glideTo: glideTo, cancel: cancel };
+  window.__sectionGlide = { target: target, stops: stops, glideTo: glideTo, cancel: cancel, topFor: topFor, current: function () { return current(stops()); } };
 })();

@@ -156,6 +156,13 @@
   });
   dialog.addEventListener('close', function () { dialog.innerHTML = ''; });
 
+  // The saved page has absolute links (https://dubaibestagency.com/#section); on the real site they are
+  // in-page links. Make them in-page here too so the menu works inside the preview.
+  Array.prototype.forEach.call(document.querySelectorAll('a[href*="dubaibestagency.com/"]'), function (a) {
+    var m = a.getAttribute('href').match(/^https:\/\/dubaibestagency\.com\/(?:\?[^#]*)?(#[\w-]+)$/);
+    if (m && document.getElementById(m[1].slice(1))) a.setAttribute('href', m[1]);
+  });
+
   render();
   document.documentElement.setAttribute('data-preview-app', 'on');
 })();

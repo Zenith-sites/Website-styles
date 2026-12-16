@@ -192,17 +192,19 @@
       Phones (≤ 700px) keep natural heights.
       100svh = the visible viewport height (browser toolbars excluded).
    -------------------------------------------------------------------------- */
-.dba-home { --dba-header-h: 88px; --dba-footer-h: 94px; }
+.dba-home {
+  --dba-header-h: 64px; --dba-footer-h: 94px;
+  --dba-screen: calc(100svh - var(--dba-header-h));      /* what is visible below the sticky header */
+}
 @media (min-width: 701px) {
-  .dba-home .zen-nav { height: var(--dba-header-h); min-height: 0; padding-block: 0; }
-  .dba-home .zen-hero { min-height: calc(100svh - var(--dba-header-h)); }
+  .dba-home .zen-hero { min-height: var(--dba-screen); }
   .dba-home :is(.dba-opportunities, .dba-partners) {
-    min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+    min-height: var(--dba-screen); display: flex; flex-direction: column; justify-content: center;
   }
-  .dba-home .dba-about { min-height: 100svh; align-content: center; padding-block: 48px; }
+  .dba-home .dba-about { min-height: var(--dba-screen); align-content: center; padding-block: 48px; }
   .dba-home .dba-member {
     /* last screen = member call-to-action + footer */
-    min-height: calc(100svh - var(--dba-footer-h) - 48px); margin-block: 24px;
+    min-height: calc(var(--dba-screen) - var(--dba-footer-h) - 48px); margin-block: 24px;
     flex-direction: column; justify-content: center; align-items: center; text-align: center;
   }
   .dba-home .dba-footer { margin-top: 0; }
@@ -210,16 +212,16 @@
   .dba-home .dba-partners .dba-section-title { margin-bottom: 32px; }
 }
 
-/* 9b. Property section on one screen (desktop AND tablet, screen at least 760px tall).
+/* 9b. Property section on one screen (desktop AND tablet, viewport at least 800px tall; 840px for 1100–1339px wide; 760px for landscape tablets 921–1099px; 924px for portrait tablets).
        Compact controls + page selector moved up into the toolbar; the cards fill the
-       remaining height. Needs ≥760px of screen height (≥860px for portrait tablets ≤920px wide). Desktop (≥1100px): 2 rows of 3 vertical cards. Tablet (701–1099px):
+       remaining height. Needs a ≥800px-tall viewport (≥924px for portrait tablets ≤920px wide; the sticky bar takes 64px of it). Desktop (≥1100px): 2 rows of 3 vertical cards. Tablet (701–1099px):
        3 rows of 2 horizontal cards (photo left, text right).
        Shorter screens keep the natural, taller layout (the glide script then scrolls
        inside the section normally), and so does a filtered/sorted view with 9 cards
        (3 rows on desktop, 5 on tablet) — that content simply does not fit one screen. */
-@media (min-width: 921px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 860px) {
+@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px), (min-width: 921px) and (max-width: 1099px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
   .dba-home .dba-market {
-    min-height: 100svh; padding-block: 22px 20px;
+    min-height: var(--dba-screen); padding-block: 14px 14px;
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto auto minmax(0, 1fr); gap: 10px 24px;
     grid-template-areas: "title markets" "filters filters" "rank rank" "toolbar toolbar" "cards cards";
@@ -244,7 +246,7 @@
   .dba-home .dba-market .dba-list-name { margin: 2px 0; font-size: clamp(17px, 1.3vw, 20px); }
   .dba-home .dba-market .dba-terms-row { margin: 6px 0 0; }
 }
-@media (min-width: 1180px) and (min-height: 760px) {
+@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px), (min-width: 921px) and (max-width: 1099px) and (min-height: 760px) {
   /* rank title + guide link stacked on the left, the 4 rank boxes in one row on the right */
   .dba-home .dba-market > .dba-rank-filters { min-height: 44px; }
   .dba-home .dba-market .dba-rank-filters legend { font-size: 13px; margin: 0; }
@@ -252,16 +254,16 @@
   .dba-home .dba-market .dba-rank-grid { clear: none; margin-left: 196px; padding-top: 0; }
 }
 /* desktop cards: photo on top takes whatever height is left after the text */
-@media (min-width: 1100px) and (min-height: 760px) {
+@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) {
   .dba-home .dba-market > .dba-cards { grid-auto-rows: minmax(200px, 1fr); }
   .dba-home .dba-market .dba-photo { flex: 1 1 0; min-height: 60px; aspect-ratio: auto; }
   .dba-home .dba-market .dba-card-body { flex: 0 0 auto; padding: 10px 16px 12px; }
 }
-@media (min-width: 1100px) and (min-height: 760px) and (max-height: 839px) {
+@media (min-width: 1340px) and (min-height: 800px) and (max-height: 879px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) and (max-height: 879px) {
   .dba-home .dba-market .dba-section-title p { display: none; }     /* short screens: drop the sub-heading to save a line */
 }
 /* tablet: compact controls (one row of filters, short title) + 2 columns x 3 rows of horizontal cards */
-@media (min-width: 921px) and (max-width: 1099px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 860px) {
+@media (min-width: 921px) and (max-width: 1099px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
   .dba-home .dba-market { padding-block: 14px 12px; row-gap: 8px; }
   .dba-home .dba-market > .dba-section-title { flex-wrap: nowrap; }
   .dba-home .dba-market .dba-section-title h2 { font-size: 26px; letter-spacing: -.8px; white-space: nowrap; }
@@ -289,4 +291,244 @@
   .dba-home .dba-market .dba-property-meta .dba-area { display: block; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dba-home .dba-market .dba-property-meta .dba-area svg { display: inline-block; vertical-align: -2px; margin-right: 4px; }
   .dba-home .dba-market .dba-property-meta .dba-project { flex: 0 1 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* landscape tablets 760-839px tall (1024x768 iPad): the sticky bar leaves ~700px, so the plan/payment badge
+   stays on ONE line (cut with an ellipsis) to let the 3 card rows shrink */
+@media (min-width: 921px) and (max-width: 1099px) and (min-height: 760px) and (max-height: 839px) {
+  .dba-home .dba-market .dba-terms-row { flex-wrap: nowrap; min-width: 0; }
+  .dba-home .dba-market .dba-payment { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .dba-home .dba-market .dba-facts { flex: none; }
+}
+
+/* --------------------------------------------------------------------------
+   10. Sticky header: the menu stays reachable on every screen.
+       Full-width translucent bar (content stays on the 1240px grid), thin
+       divider, soft shadow that fades in once the page is scrolled.
+       The active section's link is marked by dba-site-ui.js (data-active).
+   -------------------------------------------------------------------------- */
+.dba-home { --dba-ink: #112e3e; --dba-navy: #0b2434; --dba-teal: #236969; --dba-gold: #e1cf9f; --dba-gold-deep: #a8802d; }
+.dba-home { overflow-x: clip; }                                  /* decorative rings may poke past the viewport; clip (not hidden) keeps position:sticky working */
+.dba-home section[id] { scroll-margin-top: calc(var(--dba-header-h) + 8px); }   /* native #anchors (no JS) clear the bar */
+.dba-home .zen-nav {
+  position: sticky; top: 0; z-index: 40;
+  width: 100%; max-width: none; margin: 0;
+  padding-inline: max(24px, calc((100% - 1240px) / 2));
+  height: var(--dba-header-h); min-height: 0; padding-block: 0;
+  background: rgb(255 255 255 / .95);   /* near-opaque: the bar always overlaps the previous section's last 64px, a dark one must not tint it grey */
+  -webkit-backdrop-filter: saturate(1.5) blur(14px); backdrop-filter: saturate(1.5) blur(14px);
+  border-bottom: 1px solid rgb(17 46 62 / .08);
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dba-home .zen-nav { animation: dba-nav-shadow linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
+    @keyframes dba-nav-shadow { from { box-shadow: 0 0 0 rgb(16 44 57 / 0); } to { box-shadow: 0 10px 28px rgb(16 44 57 / .10); } }
+  }
+}
+.dba-home .zen-nav .zenith-official-logo { width: 46px; }
+.dba-home .zen-nav .zenith-portal-name { max-width: none; font-size: 11px; letter-spacing: .16em; }
+.dba-home .zen-nav nav { gap: 26px; align-items: center; }
+.dba-home .zen-nav nav a:not(.zen-portal) { position: relative; }
+.dba-home .zen-nav nav a:not(.zen-portal)::before {            /* active-section marker: a gold line that draws in */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px;
+  background: var(--dba-gold-deep); transform: scaleX(0); transform-origin: left;
+  transition: transform .45s cubic-bezier(.7, 0, .2, 1);
+}
+.dba-home .zen-nav nav a[data-active]::before { transform: scaleX(1); }
+.dba-home .zen-nav nav .zen-portal { padding: 7px 14px; }
+@media (min-width: 701px) and (max-width: 920px) {
+  .dba-home .zen-nav nav { gap: 11px; font-size: 13px; }
+  .dba-home .zen-nav nav .zen-portal { padding: 6px 10px; }
+  .dba-home .zen-nav .zenith-portal-name { display: none; }      /* no room for the name next to 6 links on a tablet; the logo stays */
+}
+@media (max-width: 700px) {
+  /* phone: two slim rows (brand + portal, then a one-line scrollable menu) instead of a 134px wrapped block */
+  .dba-home { --dba-header-h: 86px; }
+  .dba-home .zen-nav { flex-wrap: wrap; align-content: center; gap: 2px 8px; padding-inline: 16px; }
+  .dba-home .zen-nav .zenith-official-logo { width: 38px; }
+  .dba-home .zen-nav nav { flex-wrap: nowrap; gap: 14px; overflow-x: auto; scrollbar-width: none; width: 100%; padding-block: 2px; }
+  .dba-home .zen-nav nav::-webkit-scrollbar { display: none; }
+  .dba-home .zen-nav nav a { white-space: nowrap; flex: none; }
+}
+/* page behind an open details dialog must not scroll */
+html:has(dialog[open]) { overflow: hidden; }
+
+
+/* --------------------------------------------------------------------------
+   11. Hover "text roll" on buttons and links.
+       Hover: the label slides down and out while an identical copy slides in
+       from above. Pure CSS: the label is painted twice with text-shadow and
+       clipped to the button box (overflow: clip). Colours are set per component
+       (--roll-a = label at rest, --roll-b = label while hovered).
+       Off for: touch screens, prefers-reduced-motion, forced-colors, and
+       browsers without overflow-clip-margin (they keep a plain colour hover).
+       Applies to single-line labels only.
+   -------------------------------------------------------------------------- */
+.dba-home .zen-nav nav a:not(.zen-portal) { --roll-a: var(--dba-ink); --roll-b: var(--dba-teal); --roll-m: 12px; }
+.dba-home .zen-portal   { --roll-a: var(--dba-ink); --roll-b: #fff; --roll-m: 6px; }
+.dba-home .zen-explore  { --roll-a: #162c39; --roll-b: #162c39; --roll-m: 6px; }
+.dba-home .dba-button   { --roll-a: #fff; --roll-b: #fff; --roll-m: 6px; }
+.dba-home .dba-chips button[aria-pressed="false"] { --roll-a: var(--dba-ink); --roll-b: var(--dba-teal); --roll-m: 6px; }
+.dba-home .dba-chips button[aria-pressed="true"]  { --roll-a: #174e50; --roll-b: #174e50; --roll-m: 6px; }
+.dba-home .dba-switch button[aria-pressed="true"]:not(:disabled) { --roll-a: #fff; --roll-b: #fff; --roll-m: 6px; }
+.dba-home .dba-paths strong, .dba-home .dba-about a, .dba-home .dba-footer a:not(.zen-brand):not(:has(img)) { --roll-a: var(--dba-ink); --roll-b: var(--dba-teal); --roll-m: 6px; }
+
+/* hover feedback that does not depend on the roll (also the fallback) */
+.dba-home .zen-portal { transition: background-color .35s, border-color .35s, color .35s; }
+.dba-home .zen-portal:hover { background: var(--dba-ink); border-color: var(--dba-ink); }
+.dba-home .zen-explore { transition: background-color .35s, translate .35s; }
+.dba-home .zen-explore:hover { background: #f1e6c4; }
+.dba-home .dba-button { transition: background-color .35s, translate .35s; }
+.dba-home .dba-button:hover { background: var(--dba-teal); }
+.dba-home :is(.zen-explore, .dba-button, .dba-paths strong, .dba-about a, .dba-footer a, .zen-portal) svg { transition: translate .45s cubic-bezier(.2, .9, .2, 1); }
+.dba-home :is(.zen-explore, .dba-button, .dba-paths a, .dba-about a, .dba-footer a, .zen-portal):hover svg { translate: 3px -3px; }
+.dba-home .zen-explore:hover svg, .dba-home .dba-button:hover svg { translate: 4px 0; }
+
+@supports (overflow-clip-margin: 1px) {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .dba-home :is(
+      .zen-nav nav a:not(.zen-portal), .zen-portal, .zen-explore, .dba-button,
+      .dba-chips button, .dba-switch button:not(:disabled),
+      .dba-paths strong, .dba-about a, .dba-footer a:not(.zen-brand):not(:has(img))
+    ) {
+      --roll-d: 3.4em;
+      overflow: clip; overflow-clip-margin: var(--roll-m, 6px);
+      color: transparent !important; text-decoration: none;   /* !important: the site's own .dba-button sets color:#fff!important */
+      text-shadow: 0 0 0 var(--roll-a), 0 calc(var(--roll-d) * -1) 0 var(--roll-b);
+      transition: text-shadow .55s cubic-bezier(.7, 0, .2, 1), background-color .35s, border-color .35s, translate .35s;
+    }
+    .dba-home :is(
+      .zen-nav nav a:not(.zen-portal), .zen-portal, .zen-explore, .dba-button,
+      .dba-chips button, .dba-switch button:not(:disabled),
+      .dba-paths strong, .dba-about a, .dba-footer a:not(.zen-brand):not(:has(img))
+    ):is(:hover, :focus-visible) {
+      text-shadow: 0 var(--roll-d) 0 var(--roll-a), 0 0 0 var(--roll-b);
+    }
+    .dba-home .zen-nav nav a:not(.zen-portal) { display: inline-flex; align-items: center; }
+    .dba-home :is(.zen-portal, .zen-explore, .dba-button, .dba-paths strong, .dba-about a, .dba-footer a) svg { color: var(--roll-a); }
+    .dba-home .zen-portal:hover svg { color: #fff; }
+    .dba-home .zen-nav nav a:not(.zen-portal)[data-active] { --roll-a: var(--dba-teal); --roll-b: var(--dba-ink); }
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   12. Visual design of each screen (palette = the site's own colours, kept as
+       tokens above so step 2 can re-skin everything by changing them).
+       Rhythm of the page: dark hero · light listings · soft partner offers ·
+       dark opportunities · airy about · dark call-to-action.
+   -------------------------------------------------------------------------- */
+/* 12a. Hero: deeper navy, larger headline, slow image settle, scroll cue */
+.dba-home .zen-hero { position: relative; overflow: clip; background: radial-gradient(1100px 620px at 18% 0%, #14384c 0%, var(--dba-navy) 62%); }
+.dba-home .zen-kicker { color: var(--dba-gold); letter-spacing: .26em; }
+.dba-home .zen-hero h1 { font-size: clamp(44px, 5vw, 82px); letter-spacing: -.035em; line-height: 1.02; }
+.dba-home .zen-hero h1 em { color: var(--dba-gold); }
+.dba-home .zen-explore { margin-top: 32px; border-radius: 999px; padding: 14px 22px; white-space: nowrap; }   /* one-line label: the text-roll hover needs it */
+@media (max-width: 920px) { .dba-home .zen-explore { padding: 13px 18px; font-size: 14px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .dba-home .dba-city > img { animation: dba-settle 2.4s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes dba-settle { from { scale: 1.12; } to { scale: 1; } }
+}
+@media (min-width: 701px) {
+  .dba-home .zen-hero::after {                                   /* scroll cue: a gold line that draws and wipes away */
+    content: ""; position: absolute; left: max(48px, calc(50vw - 620px)); bottom: 28px; width: 1px; height: 56px;
+    background: linear-gradient(var(--dba-gold), transparent); transform-origin: top; opacity: .9;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dba-home .zen-hero::after { animation: dba-cue 2.4s cubic-bezier(.7, 0, .2, 1) infinite; }
+    @keyframes dba-cue { 0% { transform: scaleY(0); transform-origin: top; } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+  }
+}
+
+/* 12b. Listing cards: calm lift + slow photo zoom */
+.dba-home .dba-market .dba-property { transition: translate .4s cubic-bezier(.2, .9, .2, 1), box-shadow .4s, border-color .3s; }
+.dba-home .dba-market .dba-property:hover { translate: 0 -4px; box-shadow: 0 20px 40px rgb(16 44 57 / .14); border-color: #8fb0ad; }
+.dba-home .dba-market .dba-photo > img { transition: scale .9s cubic-bezier(.2, .7, .2, 1); }
+.dba-home .dba-market .dba-property:hover .dba-photo > img { scale: 1.06; }
+.dba-home .dba-market .dba-property:focus-visible { translate: 0 -4px; }
+
+/* 12c. Partner offers (empty state shown as a composed screen) */
+.dba-home .dba-opportunities {
+  position: relative; border-top: 0; clip-path: inset(0 -100vmax);
+  box-shadow: 0 0 0 100vmax #f3f6f5; background: #f3f6f5;
+}
+.dba-home .dba-opportunities:has(> .dba-empty)::before {          /* faint concentric rings */
+  content: ""; position: absolute; right: -140px; top: 50%; width: 560px; height: 560px; translate: 0 -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, transparent 38%, rgb(35 105 105 / .08) 38.4%, transparent 39.2%, transparent 56%, rgb(35 105 105 / .07) 56.4%, transparent 57.2%, transparent 74%, rgb(35 105 105 / .06) 74.4%, transparent 75.2%);
+}
+@media (min-width: 921px) {
+  .dba-home .dba-opportunities:has(> .dba-empty) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 72px; align-content: center; align-items: center; }
+  .dba-home .dba-opportunities:has(> .dba-empty) h2 { font-size: clamp(40px, 4.6vw, 72px); letter-spacing: -.035em; line-height: 1.02; }
+  .dba-home .dba-opportunities:has(> .dba-empty) .dba-section-title { margin: 0; }
+}
+.dba-home .dba-opportunities > .dba-empty { position: relative; background: rgb(255 255 255 / .8); border: 1px solid rgb(17 46 62 / .1); border-radius: 14px; padding: 34px 28px; font-size: 16px; color: #3d5560; }
+.dba-home .dba-opportunities > .dba-empty::before { content: ""; display: block; width: 44px; height: 44px; margin: 0 auto 14px; border: 1.5px dashed var(--dba-teal); border-radius: 50%; opacity: .7; }
+
+/* 12d. Opportunities: dark screen, glass cards */
+.dba-home .dba-partners {
+  color: #fff; border: 0;
+  background: radial-gradient(900px 520px at 88% -10%, rgb(35 105 105 / .45), transparent 62%), radial-gradient(700px 420px at 0% 110%, rgb(225 207 159 / .10), transparent 60%), var(--dba-navy);
+}
+.dba-home .dba-partners .dba-section-title p { color: rgb(255 255 255 / .66); }
+.dba-home .dba-partners h2 { color: #fff; font-size: clamp(32px, 3.6vw, 56px); letter-spacing: -.035em; }
+.dba-home .dba-paths a {
+  background: rgb(255 255 255 / .045); border: 1px solid rgb(255 255 255 / .12); border-top-width: 3px; border-radius: 14px; color: #fff;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: translate .45s cubic-bezier(.2, .9, .2, 1), background-color .35s, border-color .35s, box-shadow .45s;
+}
+.dba-home .dba-paths a:hover { translate: 0 -8px; background: rgb(255 255 255 / .09); border-color: rgb(255 255 255 / .28); box-shadow: 0 26px 50px rgb(0 0 0 / .28); }
+.dba-home .dba-paths h3 { color: #fff; }
+.dba-home .dba-paths p { color: rgb(255 255 255 / .68); }
+.dba-home .dba-paths a > svg { color: var(--dba-gold); }
+.dba-home .dba-paths strong { --roll-a: #fff; --roll-b: var(--dba-gold); color: #fff; border-top-color: rgb(255 255 255 / .16); }
+.dba-home .dba-paths strong svg { color: var(--dba-gold); }
+
+/* 12e. About: editorial, big title left, large copy right */
+@media (min-width: 921px) {
+  .dba-home .dba-about { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 72px; align-items: center; }
+  .dba-home .dba-about h2 { font-size: clamp(48px, 6vw, 96px); letter-spacing: -.045em; line-height: .96; }
+  .dba-home .dba-about > div { border-left: 1px solid rgb(17 46 62 / .14); padding-left: 56px; }
+  .dba-home .dba-about p { font-size: clamp(18px, 1.7vw, 26px); line-height: 1.5; color: var(--dba-ink); max-width: 30em; }
+}
+.dba-home .dba-about a { margin-top: 28px; padding: 11px 20px; border: 1px solid rgb(17 46 62 / .22); border-radius: 999px; font-size: 14px; transition: background-color .35s, border-color .35s; }
+.dba-home .dba-about a:hover { background: var(--dba-ink); border-color: var(--dba-ink); }
+.dba-home .dba-about a:hover svg { color: #fff; }
+@supports (overflow-clip-margin: 1px) {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .dba-home .dba-about a { --roll-b: #fff; }
+  }
+}
+
+/* 12f. Call to action: a deep panel with a gold button */
+.dba-home .dba-member {
+  position: relative; overflow: hidden; border: 0; border-radius: 24px; color: #fff;
+  background: radial-gradient(720px 420px at 100% 0%, rgb(225 207 159 / .22), transparent 62%), linear-gradient(135deg, var(--dba-navy) 0%, #163c4c 55%, var(--dba-teal) 100%);
+}
+.dba-home .dba-member::before { content: ""; position: absolute; right: -140px; top: -140px; width: 440px; height: 440px; border: 1px solid rgb(255 255 255 / .12); border-radius: 50%; pointer-events: none; }
+.dba-home .dba-member::after  { content: ""; position: absolute; right: -60px; top: -60px; width: 280px; height: 280px; border: 1px solid rgb(255 255 255 / .09); border-radius: 50%; pointer-events: none; }
+.dba-home .dba-member > * { position: relative; z-index: 1; }
+.dba-home .dba-member h2 { color: #fff; font-size: clamp(34px, 4.6vw, 68px); letter-spacing: -.04em; line-height: 1.02; }
+.dba-home .dba-member p { color: rgb(255 255 255 / .74); font-size: clamp(16px, 1.4vw, 20px); margin-top: 14px; }
+.dba-home .dba-member .dba-button { --roll-a: var(--dba-navy); --roll-b: var(--dba-navy); margin-top: 18px; background: var(--dba-gold); color: var(--dba-navy); border-radius: 999px; padding: 14px 24px; font-weight: 700; }
+.dba-home .dba-member .dba-button:hover { background: #fff; }
+.dba-home .dba-member .dba-button svg { color: var(--dba-navy); }
+.dba-home .dba-member .dba-button { color: var(--dba-navy) !important; }   /* fallback label colour when the roll is off */
+@media (max-width: 700px) { .dba-home .dba-member { align-items: flex-start; } }
+
+
+/* --------------------------------------------------------------------------
+   13. Entrance motion: content rises into place as a screen arrives.
+       Progressive enhancement (scroll-driven animations; browsers without them
+       just show the content). Uses `transform`; hover lifts use `translate`
+       so the two never fight.
+   -------------------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dba-home :is(.zen-hero-copy > *, .dba-market > .dba-section-title, .dba-opportunities > *, .dba-partners .dba-section-title, .dba-paths a, .dba-about > *, .dba-member > *) {
+      animation: dba-rise linear both; animation-timeline: view(); animation-range: entry 4% entry 62%;
+    }
+    .dba-home .dba-paths a:nth-child(2) { animation-range: entry 10% entry 68%; }
+    .dba-home .dba-paths a:nth-child(3) { animation-range: entry 16% entry 74%; }
+    @keyframes dba-rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+  }
 }
