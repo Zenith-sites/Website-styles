@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Build a static preview of the saved page with (or without) dba-overrides.css.
 
-Usage:  python3 -I build-preview.py [--baseline] [-o OUTPUT]
+Usage:  python3 -I build-preview.py [--baseline] [--no-snap] [-o OUTPUT]
 
 - Reads ../original/<saved page>.html (never modified).
 - Strips <script> tags and modulepreload links (static visual preview only).
 - Re-points asset paths to ../original/... so assets are not duplicated.
-- Unless --baseline, links dba-overrides.css as the LAST stylesheet.
+- Unless --baseline, links dba-overrides.css (and, unless --no-snap,
+  dba-section-snap.css) as the LAST stylesheets.
 """
 import re, sys, pathlib
 
@@ -26,6 +27,10 @@ assets = "./Dubai Best Agency _ Zenith Group_files/"
 h = h.replace(assets, "../original/Dubai Best Agency _ Zenith Group_files/" if out.parent == here else str(orig) + "/Dubai Best Agency _ Zenith Group_files/")
 if not baseline:
     css = "dba-overrides.css" if out.parent == here else str(here / "dba-overrides.css")
-    h = h.replace("</head>", f'<link rel="stylesheet" href="{css}"></head>', 1)
+    links = f'<link rel="stylesheet" href="{css}">'
+    if "--no-snap" not in args:
+        snap = "dba-section-snap.css" if out.parent == here else str(here / "dba-section-snap.css")
+        links += f'<link rel="stylesheet" href="{snap}">'
+    h = h.replace("</head>", links + "</head>", 1)
 out.write_text(h, encoding="utf-8")
 print("wrote", out, "(baseline)" if baseline else "(with overrides)")
