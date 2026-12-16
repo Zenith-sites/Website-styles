@@ -39,21 +39,35 @@ body, .dba-home { background: transparent; color: var(--gl-text); font-family: v
 .dba-home .zen-hero h1 em, .dba-home .zen-kicker { color: var(--gl-accent-text); }
 .dba-home .zen-kicker span { background: var(--gl-accent); }
 
+:root[data-theme="dark"] {
+  --gl-page-bg-base: #050b16;
+  --gl-page-bg: radial-gradient(1000px 640px at 10% 6%, #0f3f73 0%, transparent 62%), radial-gradient(900px 620px at 95% 30%, #0a5560 0%, transparent 60%),
+                radial-gradient(1000px 700px at 55% 108%, #0b4a3a 0%, transparent 62%), #050b16;
+}
 /* ---- 0b. Per-screen backdrop: large soft colour orbs behind each section (glass needs colour behind it) ----------- */
 .dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member) { position: relative; isolation: isolate; }
 .dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member)::before {
   content: ""; position: absolute; z-index: -1; top: -8%; bottom: -8%; left: 50%; width: 100vw; translate: -50% 0; pointer-events: none;
   background: var(--orbs, none);
 }
-.dba-home .dba-market        { --orbs: radial-gradient(34% 40% at 92% 22%, rgba(80, 120, 255, .30), transparent 70%), radial-gradient(30% 36% at 4% 78%, rgba(255, 110, 90, .22), transparent 70%); }
-.dba-home .dba-opportunities { --orbs: radial-gradient(26% 44% at 78% 52%, rgba(70, 130, 255, .40), transparent 70%), radial-gradient(28% 40% at 8% 80%, rgba(255, 170, 60, .30), transparent 70%); }
-.dba-home .dba-partners      { --orbs: radial-gradient(30% 44% at 88% 20%, rgba(150, 90, 255, .36), transparent 70%), radial-gradient(34% 44% at 6% 88%, rgba(30, 200, 150, .30), transparent 70%), radial-gradient(24% 30% at 50% 100%, rgba(255, 120, 90, .20), transparent 70%); }
-.dba-home .dba-about         { --orbs: radial-gradient(32% 46% at 10% 30%, rgba(255, 110, 120, .32), transparent 70%), radial-gradient(30% 44% at 90% 85%, rgba(60, 190, 150, .34), transparent 70%); }
-.dba-home .dba-member        { --orbs: radial-gradient(40% 70% at 100% 0%, rgba(255, 190, 80, .34), transparent 70%), radial-gradient(40% 70% at 0% 100%, rgba(90, 130, 255, .34), transparent 70%); }
-:root[data-theme="light"] .dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member)::before { opacity: .8; }
+.dba-home { --c-blue: #2f7bff; --c-cyan: #19c4d6; --c-green: #1fbf8a; --c-amber: #ffb43a; --c-coral: #ff7a63; }
+/* every disc = one glossy sphere (light top-left -> deeper bottom-right) with a crisp edge: blurred behind a panel, sharp outside it */
+.dba-home .dba-market        { --orbs: radial-gradient(circle 190px at 94% 10%, var(--c-cyan), var(--c-blue) 92%, transparent 94%), radial-gradient(circle 170px at 45% 66%, var(--c-blue), var(--c-cyan) 92%, transparent 94%), radial-gradient(circle 130px at 8% 52%, var(--c-amber), var(--c-coral) 92%, transparent 94%), radial-gradient(circle 100px at 78% 92%, var(--c-green), transparent 94%); }
+.dba-home .dba-opportunities { --orbs: radial-gradient(circle 260px at 84% 52%, var(--c-cyan), var(--c-blue) 92%, transparent 94%), radial-gradient(circle 150px at 9% 80%, var(--c-amber), var(--c-coral) 92%, transparent 94%), radial-gradient(circle 80px at 34% 12%, var(--c-green), transparent 94%); }
+.dba-home .dba-partners      { --orbs: radial-gradient(circle 240px at 92% 16%, var(--c-green), var(--c-cyan) 92%, transparent 94%), radial-gradient(circle 170px at 3% 90%, var(--c-blue), var(--c-cyan) 92%, transparent 94%), radial-gradient(circle 90px at 56% 96%, var(--c-amber), transparent 94%); }
+.dba-home .dba-about         { --orbs: radial-gradient(circle 250px at 7% 36%, var(--c-amber), var(--c-coral) 92%, transparent 94%), radial-gradient(circle 200px at 94% 84%, var(--c-cyan), var(--c-green) 92%, transparent 94%), radial-gradient(circle 80px at 62% 8%, var(--c-blue), transparent 94%); }
+.dba-home .dba-member        { --orbs: radial-gradient(circle 260px at 100% 0%, var(--c-amber), var(--c-coral) 92%, transparent 94%), radial-gradient(circle 230px at 0% 100%, var(--c-blue), var(--c-cyan) 92%, transparent 94%); }
+:root[data-theme="light"] .dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member)::before { opacity: .6; }
+:root[data-theme="dark"] .dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member)::before { opacity: .6; }
 .dba-home .dba-member::before { z-index: -1; border: 0; right: auto; width: 100vw; height: auto; border-radius: 0; }   /* the default look's decorative ring is replaced by the orbs */
 .dba-home .dba-member::after { display: none; }
 .dba-home .dba-partners::before { top: 0; bottom: 0; left: 0; width: 100%; translate: none; }    /* #pathways is already full-bleed */
+
+/* narrow screens: text sits straight on the stage (no wide gutters), so the discs are fainter there (contrast) */
+@media (max-width: 920px) {
+  :root[data-theme="dark"] .dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member)::before { opacity: .2; }
+  :root[data-theme="light"] .dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member)::before { opacity: .28; }
+}
 
 /* ---- 1. The glass recipe, applied to the site's pieces ----------------------------------------------------- */
 .dba-home :is(
@@ -82,16 +96,15 @@ body, .dba-home { background: transparent; color: var(--gl-text); font-family: v
 .dba-home .dba-guide-link { color: var(--gl-accent-text) !important; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* ---- 1b. Blur budget -------------------------------------------------------------------------------------------
-   The kit's rule: <= ~8 blurred pieces per screen. Blurring every card/chip/pager button/CTA (25+ layers) made wheel events
-   arrive >200ms late in a software-rendered browser (this broke the glide's gesture detection) and is costly on weak GPUs.
-   So only the big, photo-adjacent pieces keep the real blur (header, hero sheet, filter bar, switches, About sheet, footer, dialog);
-   header pill, filter bar, switches, cards, chips, pager, selects and gold CTAs keep the identical tint + specular + rim recipe but no backdrop-filter
-   (they sit on the soft orbs, where blur is nearly invisible anyway). */
+   The kit's rule: <= ~8 blurred pieces per screen. Real backdrop blur: header pill, hero sheet, filter bar, the 6 property
+   cards (one screen = 8), link cards, About/Member sheets, footer pill, dialog. The small controls (chips, pager, switches,
+   selects, gold CTAs, badges) keep the identical tint + specular + rim recipe without backdrop-filter: they are tiny and
+   sit on already-blurred panels. (Blur on ~25 layers made wheel events arrive >200ms late in a software-rendered browser.) */
 .dba-home :is(.zen-portal, .zen-explore, .dba-button, .dba-chips button, .dba-pages button, .dba-sort select,
-              .dba-property, .dba-paths a, .dba-empty, .dba-member, .dba-filters, .dba-switch, .dba-markets > div, .gl-theme-toggle) { -webkit-backdrop-filter: none; backdrop-filter: none; }
-.dba-home :is(.dba-property, .dba-paths a, .dba-empty, .dba-member, .dba-filters, .dba-switch, .dba-markets > div) { background-color: var(--dba-sheet-solid, var(--dba-sheet)); }
-.dba-home { --dba-gold-fill: rgba(255, 209, 102, .94); /* gold CTAs: near-solid so the dark ink keeps >= 7:1 on any backdrop */ --dba-sheet-solid: rgba(20, 26, 42, .72); --dba-header-tint: rgba(14, 18, 30, .76); }
-:root[data-theme="light"] .dba-home { --dba-gold-fill: rgba(255, 196, 90, .95); --dba-sheet-solid: rgba(255, 255, 255, .72); --dba-header-tint: rgba(255, 255, 255, .78); }
+              .dba-switch, .dba-markets > div, .gl-theme-toggle) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dba-home :is(.dba-switch, .dba-markets > div) { background-color: var(--dba-sheet-solid, var(--dba-sheet)); }
+.dba-home { --dba-gold-fill: rgba(255, 209, 102, .94); --dba-sheet-solid: rgba(20, 26, 42, .72); --dba-header-tint: rgba(10, 16, 30, .46); }
+:root[data-theme="light"] .dba-home { --dba-gold-fill: rgba(255, 196, 90, .95); --dba-sheet-solid: rgba(255, 255, 255, .72); --dba-header-tint: rgba(255, 255, 255, .42); }
 
 /* ---- 1c. Measured contrast adjustments (tests: shared/tools/check-glass-contrast.js) ----------------------------------
    The kit's own "reduced transparency" token set (muted text, accent text) is stronger than its default one; on this site's
@@ -99,16 +112,15 @@ body, .dba-home { background: transparent; color: var(--gl-text); font-family: v
 :root[data-theme="dark"] .dba-home { --gl-muted: #c3cfe6; --gl-drop-bg: rgba(255, 255, 255, .12); }
 :root[data-theme="light"] .dba-home { --gl-muted: #4a515c; --gl-accent-text: #7a4d00; }
 .dba-home.dba-home .zen-hero-copy { background-color: var(--dba-hero-sheet, var(--dba-sheet-solid)); }   /* hero sheet sits on a photograph: denser body */
-:root[data-theme="dark"] .dba-home { --dba-hero-sheet: rgba(12, 16, 28, .84); }
+:root[data-theme="dark"] .dba-home { --dba-hero-sheet: rgba(10, 16, 28, .84); }
+:root[data-theme="light"] .dba-home { --dba-hero-sheet: rgba(255, 255, 255, .6); }
 
 /* ---- 2. Floating pill header ------------------------------------------------------------------------------ */
 .dba-home { --dba-header-h: 56px; }
 .dba-home.dba-home .zen-nav {
   top: 10px; width: auto; margin: 10px 12px -10px; height: 56px; padding-inline: 18px 12px; border-radius: 28px;
   background-color: var(--gl-header-tint); background-image: var(--gl-header-bg); box-shadow: var(--gl-header-rim); animation: none;
-  /* The sticky pill is the one glass layer whose backdrop changes on EVERY scroll frame, so it carries no backdrop-filter:
-     a denser tint (the kit's own no-blur fallback recipe) keeps the label readable over photo and orbs. */
-  -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--dba-header-tint);
+  -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); background-color: var(--dba-header-tint);
 }
 .dba-home .zen-brand img { filter: none; }
 .dba-home .zenith-portal-name { color: var(--gl-text); }
@@ -135,7 +147,8 @@ body, .dba-home { background: transparent; color: var(--gl-text); font-family: v
 
 /* ---- 3. Hero: the photo becomes the stage, the copy sits on a glass sheet ---------------------------------- */
 @media (min-width: 701px) {
-  .dba-home .zen-hero { display: grid; align-items: center; padding-inline: max(24px, calc((100% - 1240px) / 2)); }
+  /* the photo runs to the very top, BEHIND the floating pill header (the hero pulls up by the header's height) */
+  .dba-home .zen-hero { display: grid; align-items: center; margin-top: calc(var(--dba-header-h) * -1); min-height: 100svh; padding-top: var(--dba-header-h); box-sizing: border-box; padding-inline: max(24px, calc((100% - 1240px) / 2)); }
   .dba-home .dba-city { position: absolute; inset: 0; margin: 0; width: auto; height: auto; z-index: 0; }
   .dba-home .dba-city::before { display: none; }
   .dba-home .dba-city > img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
@@ -147,7 +160,7 @@ body, .dba-home { background: transparent; color: var(--gl-text); font-family: v
   .dba-home .dba-city figcaption { position: absolute; right: 18px; bottom: 16px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
   .dba-home .zen-hero-copy { position: relative; z-index: 1; max-width: 600px; padding: 34px 38px 38px; border-radius: var(--gl-r-sheet); }
   .dba-home .zen-hero::after { display: none; }
-  .dba-home .zen-hero-copy { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }   /* biggest blurred area over the photo: kept light (no saturate) */
+  .dba-home .zen-hero-copy { -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
 }
 @media (max-width: 700px) { .dba-home .zen-hero-copy { padding: 22px 20px 24px; border-radius: var(--gl-r-card); margin: 8px 0 0; } .dba-home .dba-city { border-radius: var(--gl-r-card); overflow: hidden; } }
 .dba-home .zen-hero h1 { color: var(--gl-text); text-shadow: none; }
@@ -164,7 +177,7 @@ body, .dba-home { background: transparent; color: var(--gl-text); font-family: v
 }
 .dba-home.dba-home .dba-switch button:disabled, .dba-home .dba-markets > div > button:disabled { opacity: .45; }
 
-.dba-home .dba-filters { border-radius: 16px; }
+.dba-home.dba-home .dba-filters { border-radius: 16px; background-color: var(--dba-sheet); }
 .dba-home .dba-filters .dba-field { border-color: var(--gl-line); }
 .dba-home :is(.dba-field > span:first-child, .dba-rank-field .dba-rank-name) { color: var(--gl-text); }
 .dba-home :is(.dba-filters, .dba-rank-field, .dba-sort) :is(select, input) { background: transparent; color: var(--gl-text); }
@@ -235,11 +248,23 @@ body, .dba-home { background: transparent; color: var(--gl-text); font-family: v
 .dba-home .dba-footer span { color: var(--gl-muted); }
 
 /* ---- 8. Property dialog (top layer: its own glass sheet on a scrim) ---------------------------------------- */
-.dba-home .dba-dialog { border-radius: var(--gl-r-sheet); padding: 0; overflow: auto; --dba-sheet: rgba(18, 22, 34, .78); }
-:root[data-theme="light"] .dba-home .dba-dialog { --dba-sheet: rgba(255, 255, 255, .8); }
+.dba-home .dba-dialog { border-radius: var(--gl-r-sheet); padding: 0; --dba-sheet: rgba(14, 20, 34, .62); }   /* overflow comes from dba-overrides (14c): hidden when it fits, auto on phones */
+:root[data-theme="light"] .dba-home .dba-dialog { --dba-sheet: rgba(255, 255, 255, .66); }
 .dba-home .dba-dialog::backdrop { background: rgba(6, 9, 18, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .dba-home .dba-dialog :is(h2, h3, h4, p, li, span, dt, dd, strong, label, td, th) { color: var(--gl-text); }
 .dba-home .dba-dialog :is(p, li, dd, td) { color: var(--gl-muted); }
+.dba-home .dba-dialog .dba-price { color: var(--gl-accent-text); font-weight: 700; }
+.dba-home .dba-dialog dl > div { border-top-color: var(--gl-line); }
+.dba-home .dba-dialog dt { color: var(--gl-muted); }
+.dba-home .dba-dialog dd { color: var(--gl-text); }
+.dba-home .dba-dialog .dba-importance-details .dba-importance-row { background: rgba(255, 255, 255, .08); border: 0; box-shadow: inset 0 0 0 1px var(--gl-line); }
+:root[data-theme="light"] .dba-home .dba-dialog .dba-importance-details .dba-importance-row { background: rgba(255, 255, 255, .55); }
+.dba-home .dba-dialog .dba-importance-label { color: var(--gl-text); }
+.dba-home .dba-dialog .dba-importance-level { color: var(--gl-muted); }
+.dba-home .dba-dialog .dba-importance-details .dba-importance-flowers::before { color: rgba(160, 175, 200, .35); }
+.dba-home .dba-dialog .dba-close { background: var(--dba-sheet-solid); color: var(--gl-text); box-shadow: var(--gl-rim); border: 0; }
+.dba-home .dba-dialog .dba-close svg { color: var(--gl-text); }
+.dba-home .dba-dialog article > img { border-radius: 0; }
 
 /* ---- 9. Theme toggle (round glass button, injected by dba-glass.js) --------------------------------------- */
 .dba-home .zen-nav .gl-theme-toggle { margin-left: 4px; }
@@ -249,3 +274,6 @@ html { --ui-label-bg: rgba(18, 22, 34, .82); --ui-label-fg: #fff; }
 
 /* ---- 11. Fallbacks the kit also has: no blur / reduced transparency -> opaque bodies (tokens switch automatically) ---- */
 @media (prefers-reduced-transparency: reduce) { .dba-home { --dba-sheet: rgba(30, 32, 40, .94); } :root[data-theme="light"] .dba-home { --dba-sheet: rgba(255, 255, 255, .96); } }
+
+/* ---- 12. Blur only at rest (see dba-glass.js): while scrolling, the backdrop blur is switched off ----------------- */
+html.gl-moving .dba-home *, html.gl-moving .dba-home { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

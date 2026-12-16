@@ -10,3 +10,16 @@
   }
   if (window.Glass) window.Glass.init(document);
 })();
+
+/* Blur only while the page is at rest. During wheel / keyboard / touch scrolling (and the glide) every backdrop-filter
+   layer would be re-blurred each frame; on weak GPUs (and software rendering) that delays input and janks the scroll.
+   So `html.gl-moving` switches the blur off (the tint, specular and rim stay) and it returns ~220 ms after the last movement. */
+(function () {
+  var root = document.documentElement, timer = 0;
+  function off() { root.classList.remove('gl-moving'); }
+  function moving() { if (!root.classList.contains('gl-moving')) root.classList.add('gl-moving'); clearTimeout(timer); timer = setTimeout(off, 220); }
+  addEventListener('wheel', moving, { passive: true, capture: true });
+  addEventListener('scroll', moving, { passive: true });
+  addEventListener('touchmove', moving, { passive: true });
+  addEventListener('keydown', function (e) { if (/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown| )$/.test(e.key)) moving(); }, true);
+})();

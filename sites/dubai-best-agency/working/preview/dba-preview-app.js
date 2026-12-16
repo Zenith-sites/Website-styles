@@ -9,7 +9,7 @@
  * overrides can be judged in motion.
  *
  * Behaviour mirrors what was observed on the live site:
- *  - page size 6 when unfiltered + "Featured", otherwise 9
+ *  - page size always 6 (live site: 6 unfiltered, 9 when filtered — fixed here, see CHANGES 19)
  *  - pager only when there is more than one page (top + bottom)
  *  - status text "1–6 of 10" / "0 results"
  *  - "Clear filters" button appears first in .dba-sort while any filter/sort is active
@@ -43,7 +43,7 @@
 
   var state = { chip: 0, page: 1 };
 
-  function pageSize(active) { return (!active && sortSelect.value === 'featured') ? 6 : 9; }
+  function pageSize() { return 6; }   // always 6 per page (the live site switches to 9 when a filter is active; that is a source-level setting, see CHANGES 19)
 
   function isActive() {
     return !!(search.value.trim() || state.chip || selects.some(function (s) { return s.value; }) ||
