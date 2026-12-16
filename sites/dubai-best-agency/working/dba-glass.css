@@ -1,0 +1,251 @@
+/* ==========================================================================
+   OPTION B — "Glass" skin for Dubai Best Agency (comparison option; the default
+   look stays dba-overrides.css alone).
+
+   Load order:  original CSS → dba-overrides.css (structure, sticky header, fit-to-one-screen,
+                text-roll …) → glass/glass.css (the kit, UNCHANGED, used for its tokens) → this file.
+
+   What this file does: it applies the kit's glass recipe (--gl-tint, --gl-blur, --gl-spec, --gl-under,
+   --gl-irid, --gl-rim …) to the site's OWN class names, because the markup of the live site cannot
+   carry gl-* classes. Nothing here changes layout (sizes of sections, the one-screen fit, glide).
+   Rules of the kit that are kept: glass sits on a colourful stage (mesh gradient + the Dubai photo),
+   no glass in glass, body text on cards (not on art), accent = warm glass fill, dark + light theme.
+   Honest limits are listed in CHANGES.md (item 18).
+   ========================================================================== */
+
+/* ---- 0. Stage: a fixed colourful mesh behind everything (the kit's --gl-page-bg) ------------------------ */
+html:root { background: var(--gl-page-bg-base, #0b1020); }   /* html:root beats the site's own :root{background:var(--bg)} */
+/* The mesh lives on a position:fixed layer instead of `background-attachment: fixed`: the latter repaints the whole
+   viewport on every scroll frame (which also delayed wheel events enough to break the glide's gesture detection in tests). */
+html:root::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--gl-page-bg); }
+:root[data-theme="light"] { --gl-page-bg-base: #eef2fb; }
+body, .dba-home { background: transparent; color: var(--gl-text); font-family: var(--gl-font); }
+.dba-home {
+  --dba-ink: var(--gl-text); --dba-teal: var(--gl-accent-text); --dba-gold: var(--gl-accent); --dba-gold-deep: var(--gl-accent-text);
+  /* body of the big content sheets: calmer than the controls (text lives on them) */
+  --dba-sheet: rgba(18, 22, 34, .5);
+  --dba-sheet-line: rgba(255, 255, 255, .22);
+  --dba-photo-veil: rgba(0, 0, 0, 0);
+}
+:root[data-theme="light"] .dba-home { --dba-sheet: rgba(255, 255, 255, .56); --dba-sheet-line: rgba(255, 255, 255, .9); }
+
+/* sections are transparent: the stage shows through; remove the flat full-bleed colours of the default look */
+.dba-home .dba-opportunities, .dba-home .dba-partners, .dba-home .zen-hero { background: transparent; box-shadow: none; clip-path: none; color: var(--gl-text); }
+.dba-home :is(h1, h2, h3, .dba-section-title p, legend, label, .dba-about p, .dba-member p, .dba-paths p) { color: var(--gl-text); }
+.dba-home :is(.dba-section-title p, .dba-paths p, .dba-member p, .dba-about p) { color: var(--gl-muted); }
+.dba-home .dba-about p { color: var(--gl-text); }
+.dba-home .dba-partners .dba-section-title p { color: var(--gl-muted); }   /* beats the default look's white-on-navy rule (0,3,1) */
+.dba-home :is(h1, h2) { text-shadow: var(--gl-sheet-text-shadow); }       /* text straight on the stage = .gl-on-art */
+.dba-home .zen-hero h1 em, .dba-home .zen-kicker { color: var(--gl-accent-text); }
+.dba-home .zen-kicker span { background: var(--gl-accent); }
+
+/* ---- 0b. Per-screen backdrop: large soft colour orbs behind each section (glass needs colour behind it) ----------- */
+.dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member) { position: relative; isolation: isolate; }
+.dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member)::before {
+  content: ""; position: absolute; z-index: -1; top: -8%; bottom: -8%; left: 50%; width: 100vw; translate: -50% 0; pointer-events: none;
+  background: var(--orbs, none);
+}
+.dba-home .dba-market        { --orbs: radial-gradient(34% 40% at 92% 22%, rgba(80, 120, 255, .30), transparent 70%), radial-gradient(30% 36% at 4% 78%, rgba(255, 110, 90, .22), transparent 70%); }
+.dba-home .dba-opportunities { --orbs: radial-gradient(26% 44% at 78% 52%, rgba(70, 130, 255, .40), transparent 70%), radial-gradient(28% 40% at 8% 80%, rgba(255, 170, 60, .30), transparent 70%); }
+.dba-home .dba-partners      { --orbs: radial-gradient(30% 44% at 88% 20%, rgba(150, 90, 255, .36), transparent 70%), radial-gradient(34% 44% at 6% 88%, rgba(30, 200, 150, .30), transparent 70%), radial-gradient(24% 30% at 50% 100%, rgba(255, 120, 90, .20), transparent 70%); }
+.dba-home .dba-about         { --orbs: radial-gradient(32% 46% at 10% 30%, rgba(255, 110, 120, .32), transparent 70%), radial-gradient(30% 44% at 90% 85%, rgba(60, 190, 150, .34), transparent 70%); }
+.dba-home .dba-member        { --orbs: radial-gradient(40% 70% at 100% 0%, rgba(255, 190, 80, .34), transparent 70%), radial-gradient(40% 70% at 0% 100%, rgba(90, 130, 255, .34), transparent 70%); }
+:root[data-theme="light"] .dba-home :is(.dba-market, .dba-opportunities, .dba-partners, .dba-about, .dba-member)::before { opacity: .8; }
+.dba-home .dba-member::before { z-index: -1; border: 0; right: auto; width: 100vw; height: auto; border-radius: 0; }   /* the default look's decorative ring is replaced by the orbs */
+.dba-home .dba-member::after { display: none; }
+.dba-home .dba-partners::before { top: 0; bottom: 0; left: 0; width: 100%; translate: none; }    /* #pathways is already full-bleed */
+
+/* ---- 1. The glass recipe, applied to the site's pieces ----------------------------------------------------- */
+.dba-home :is(
+  .zen-nav, .zen-portal, .zen-explore, .dba-button, .dba-chips button, .dba-switch, .dba-markets > div, .dba-pages button,
+  .dba-filters, .dba-sort select
+) {
+  background-color: var(--gl-tint);
+  background-image: var(--gl-under), var(--gl-spec), var(--gl-irid);
+  -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur);
+  border: 0; box-shadow: var(--gl-rim); color: var(--gl-text);
+}
+/* big sheets (cards, panels): more of the picture shows, calmer body, fainter rainbow */
+.dba-home :is(.dba-property, .dba-paths a, .dba-empty, .dba-member, .zen-hero-copy, .dba-dialog) {
+  background-color: var(--dba-sheet);
+  --gl-irid: radial-gradient(90% 60% at calc(var(--gx, 20) * 1%) -10%, rgba(255, 150, 95, .1), transparent 60%), radial-gradient(90% 60% at calc(100% - var(--gx, 20) * 1%) 110%, rgba(105, 190, 255, .12), transparent 60%);
+  --gl-under: radial-gradient(75% 30% at 50% 112%, rgba(170, 205, 255, .3), transparent 72%);
+  background-image: var(--gl-under), var(--gl-spec), var(--gl-irid);
+  -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet);
+  border: 0; box-shadow: var(--gl-rim); color: var(--gl-text);
+}
+.dba-home .dba-rank-field {                                              /* 4 small boxes: fill only (no extra blur, keeps the page light) */
+  background: var(--gl-fill); border: 0; box-shadow: inset 0 0 0 1px var(--gl-line), inset 0 1.5px 1px rgba(255, 255, 255, .18); color: var(--gl-text); border-radius: var(--gl-r-ctl);
+}
+.dba-home .dba-rank-filters { background: transparent; border: 0; }
+.dba-home .dba-rank-filters legend, .dba-home .dba-rank-name { color: var(--gl-text); }
+.dba-home .dba-guide-link { color: var(--gl-accent-text) !important; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---- 1b. Blur budget -------------------------------------------------------------------------------------------
+   The kit's rule: <= ~8 blurred pieces per screen. Blurring every card/chip/pager button/CTA (25+ layers) made wheel events
+   arrive >200ms late in a software-rendered browser (this broke the glide's gesture detection) and is costly on weak GPUs.
+   So only the big, photo-adjacent pieces keep the real blur (header, hero sheet, filter bar, switches, About sheet, footer, dialog);
+   header pill, filter bar, switches, cards, chips, pager, selects and gold CTAs keep the identical tint + specular + rim recipe but no backdrop-filter
+   (they sit on the soft orbs, where blur is nearly invisible anyway). */
+.dba-home :is(.zen-portal, .zen-explore, .dba-button, .dba-chips button, .dba-pages button, .dba-sort select,
+              .dba-property, .dba-paths a, .dba-empty, .dba-member, .dba-filters, .dba-switch, .dba-markets > div, .gl-theme-toggle) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dba-home :is(.dba-property, .dba-paths a, .dba-empty, .dba-member, .dba-filters, .dba-switch, .dba-markets > div) { background-color: var(--dba-sheet-solid, var(--dba-sheet)); }
+.dba-home { --dba-gold-fill: rgba(255, 209, 102, .94); /* gold CTAs: near-solid so the dark ink keeps >= 7:1 on any backdrop */ --dba-sheet-solid: rgba(20, 26, 42, .72); --dba-header-tint: rgba(14, 18, 30, .76); }
+:root[data-theme="light"] .dba-home { --dba-gold-fill: rgba(255, 196, 90, .95); --dba-sheet-solid: rgba(255, 255, 255, .72); --dba-header-tint: rgba(255, 255, 255, .78); }
+
+/* ---- 1c. Measured contrast adjustments (tests: shared/tools/check-glass-contrast.js) ----------------------------------
+   The kit's own "reduced transparency" token set (muted text, accent text) is stronger than its default one; on this site's
+   busier backdrops (photo + orbs) the default values measured 4.0-4.4:1, so the site uses the stronger values in both themes. */
+:root[data-theme="dark"] .dba-home { --gl-muted: #c3cfe6; --gl-drop-bg: rgba(255, 255, 255, .12); }
+:root[data-theme="light"] .dba-home { --gl-muted: #4a515c; --gl-accent-text: #7a4d00; }
+.dba-home.dba-home .zen-hero-copy { background-color: var(--dba-hero-sheet, var(--dba-sheet-solid)); }   /* hero sheet sits on a photograph: denser body */
+:root[data-theme="dark"] .dba-home { --dba-hero-sheet: rgba(12, 16, 28, .84); }
+
+/* ---- 2. Floating pill header ------------------------------------------------------------------------------ */
+.dba-home { --dba-header-h: 56px; }
+.dba-home.dba-home .zen-nav {
+  top: 10px; width: auto; margin: 10px 12px -10px; height: 56px; padding-inline: 18px 12px; border-radius: 28px;
+  background-color: var(--gl-header-tint); background-image: var(--gl-header-bg); box-shadow: var(--gl-header-rim); animation: none;
+  /* The sticky pill is the one glass layer whose backdrop changes on EVERY scroll frame, so it carries no backdrop-filter:
+     a denser tint (the kit's own no-blur fallback recipe) keeps the label readable over photo and orbs. */
+  -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--dba-header-tint);
+}
+.dba-home .zen-brand img { filter: none; }
+.dba-home .zenith-portal-name { color: var(--gl-text); }
+.dba-home .zen-nav nav a:not(.zen-portal) { --roll-a: var(--gl-text); --roll-b: var(--gl-accent-text); color: var(--gl-text); }
+.dba-home .zen-nav nav a[data-active] { --roll-a: var(--gl-text); --roll-b: var(--gl-text); color: var(--gl-text); }
+.dba-home .zen-nav nav a:not(.zen-portal)::before { background: linear-gradient(90deg, var(--gl-accent), var(--gl-accent-2)); }
+.dba-home.dba-home .zen-portal { --roll-a: var(--gl-accent-ink); --roll-b: var(--gl-accent-ink); background-color: var(--dba-gold-fill); background-image: var(--gl-spec); color: var(--gl-accent-ink); font-weight: 600; border-radius: 99px; }
+.dba-home.dba-home .zen-portal svg { color: var(--gl-accent-ink); }
+.dba-home.dba-home .zen-portal:hover { background-color: var(--gl-accent); border-color: transparent; color: var(--gl-accent-ink); box-shadow: 0 0 22px -4px rgba(255, 209, 102, .7); }
+.dba-home.dba-home .zen-portal:hover svg { color: var(--gl-accent-ink); }
+@media (max-width: 700px) {
+  .dba-home { --dba-header-h: 86px; }
+  .dba-home.dba-home .zen-nav { height: 86px; border-radius: 26px; margin: 8px 8px -8px; top: 8px; padding-inline: 14px; }
+}
+@media (min-width: 701px) and (max-width: 920px) { .dba-home.dba-home .zen-nav { padding-inline: 14px 10px; } }
+/* the theme toggle adds ~44px to the nav row: keep it on ONE line (otherwise the links wrap above the pill) */
+@media (min-width: 701px) and (max-width: 1180px) {
+  .dba-home.dba-home .zen-nav nav { flex-wrap: nowrap; gap: 14px; }
+  .dba-home.dba-home .zen-nav nav a { white-space: nowrap; }
+  .dba-home.dba-home .zen-nav .zenith-portal-name { display: none; }           /* the logo carries the name here */
+}
+@media (min-width: 701px) and (max-width: 840px) { .dba-home.dba-home .zen-nav nav { gap: 8px; } .dba-home.dba-home .zen-nav nav a { font-size: 14px; } }
+@media (min-width: 701px) and (max-width: 760px) { .dba-home.dba-home .zen-nav nav { gap: 6px; } .dba-home.dba-home .zen-nav nav a { font-size: 13px; } .dba-home.dba-home .zen-nav nav a:not(.zen-portal) { padding-inline: 0; } .dba-home.dba-home .zen-nav { padding-inline: 12px 8px; } }
+
+/* ---- 3. Hero: the photo becomes the stage, the copy sits on a glass sheet ---------------------------------- */
+@media (min-width: 701px) {
+  .dba-home .zen-hero { display: grid; align-items: center; padding-inline: max(24px, calc((100% - 1240px) / 2)); }
+  .dba-home .dba-city { position: absolute; inset: 0; margin: 0; width: auto; height: auto; z-index: 0; }
+  .dba-home .dba-city::before { display: none; }
+  .dba-home .dba-city > img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+  .dba-home .dba-city::after {                                         /* keeps the left half calm for the sheet, lets the photo breathe on the right */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(8, 14, 30, .55) 0%, rgba(8, 14, 30, .12) 55%, transparent 100%);
+  }
+  :root[data-theme="light"] .dba-home .dba-city::after { background: linear-gradient(90deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, .08) 55%, transparent 100%); }
+  .dba-home .dba-city figcaption { position: absolute; right: 18px; bottom: 16px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+  .dba-home .zen-hero-copy { position: relative; z-index: 1; max-width: 600px; padding: 34px 38px 38px; border-radius: var(--gl-r-sheet); }
+  .dba-home .zen-hero::after { display: none; }
+  .dba-home .zen-hero-copy { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }   /* biggest blurred area over the photo: kept light (no saturate) */
+}
+@media (max-width: 700px) { .dba-home .zen-hero-copy { padding: 22px 20px 24px; border-radius: var(--gl-r-card); margin: 8px 0 0; } .dba-home .dba-city { border-radius: var(--gl-r-card); overflow: hidden; } }
+.dba-home .zen-hero h1 { color: var(--gl-text); text-shadow: none; }
+.dba-home.dba-home .zen-explore { --roll-a: var(--gl-accent-ink); --roll-b: var(--gl-accent-ink); background-color: var(--dba-gold-fill); background-image: var(--gl-spec); color: var(--gl-accent-ink); font-weight: 600; }
+.dba-home.dba-home .zen-explore:hover { background-color: var(--gl-accent); box-shadow: var(--gl-rim-hover), 0 0 22px -4px rgba(255, 209, 102, .7); }
+.dba-home.dba-home .zen-explore svg { color: var(--gl-accent-ink); }
+
+/* ---- 4. Properties ------------------------------------------------------------------------------------------ */
+.dba-home .dba-markets > span, .dba-home .dba-section-title h2 { color: var(--gl-text); }
+.dba-home.dba-home .dba-switch, .dba-home .dba-markets > div { padding: 3px; border-radius: 99px; gap: 0; }
+.dba-home.dba-home :is(.dba-switch button, .dba-markets > div > *) { background: transparent; border: 0; box-shadow: none; color: var(--gl-muted); border-radius: 99px; }
+.dba-home.dba-home .dba-switch button[aria-pressed="true"]:not(:disabled), .dba-home.dba-home .dba-markets > div > [aria-current="page"]:not(:disabled) {   /* the droplet */
+  background-color: var(--gl-drop-bg); background-image: var(--gl-under), var(--gl-spec), var(--gl-irid); box-shadow: var(--gl-drop-rim); color: var(--gl-text); --roll-a: var(--gl-text); --roll-b: var(--gl-text);
+}
+.dba-home.dba-home .dba-switch button:disabled, .dba-home .dba-markets > div > button:disabled { opacity: .45; }
+
+.dba-home .dba-filters { border-radius: 16px; }
+.dba-home .dba-filters .dba-field { border-color: var(--gl-line); }
+.dba-home :is(.dba-field > span:first-child, .dba-rank-field .dba-rank-name) { color: var(--gl-text); }
+.dba-home :is(.dba-filters, .dba-rank-field, .dba-sort) :is(select, input) { background: transparent; color: var(--gl-text); }
+.dba-home :is(.dba-filters, .dba-rank-field, .dba-sort) input::placeholder { color: var(--gl-muted); opacity: 1; }
+.dba-home :is(select) option { color: #111; background: #fff; }
+.dba-home :is(.dba-select, .dba-input) svg { color: var(--gl-muted); }
+
+.dba-home.dba-home .dba-chips button { --roll-a: var(--gl-text); --roll-b: var(--gl-text); border-radius: 99px; }
+.dba-home.dba-home .dba-chips button[aria-pressed="true"] { --roll-a: var(--gl-accent-ink); --roll-b: var(--gl-accent-ink); background-color: var(--gl-warm); color: var(--gl-accent-ink); font-weight: 600; }
+.dba-home .dba-sort > span[role="status"] { color: var(--gl-muted); }
+.dba-home.dba-home .dba-sort select { border-radius: 99px; padding-inline: 12px; }
+.dba-home.dba-home .dba-pages button { border-radius: 50%; color: var(--gl-text); }
+.dba-home.dba-home .dba-pages button[aria-current="page"] { background-color: var(--gl-warm); color: var(--gl-accent-ink); font-weight: 700; }
+.dba-home.dba-home .dba-pages button:disabled { opacity: .4; }
+
+.dba-home .dba-property { border-radius: var(--gl-r-card); overflow: hidden; }
+.dba-home .dba-market .dba-property:hover { border-color: transparent; box-shadow: var(--gl-rim-hover); }
+.dba-home .dba-card-body, .dba-home .dba-list-name, .dba-home .dba-price { background: transparent; color: var(--gl-text); }
+.dba-home .dba-property-meta, .dba-home .dba-area, .dba-home .dba-project, .dba-home .dba-facts, .dba-home .dba-facts > span, .dba-home .dba-card-base { color: var(--gl-muted); }
+.dba-home .dba-property-meta .dba-project { color: var(--gl-text); font-weight: 600; }
+.dba-home .dba-payment { background-color: rgba(255, 255, 255, .08); color: var(--gl-text); box-shadow: inset 0 0 0 1px var(--gl-line); }
+:root[data-theme="light"] .dba-home .dba-payment { background-color: rgba(255, 255, 255, .5); }
+.dba-home .dba-stage, .dba-home .dba-publisher { backdrop-filter: none; -webkit-backdrop-filter: none; }   /* 12 tiny badges: no blur (budget, see 1b) */
+
+.dba-home .dba-empty, .dba-home .dba-opportunities > .dba-empty { border-radius: var(--gl-r-card); color: var(--gl-text); background-color: var(--dba-sheet); border: 0; }
+.dba-home .dba-opportunities:has(> .dba-empty)::before { right: auto; top: -8%; bottom: -8%; left: 50%; width: 100vw; height: auto; translate: -50% 0; border-radius: 0; background: var(--orbs); }
+.dba-home .dba-opportunities > .dba-empty::before { border-color: var(--gl-accent-text); }
+.dba-home .dba-empty .dba-button { margin-top: 12px; }
+
+/* ---- 5. Buttons ------------------------------------------------------------------------------------------- */
+.dba-home.dba-home .dba-button { --roll-a: var(--gl-accent-ink); --roll-b: var(--gl-accent-ink); background-color: var(--dba-gold-fill); background-image: var(--gl-spec); color: var(--gl-accent-ink) !important; border-radius: 99px; font-weight: 600; }
+.dba-home.dba-home .dba-button:hover { background-color: var(--gl-accent); box-shadow: var(--gl-rim-hover), 0 0 22px -4px rgba(255, 209, 102, .7); }
+.dba-home.dba-home .dba-button svg { color: var(--gl-accent-ink); }
+@media (hover: hover) { .dba-home :is(.zen-explore, .dba-button, .dba-chips button, .dba-pages button:not(:disabled), .zen-portal):hover { translate: 0 -1px; } }
+.dba-home :is(.zen-explore, .dba-button, .dba-chips button, .dba-pages button, .zen-portal):active { scale: .96; transition-duration: .2s; }
+.dba-home :is(a, button, select, input, summary):focus-visible { outline: 2px solid var(--gl-focus); outline-offset: 2px; }
+
+/* ---- 6. Join the network: link cards (gold edge grows down the left on hover) ---------------------------- */
+.dba-home .dba-partners h2 { color: var(--gl-text); }
+.dba-home .dba-paths a { position: relative; overflow: hidden; border-radius: 18px; color: var(--gl-text); }
+.dba-home .dba-paths a::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--gl-accent), var(--gl-accent-2)); transform: scaleY(0); transform-origin: top; transition: transform .4s var(--gl-ease-out); }
+.dba-home .dba-paths a:hover { background-color: var(--dba-sheet); border-color: transparent; box-shadow: var(--gl-rim-hover); }
+.dba-home .dba-paths a:hover::before { transform: scaleY(1); }
+.dba-home .dba-paths h3 { color: var(--gl-text); }
+.dba-home .dba-paths a > svg, .dba-home .dba-paths strong svg { color: var(--gl-accent-text); }
+.dba-home .dba-paths strong { --roll-a: var(--gl-accent-text); --roll-b: var(--gl-accent-text); color: var(--gl-accent-text); border-top-color: var(--gl-line); }
+.dba-home .dba-path-audience { background: rgba(255, 255, 255, .06); color: var(--gl-text); box-shadow: inset 0 0 0 1px var(--gl-line); }
+:root[data-theme="light"] .dba-home .dba-path-audience { background: rgba(255, 255, 255, .5); }
+
+/* ---- 7. About, call to action, footer ------------------------------------------------------------------- */
+.dba-home .dba-about h2 { color: var(--gl-text); }
+@media (min-width: 921px) { .dba-home .dba-about > div { border-left: 0; padding: 34px 40px 36px; border-radius: var(--gl-r-sheet);
+  background-color: var(--dba-sheet); background-image: var(--gl-under), var(--gl-spec), var(--gl-irid); -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet); box-shadow: var(--gl-rim); } }
+@media (max-width: 920px) { .dba-home .dba-about > div { padding: 22px 22px 26px; border-radius: var(--gl-r-card); background-color: var(--dba-sheet); background-image: var(--gl-under), var(--gl-spec), var(--gl-irid); -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet); box-shadow: var(--gl-rim); } }
+.dba-home .dba-about a { --roll-a: var(--gl-accent-text); --roll-b: var(--gl-accent-text); color: var(--gl-accent-text); border-color: var(--gl-accent-text); background: none; }
+.dba-home .dba-about a:hover { background: var(--gl-accent); border-color: transparent; }
+.dba-home .dba-about a:hover svg { color: var(--gl-accent-ink); }
+@supports (overflow-clip-margin: 1px) { @media (hover: hover) and (prefers-reduced-motion: no-preference) { .dba-home .dba-about a { --roll-b: var(--gl-accent-ink); } } }
+
+.dba-home .dba-member { border-radius: var(--gl-r-sheet); }
+.dba-home .dba-member::before, .dba-home .dba-member::after { border-color: var(--gl-line); }
+.dba-home .dba-member h2 { color: var(--gl-text); }
+.dba-home.dba-home .dba-member .dba-button { margin-top: 18px; }
+
+.dba-home .dba-footer { background: transparent; border: 0; color: var(--gl-muted); }
+.dba-home .dba-footer > .dba-wrap { background-color: var(--gl-tint); background-image: var(--gl-under), var(--gl-spec), var(--gl-irid); -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur); box-shadow: var(--gl-rim); border: 0; border-radius: 99px; padding: 10px 22px; max-width: 1240px; }
+.dba-home .dba-footer :is(a, span) { color: var(--gl-text); --roll-a: var(--gl-text); --roll-b: var(--gl-accent-text); }
+.dba-home .dba-footer span { color: var(--gl-muted); }
+
+/* ---- 8. Property dialog (top layer: its own glass sheet on a scrim) ---------------------------------------- */
+.dba-home .dba-dialog { border-radius: var(--gl-r-sheet); padding: 0; overflow: auto; --dba-sheet: rgba(18, 22, 34, .78); }
+:root[data-theme="light"] .dba-home .dba-dialog { --dba-sheet: rgba(255, 255, 255, .8); }
+.dba-home .dba-dialog::backdrop { background: rgba(6, 9, 18, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.dba-home .dba-dialog :is(h2, h3, h4, p, li, span, dt, dd, strong, label, td, th) { color: var(--gl-text); }
+.dba-home .dba-dialog :is(p, li, dd, td) { color: var(--gl-muted); }
+
+/* ---- 9. Theme toggle (round glass button, injected by dba-glass.js) --------------------------------------- */
+.dba-home .zen-nav .gl-theme-toggle { margin-left: 4px; }
+
+/* ---- 10. Overlay chrome of site-ui.js (dots, halo) follows the theme ------------------------------------- */
+html { --ui-label-bg: rgba(18, 22, 34, .82); --ui-label-fg: #fff; }
+
+/* ---- 11. Fallbacks the kit also has: no blur / reduced transparency -> opaque bodies (tokens switch automatically) ---- */
+@media (prefers-reduced-transparency: reduce) { .dba-home { --dba-sheet: rgba(30, 32, 40, .94); } :root[data-theme="light"] .dba-home { --dba-sheet: rgba(255, 255, 255, .96); } }

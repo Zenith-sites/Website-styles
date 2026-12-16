@@ -29,6 +29,7 @@ shared/                  قالب‌ها و ابزارهای مشترک بین �
 - **هاور رول متن** (CSS خالص، بلوک «text-roll») برای همه دکمه/لینک‌های تک‌خطی؛ با `prefers-reduced-motion`/لمس/`forced-colors` خاموش.
 - **هر سکشن یک طراحی بصری** (ریتم تیره/روشن، تایپوگرافی بزرگ، فضای خالی هدفمند، ورود تدریجی)؛ رنگ‌ها توکن CSS برای تعویض در قدم هویت بصری.
 - **پوینتر Halo** و نقطه‌های ناوبری از [`shared/site-ui.js`](shared/site-ui.js) (فقط ماوس؛ قابل خاموش‌کردن با `window.SITE_UI`).
+- **گزینه‌های سبک بصری:** `shared/glass-style-kit/` (کیت شیشه‌ای مایع کاربر، بدون تغییر) به‌عنوان «گزینه B» روی سایت‌ها اعمال می‌شه: `build-preview.py --glass` + `<prefix>-glass.css/js`؛ تست کنتراست `shared/tools/check-glass-contrast.js`؛ بودجه blur کیت (≤~8 لایه، فقط یکی-دوتا در هر صفحه) رو رعایت کن.
 - فایل‌های مشترک: `shared/section-glide.js` (بدون تغییر کپی شود) و `shared/site-ui.js` (کپی در `sites/<site>/working/<prefix>-site-ui.js` و `releases/<site>/`؛ `build-preview.py` همگام می‌کند).
 
 ## قانون اسکرول سکشن‌ها (برای همه سایت‌ها)

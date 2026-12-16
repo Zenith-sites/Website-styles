@@ -1,0 +1,378 @@
+/*
+ * Glass Style Kit — one stylesheet, two themes (dark / light), no dependencies.
+ *
+ * Extracted from the Dubai Market Atlas ("liquid glass v5"). Everything is a sheet of glass: a nearly clear tinted body, a blur that
+ * keeps the colours of what is behind it, a thin bright rim, a specular streak across the top-left, a faint pearly rainbow, and a cool
+ * light that gathers under the lower edge. Controls lift on hover, spring back when pressed, and the active tab is a droplet of glass
+ * that slides with a little overshoot.
+ *
+ * Use:  <html data-theme="dark|light">  (js/glass.js manages it, with an "auto" mode that follows the system)
+ *       <body class="gl-page"> … class names start with gl-  (see demo/index.html for every component and its markup)
+ * Customise only the tokens in the two :root blocks (accent, text colours, radii, fonts). The glass recipe (the --gl-rim*, --gl-spec,
+ * --gl-under, --gl-irid, blur values) is what makes it look like this style; change it only with a side-by-side look at both themes.
+ *
+ * Glass needs something colourful or photographic behind it. On a flat page colour it looks like grey plastic: use .gl-page (below) or
+ * your own picture/map/gradient. Keep the number of blurred surfaces visible at once modest (about 8): backdrop-filter is costly.
+ */
+
+/* ================================================================ tokens: dark (default) */
+:root {
+  color-scheme: dark;
+  --gl-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* brand */
+  --gl-accent: #ffd166;          /* pressed chips, primary buttons, focus, underline */
+  --gl-accent-2: #ff8a3d;        /* second stop of accent gradients */
+  --gl-accent-ink: #1a1400;      /* text on accent fills */
+  --gl-accent-text: #ffd166;     /* accent used as TEXT (eyebrows, tags): darker in the light theme for contrast */
+  --gl-focus: #ffd166;
+
+  /* text */
+  --gl-text: #e8f1ff;
+  --gl-muted: #8ea3c4;
+  --gl-line: rgba(159, 216, 255, 0.18);
+
+  /* shape */
+  --gl-r-pill: 99px;
+  --gl-r-ctl: 12px;
+  --gl-r-card: 20px;
+  --gl-r-sheet: 26px;
+  --gl-header-h: 56px;
+
+  /* motion */
+  --gl-ease: cubic-bezier(0.32, 0.72, 0, 1);       /* sheets, pages (the curve iOS uses) */
+  --gl-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);   /* hovers */
+  --gl-spring: cubic-bezier(0.34, 1.4, 0.64, 1);   /* presses spring back */
+  --gl-drop: cubic-bezier(0.34, 1.5, 0.5, 1);      /* the sliding droplet overshoots */
+
+  /* the glass recipe */
+  --gl-tint: rgba(34, 36, 44, 0.12);               /* body of small glass pieces */
+  --gl-tint-sheet: rgba(28, 30, 38, 0.1);          /* body of large sheets (panel, card, popover) */
+  --gl-blur: blur(12px) saturate(160%);
+  --gl-blur-sheet: blur(10px) saturate(150%);
+  --gl-fill: rgba(255, 255, 255, 0.1);             /* resting track behind tabs / quiet fills */
+  --gl-spec: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 36%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.1) 100%);
+  --gl-under: radial-gradient(75% 55% at 50% 118%, rgba(170, 205, 255, 0.5), transparent 72%);
+  --gl-irid: radial-gradient(90% 160% at calc(var(--gx, 20) * 1%) -40%, rgba(255, 150, 95, 0.2), transparent 58%),
+             radial-gradient(90% 160% at calc(100% - var(--gx, 20) * 1%) 140%, rgba(105, 190, 255, 0.22), transparent 58%),
+             radial-gradient(70% 130% at 100% 0%, rgba(255, 213, 110, 0.14), transparent 60%),
+             radial-gradient(70% 130% at 0% 100%, rgba(120, 232, 176, 0.14), transparent 60%);
+  --gl-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.5), inset 0 -2px 2px rgba(255, 255, 255, 0.16),
+            inset 0 -8px 14px -8px rgba(140, 180, 255, 0.4), 0 14px 22px -10px rgba(110, 160, 255, 0.5), 0 3px 8px -2px rgba(0, 0, 0, 0.5);
+  --gl-rim-hover: inset 0 0 0 1px rgba(255, 255, 255, 0.42), inset 0 1.5px 1px rgba(255, 255, 255, 0.65), inset 0 -2px 2px rgba(255, 255, 255, 0.22),
+            inset 0 -8px 14px -8px rgba(140, 180, 255, 0.55), 0 18px 26px -10px rgba(110, 160, 255, 0.65), 0 3px 8px -2px rgba(0, 0, 0, 0.5);
+  --gl-drop-bg: rgba(255, 255, 255, 0.2);
+  --gl-drop-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.9), inset 0 -3px 8px rgba(120, 150, 210, 0.25), 0 6px 16px -4px rgba(90, 130, 220, 0.5);
+  --gl-sheet-text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  --gl-header-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%),
+                  radial-gradient(40% 160% at 0% 50%, rgba(255, 150, 95, 0.12), transparent 70%),
+                  radial-gradient(40% 160% at 100% 50%, rgba(105, 190, 255, 0.14), transparent 70%);
+  --gl-header-tint: rgba(34, 36, 44, 0.08);
+  --gl-header-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.26), inset 0 1.5px 1px rgba(255, 255, 255, 0.45), inset 0 -2px 2px rgba(255, 255, 255, 0.12),
+                   0 12px 20px -12px rgba(110, 160, 255, 0.45), 0 3px 8px -2px rgba(0, 0, 0, 0.4);
+  --gl-warm: rgba(255, 209, 102, 0.55);            /* accent glass fill (pressed chip) */
+  --gl-warm-strong: rgba(255, 209, 102, 0.7);      /* primary button */
+  --gl-nav-cta: rgba(255, 209, 102, 0.28);
+  --gl-menu-bg: rgba(22, 24, 32, 0.93);            /* open phone menu */
+
+  /* the stage behind the glass (.gl-page) */
+  --gl-page-bg: radial-gradient(1100px 650px at 12% 8%, #1d3f78 0%, transparent 62%), radial-gradient(900px 600px at 92% 18%, #5a2b78 0%, transparent 58%),
+                radial-gradient(1000px 700px at 62% 105%, #0e5c4b 0%, transparent 62%), #070d1a;
+  --gl-page-ink: #e8f1ff;
+}
+
+/* ================================================================ tokens: light */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --gl-accent-text: #9a6200;
+  --gl-focus: #0a66d6;
+  --gl-text: #1d1d1f;
+  --gl-muted: #5f6672;
+  --gl-line: rgba(60, 60, 67, 0.18);
+
+  --gl-tint: rgba(255, 255, 255, 0.07);
+  --gl-tint-sheet: rgba(255, 255, 255, 0.07);
+  --gl-blur: blur(12px) saturate(150%) brightness(1.03);
+  --gl-blur-sheet: blur(10px) saturate(150%);
+  --gl-fill: rgba(60, 60, 67, 0.08);
+  --gl-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 2px rgba(255, 255, 255, 0.8),
+            inset 0 -8px 14px -8px rgba(150, 190, 255, 0.45), 0 0 0 1px rgba(110, 125, 150, 0.22), 0 14px 22px -10px rgba(140, 185, 255, 0.7), 0 3px 6px -2px rgba(60, 80, 120, 0.14);
+  --gl-rim-hover: inset 0 0 0 1px #fff, inset 0 1.5px 1px #fff, inset 0 -2px 2px rgba(255, 255, 255, 0.9),
+            inset 0 -8px 14px -8px rgba(150, 190, 255, 0.6), 0 0 0 1px rgba(110, 125, 150, 0.3), 0 18px 26px -10px rgba(120, 170, 255, 0.9), 0 3px 6px -2px rgba(60, 80, 120, 0.16);
+  --gl-drop-bg: rgba(255, 255, 255, 0.5);
+  --gl-drop-rim: inset 0 0 0 1px #fff, inset 0 2px 2px #fff, inset 0 -3px 5px rgba(150, 190, 255, 0.4), 0 0 0 1px rgba(110, 125, 150, 0.2), 0 10px 18px -6px rgba(120, 170, 255, 0.75);
+  --gl-sheet-text-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+  --gl-header-tint: rgba(255, 255, 255, 0.07);
+  --gl-header-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -2px 2px rgba(255, 255, 255, 0.8),
+                   0 0 0 1px rgba(110, 125, 150, 0.2), 0 12px 20px -12px rgba(140, 185, 255, 0.6);
+  --gl-warm: rgba(255, 196, 90, 0.6);
+  --gl-warm-strong: rgba(255, 196, 90, 0.75);
+  --gl-nav-cta: rgba(255, 196, 90, 0.6);
+  --gl-menu-bg: rgba(255, 255, 255, 0.95);
+
+  --gl-page-bg: radial-gradient(1000px 620px at 10% 6%, #ffd3bd 0%, transparent 60%), radial-gradient(900px 600px at 94% 16%, #bcd9ff 0%, transparent 58%),
+                radial-gradient(1000px 700px at 60% 108%, #c9f0dc 0%, transparent 62%), #f3f5fa;
+  --gl-page-ink: #1d1d1f;
+}
+
+/* ================================================================ density: "clear" (default, the Atlas look) or "calm" for busy / bright / photographic backdrops
+   <html data-gl-density="calm">  (or on any container): a more opaque body, more blur, brighter muted text and darker accent text */
+:root[data-gl-density="calm"] {
+  --gl-tint: rgba(14, 16, 24, 0.62); --gl-tint-sheet: rgba(14, 16, 24, 0.66); --gl-header-tint: rgba(14, 16, 24, 0.62);
+  --gl-blur: blur(18px) saturate(140%); --gl-blur-sheet: blur(18px) saturate(130%);
+  --gl-muted: #c3cfe6; --gl-fill: rgba(255, 255, 255, 0.14); --gl-drop-bg: rgba(255, 255, 255, 0.12);
+}
+:root[data-theme="light"][data-gl-density="calm"] {
+  --gl-tint: rgba(255, 255, 255, 0.62); --gl-tint-sheet: rgba(255, 255, 255, 0.66); --gl-header-tint: rgba(255, 255, 255, 0.66);
+  --gl-blur: blur(18px) saturate(140%) brightness(1.04); --gl-blur-sheet: blur(18px) saturate(140%);
+  --gl-muted: #4a515c; --gl-accent-text: #7a4d00; --gl-fill: rgba(60, 60, 67, 0.1);
+}
+
+/* ================================================================ base */
+.gl-page {
+  margin: 0; min-height: 100vh; font-family: var(--gl-font); color: var(--gl-text); line-height: 1.5;
+  background: var(--gl-page-bg) fixed; -webkit-text-size-adjust: 100%;
+}
+.gl-page *, .gl-page *::before, .gl-page *::after { box-sizing: border-box; }
+.gl-page [hidden] { display: none !important; }
+.gl-page :where(button, select, input) { font: inherit; color: inherit; }   /* :where() = no specificity, so component colours (e.g. the dark ink on accent buttons) win */
+.gl-page :where(button) { cursor: pointer; }
+.gl-page :where(a) { color: inherit; }
+/* text that sits directly on the backdrop (not on a glass piece): colour plus a soft halo, so it stays readable over busy art */
+.gl-on-art { color: var(--gl-text); text-shadow: var(--gl-sheet-text-shadow); }
+.gl-on-art.gl-muted, .gl-on-art .gl-muted { color: var(--gl-muted); }
+
+/* ================================================================ the glass recipe (every floating piece) */
+:is(.gl-surface, .gl-header, .gl-seg, .gl-chip, .gl-btn, .gl-field, .gl-summary, .gl-card, .gl-panel, .gl-sheet, .gl-popover, .gl-legend, .gl-theme-toggle, .gl-linkcard, .gl-menu-toggle) {
+  background-color: var(--gl-tint);
+  background-image: var(--gl-under), var(--gl-spec), var(--gl-irid);
+  -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur);
+  border: 0;
+  box-shadow: var(--gl-rim);
+  color: var(--gl-text);
+}
+/* large sheets: more of the picture shows through, fainter rainbow, text gets a soft halo so it stays readable */
+:is(.gl-card, .gl-panel, .gl-sheet, .gl-popover, .gl-legend, .gl-linkcard) {
+  background-color: var(--gl-tint-sheet);
+  --gl-irid: radial-gradient(90% 60% at calc(var(--gx, 20) * 1%) -10%, rgba(255, 150, 95, 0.1), transparent 60%),
+             radial-gradient(90% 60% at calc(100% - var(--gx, 20) * 1%) 110%, rgba(105, 190, 255, 0.12), transparent 60%);
+  --gl-under: radial-gradient(75% 30% at 50% 112%, rgba(170, 205, 255, 0.3), transparent 72%);
+  -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet);
+  text-shadow: var(--gl-sheet-text-shadow);
+}
+:root[data-theme="light"] :is(.gl-card, .gl-panel, .gl-sheet, .gl-popover, .gl-legend, .gl-linkcard) { --gl-under: radial-gradient(75% 30% at 50% 112%, rgba(170, 205, 255, 0.4), transparent 72%); }
+.gl-sheet .gl-btn, .gl-card .gl-btn, .gl-panel .gl-btn, .gl-sheet .gl-chip, .gl-panel .gl-chip, .gl-card .gl-chip { text-shadow: none; }
+
+/* the text of small glass controls gets a faint halo too (dark shadow in dark, white glow in light): legibility over bright parts of the backdrop */
+:root[data-theme="dark"] :is(.gl-btn, .gl-chip, .gl-seg > button, .gl-field, .gl-summary, .gl-nav a) { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+:root[data-theme="light"] :is(.gl-btn, .gl-chip, .gl-seg > button, .gl-field, .gl-summary, .gl-nav a) { text-shadow: 0 0 6px rgba(255, 255, 255, 0.7); }
+:is(.gl-chip[aria-pressed="true"], .gl-btn--primary, .gl-btn[aria-pressed="true"], .gl-nav__cta:hover) { text-shadow: none !important; }
+
+/* motion for every control */
+:is(.gl-btn, .gl-chip, .gl-theme-toggle, .gl-summary, .gl-menu-toggle, .gl-seg > button) {
+  transition: transform 0.25s var(--gl-ease-out), box-shadow 0.3s, background-color 0.25s, color 0.25s;
+}
+:is(.gl-btn, .gl-chip, .gl-theme-toggle, .gl-summary, .gl-menu-toggle):active { transform: scale(0.96); transition: transform 0.2s var(--gl-spring); }
+:is(.gl-btn, .gl-chip, .gl-theme-toggle, .gl-summary, .gl-menu-toggle, .gl-cta, .gl-seg > button, .gl-nav a, .gl-row, .gl-linkcard, .gl-switch input):focus-visible { outline: 2px solid var(--gl-focus); outline-offset: 2px; }
+
+/* ================================================================ floating header (a pill) */
+.gl-header {
+  position: fixed; z-index: 50; top: 10px; left: 12px; right: 12px; height: var(--gl-header-h); display: flex; align-items: center; gap: 16px;
+  border-radius: calc(var(--gl-header-h) / 2); padding: 0 14px 0 18px;
+  background-color: var(--gl-header-tint); background-image: var(--gl-header-bg); box-shadow: var(--gl-header-rim);
+}
+.gl-brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.gl-brand b { overflow: hidden; text-overflow: ellipsis; }
+.gl-logo { flex: none; width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, #ff8a3d, #ffd166 48%, #40e0a0); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); transition: transform 0.6s var(--gl-ease-out); }
+.gl-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.gl-nav a { position: relative; padding: 8px 12px; border-radius: var(--gl-r-pill); text-decoration: none; font-size: 14px; font-weight: 500; color: var(--gl-muted); transition: color 0.25s, background-color 0.25s, box-shadow 0.3s, transform 0.3s var(--gl-ease-out); }
+.gl-nav a:not(.gl-nav__cta)::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--gl-accent), var(--gl-accent-2)); transform: scaleX(0); transition: transform 0.35s var(--gl-ease-out); }
+.gl-nav a[aria-current="page"] { color: var(--gl-text); }
+.gl-nav a[aria-current="page"]::after { transform: scaleX(1); }
+.gl-nav__cta { overflow: hidden; isolation: isolate; background: var(--gl-nav-cta); color: var(--gl-text) !important; padding: 8px 16px !important; }
+.gl-nav__cta::before { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: -1; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); transition: left 0.6s var(--gl-ease-out); }
+.gl-header__tools { display: flex; align-items: center; gap: 8px; }
+.gl-menu-toggle { display: none; height: 36px; padding: 0 14px; border-radius: var(--gl-r-pill); font-size: 13px; font-weight: 600; }
+.gl-main-offset { padding-top: calc(var(--gl-header-h) + 22px); }
+
+/* theme toggle: a round glass button whose icon turns (auto → light → dark) */
+.gl-theme-toggle { position: relative; width: 36px; height: 36px; padding: 0; border-radius: 50%; flex: none; font-size: 0; }
+.gl-theme-toggle .gl-ti { position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; background: currentColor; opacity: 0; transform: rotate(-60deg) scale(0.5);
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; transition: opacity 0.3s, transform 0.5s var(--gl-spring); }
+.gl-theme-toggle[data-pref="auto"] .gl-ti-auto, .gl-theme-toggle[data-pref="light"] .gl-ti-light, .gl-theme-toggle[data-pref="dark"] .gl-ti-dark { opacity: 1; transform: none; }
+.gl-ti-auto { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M12 3a9 9 0 0 1 0 18z' fill='black'/%3E%3C/svg%3E"); }
+.gl-ti-light { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2' fill='black'/%3E%3Cpath d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6'/%3E%3C/svg%3E"); }
+.gl-ti-dark { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z'/%3E%3C/svg%3E"); }
+
+/* ================================================================ segmented control: a droplet of glass slides to the selected tab */
+.gl-seg { position: relative; display: inline-flex; align-items: center; padding: 3px; border-radius: var(--gl-r-pill); }
+.gl-seg__thumb { position: absolute; top: 3px; bottom: 3px; left: var(--tx, 3px); width: var(--tw, 0); border-radius: var(--gl-r-pill); pointer-events: none;
+  background: var(--gl-under), var(--gl-spec), var(--gl-irid), var(--gl-drop-bg); box-shadow: var(--gl-drop-rim);
+  transition: left 0.55s var(--gl-drop), width 0.55s var(--gl-drop); }
+.gl-seg > button { position: relative; padding: 8px 16px; border: 0; border-radius: var(--gl-r-pill); background: transparent; box-shadow: none; font-weight: 500; color: var(--gl-muted); }
+.gl-seg > button[aria-selected="true"] { color: var(--gl-text); font-weight: 600; }
+
+/* ================================================================ chips, buttons, summary */
+.gl-chip, .gl-summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--gl-r-pill); font-size: 13px; font-weight: 500; list-style: none; }
+.gl-summary::-webkit-details-marker { display: none; }
+.gl-chip[aria-pressed="true"], .gl-btn--primary, .gl-btn[aria-pressed="true"] { background-color: var(--gl-warm); color: var(--gl-accent-ink); font-weight: 600; text-shadow: none; }
+.gl-btn--primary { background-color: var(--gl-warm-strong); }
+.gl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border-radius: var(--gl-r-ctl); font-size: 14px; font-weight: 500; text-decoration: none; }
+.gl-btn--sm { padding: 5px 10px; font-size: 13px; }
+.gl-btn--icon { width: 38px; height: 38px; padding: 0; border-radius: 10px; flex: none; }
+.gl-btn:disabled, .gl-btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+.gl-btn--block { width: 100%; padding: 13px; }
+
+/* gold call-to-action: a gold fill sweeps in from the left, a soft light follows the pointer, an arrow slides out */
+.gl-cta {
+  position: relative; display: inline-flex; align-items: center; overflow: hidden; isolation: isolate; padding: 13px 22px; border: 0; border-radius: 14px; font-size: 14px; font-weight: 600; letter-spacing: 0.01em; text-decoration: none; color: var(--gl-text);
+  background-color: var(--gl-tint); background-image: linear-gradient(110deg, var(--gl-accent), var(--gl-accent-2)), linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 50%); background-repeat: no-repeat; background-size: 0% 100%, 100% 100%;
+  -webkit-backdrop-filter: var(--gl-blur); backdrop-filter: var(--gl-blur); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 10px 26px -10px rgba(0, 0, 0, 0.5);
+  transition: background-size 0.55s var(--gl-ease-out), color 0.3s, transform 0.3s var(--gl-ease-out), box-shadow 0.3s;
+}
+.gl-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.3s; background: radial-gradient(110px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.55), transparent 70%); }
+.gl-cta::after { content: "→"; display: inline-block; width: 0; margin-left: 0; opacity: 0; transform: translateX(-8px); transition: width 0.3s var(--gl-ease-out), margin 0.3s var(--gl-ease-out), opacity 0.3s, transform 0.3s var(--gl-ease-out); }
+.gl-cta:active { transform: scale(0.97); transition-duration: 0.1s; }
+
+/* ================================================================ form controls */
+.gl-field { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 14px; border-radius: var(--gl-r-ctl); font-size: 13px; color: var(--gl-muted); }
+.gl-field select { background: transparent; border: 0; border-radius: 8px; padding: 6px 8px; font-size: 13px; color: var(--gl-text); }
+.gl-field select:focus-visible { outline: 2px solid var(--gl-focus); outline-offset: 1px; }
+.gl-field select option { color: #111; background: #fff; }
+.gl-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.gl-label output { color: var(--gl-muted); float: right; }
+.gl-range { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; accent-color: var(--gl-accent); }
+.gl-range::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.gl-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.gl-range::-moz-range-track { height: 6px; border-radius: 99px; background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.gl-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.gl-range:focus-visible { outline: 2px solid var(--gl-focus); outline-offset: 3px; border-radius: 8px; }
+
+/* iOS switch */
+.gl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 14px; cursor: pointer; transition: background-color 0.25s; }
+.gl-row b { display: block; font-size: 14px; font-weight: 600; }
+.gl-row em { display: block; font-style: normal; font-size: 11.5px; color: var(--gl-muted); }
+.gl-switch { position: relative; flex: none; width: 46px; height: 28px; }
+.gl-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.gl-switch__track { position: absolute; inset: 0; border-radius: 99px; background: rgba(120, 120, 128, 0.4); transition: background-color 0.3s; pointer-events: none; }
+.gl-switch__track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); transition: transform 0.4s var(--gl-spring), width 0.25s; }
+.gl-switch input:checked + .gl-switch__track { background: #34c759; }
+.gl-switch input:checked + .gl-switch__track::after { transform: translateX(18px); }
+.gl-row:active .gl-switch__track::after { width: 30px; }
+.gl-row:active .gl-switch input:checked + .gl-switch__track::after { transform: translateX(12px); }
+
+/* ================================================================ cards, panel, stats, tags */
+.gl-card { padding: 18px; border-radius: var(--gl-r-sheet); }
+.gl-eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gl-accent-text); }
+.gl-title { margin: 2px 0 4px; font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; }
+.gl-tagline { margin: 0 0 14px; color: var(--gl-accent-text); }
+.gl-muted { color: var(--gl-muted); }
+.gl-h3 { margin: 22px 0 8px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gl-muted); }
+.gl-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.gl-stat { padding: 8px 12px; border-radius: 18px; background-color: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+:root[data-theme="light"] .gl-stat { background-color: rgba(255, 255, 255, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(110, 125, 150, 0.14); }
+.gl-stat span { display: block; font-size: 11px; color: var(--gl-muted); }
+.gl-stat strong { font-size: 16px; }
+.gl-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; padding: 0; }
+.gl-tags li { font-size: 12px; padding: 3px 10px; border-radius: var(--gl-r-pill); background-color: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px var(--gl-line); color: #64d2ff; }
+:root[data-theme="light"] .gl-tags li { color: #0b5fa8; background-color: rgba(255, 255, 255, 0.35); box-shadow: inset 0 0 0 1px rgba(11, 95, 168, 0.3); }
+.gl-tags li.gl-tag--accent { color: var(--gl-accent-text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--gl-accent-text); }
+.gl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
+.gl-close { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--gl-fill); color: inherit; font-size: 20px; line-height: 1; }
+
+/* legend with a colour ramp */
+.gl-legend { padding: 10px 14px; border-radius: var(--gl-r-card); font-size: 12px; line-height: 1.4; color: var(--gl-muted); max-width: 330px; }
+.gl-legend b { color: var(--gl-text); }
+.gl-ramp { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; }
+.gl-ramp em { font-style: normal; }
+.gl-ramp i { flex: 1; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #ff4d5e, #ff8a3d 25%, #ffd23f 50%, #86e05a 75%, #1fd67a); }
+
+/* link card: lifts, a gold edge grows down the left side, the arrow slides */
+.gl-linkcard { position: relative; display: block; overflow: hidden; padding: 18px 20px; border-radius: 18px; text-decoration: none; transition: transform 0.35s var(--gl-ease-out), box-shadow 0.35s; }
+.gl-linkcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--gl-accent), var(--gl-accent-2)); transform: scaleY(0); transform-origin: top; transition: transform 0.4s var(--gl-ease-out); }
+.gl-linkcard .gl-go { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--gl-accent-text); transition: transform 0.3s var(--gl-ease-out), letter-spacing 0.3s; }
+
+/* ================================================================ side panel, drawer, bottom sheets, popover */
+.gl-panel { position: fixed; z-index: 40; top: calc(var(--gl-header-h) + 22px); right: 12px; bottom: 12px; width: min(400px, calc(100% - 24px)); padding: 20px; overflow-y: auto; border-radius: var(--gl-r-sheet);
+  transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform 0.5s var(--gl-ease), visibility 0s 0.5s; }
+.gl-panel.is-open { transform: none; visibility: visible; transition: transform 0.5s var(--gl-ease), visibility 0s; }
+
+.gl-scrim { position: fixed; inset: 0; z-index: 69; background: rgba(6, 9, 18, 0.34); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+.gl-scrim.is-open { opacity: 1; pointer-events: auto; }
+.gl-sheet { position: fixed; z-index: 70; top: calc(var(--gl-header-h) + 20px); right: 12px; bottom: 12px; width: min(360px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 16px; padding: 18px 18px 20px; overflow-y: auto; border-radius: 24px;
+  transform: translateX(calc(100% + 28px)); opacity: 0; pointer-events: none; transition: transform 0.6s var(--gl-ease), opacity 0.4s; }
+.gl-sheet.is-open { transform: none; opacity: 1; pointer-events: auto; }
+.gl-sheet > * { opacity: 0; transform: translateY(14px); transition: opacity 0.5s, transform 0.6s var(--gl-ease); }
+.gl-sheet.is-open > * { opacity: 1; transform: none; }
+.gl-sheet.is-open > :nth-child(2) { transition-delay: 0.12s; } .gl-sheet.is-open > :nth-child(3) { transition-delay: 0.17s; } .gl-sheet.is-open > :nth-child(4) { transition-delay: 0.22s; }
+.gl-sheet.is-open > :nth-child(5) { transition-delay: 0.27s; } .gl-sheet.is-open > :nth-child(6) { transition-delay: 0.32s; } .gl-sheet.is-open > :nth-child(7) { transition-delay: 0.37s; }
+.gl-sheet__head { display: flex; align-items: center; justify-content: space-between; font-size: 17px; font-weight: 600; }
+
+.gl-popover-wrap { position: relative; display: inline-block; }
+/* a closed popover is display:none: even when invisible, an absolutely positioned box would widen the page and cause sideways scrolling on phones */
+.gl-popover { position: absolute; z-index: 30; top: calc(100% + 10px); left: 0; width: 270px; max-width: calc(100vw - 16px); padding: 8px; border-radius: var(--gl-r-card); display: none; flex-direction: column;
+  transform-origin: 20px -8px; opacity: 0; transform: scale(0.88) translateY(-6px);
+  transition: transform 0.45s var(--gl-ease), opacity 0.3s, display 0.45s allow-discrete; }
+.gl-popover.is-open { display: flex; opacity: 1; transform: none; }
+@starting-style { .gl-popover.is-open { opacity: 0; transform: scale(0.88) translateY(-6px); } }
+.gl-popover-wrap--end .gl-popover { left: auto; right: 0; transform-origin: calc(100% - 20px) -8px; }
+
+/* ================================================================ phones */
+@media (max-width: 720px) {
+  .gl-header { top: 8px; left: 8px; right: 8px; height: 52px; gap: 8px; padding: 0 10px 0 14px; }
+  .gl-menu-toggle { display: inline-flex; align-items: center; margin-left: auto; }
+  .gl-nav { position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; margin: 0; padding: 6px 18px 18px; border-radius: 24px; display: none;
+    /* a backdrop-filter inside the (blurred) header cannot blur the page behind it, so the open menu gets a mostly opaque body instead */
+    background-color: var(--gl-menu-bg); background-image: var(--gl-under), var(--gl-spec), var(--gl-irid); -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%); box-shadow: var(--gl-rim); }
+  .gl-nav[data-open] { display: flex; }
+  .gl-nav a { padding: 12px 8px; font-size: 17px; }
+  .gl-nav a::after { display: none; }
+  .gl-panel { left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; height: 62%; border-radius: 28px; transform: translateY(calc(100% + 24px)); }
+  .gl-sheet { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 78vh; padding: 26px 18px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 28px; gap: 14px;
+    transform: translateY(calc(100% + 24px)); transition: transform 0.7s cubic-bezier(0.22, 1.1, 0.36, 1), opacity 0.35s; }
+  .gl-sheet::before { content: ""; position: absolute; top: 9px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 5px; background: var(--gl-line); }
+  .gl-sheet > * { transform: translateY(26px); }
+  .gl-sheet .gl-close { display: none; }
+  .gl-sheet__head { justify-content: center; font-size: 16px; }
+}
+
+/* ================================================================ hover (only where there is a real hover, so nothing sticks after a tap on phones) */
+@media (hover: hover) {
+  :is(.gl-btn, .gl-chip, .gl-theme-toggle, .gl-summary, .gl-menu-toggle):hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--gl-rim-hover); }
+  .gl-btn--primary:hover:not(:disabled), .gl-chip[aria-pressed="true"]:hover { box-shadow: var(--gl-rim-hover), 0 0 22px -4px rgba(255, 209, 102, 0.7); }
+  .gl-seg > button:hover { color: var(--gl-text); }
+  .gl-nav a:not(.gl-nav__cta):hover { color: var(--gl-text); }
+  .gl-nav a:not(.gl-nav__cta):hover::after { transform: scaleX(1); }
+  .gl-nav__cta:hover { background: var(--gl-accent); color: var(--gl-accent-ink) !important; box-shadow: 0 0 22px -4px rgba(255, 209, 102, 0.7); transform: translateY(-1px); }
+  .gl-nav__cta:hover::before { left: 120%; }
+  .gl-brand:hover .gl-logo { transform: rotate(180deg) scale(1.08); }
+  .gl-cta:hover, .gl-cta:focus-visible { background-size: 100% 100%, 100% 100%; color: #2b2100; transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 10px 24px -8px rgba(255, 170, 40, 0.65); }
+  .gl-cta:hover::before { opacity: 1; }
+  .gl-cta:hover::after, .gl-cta:focus-visible::after { width: 1.1em; margin-left: 0.45em; opacity: 1; transform: none; }
+  .gl-row:hover { background: var(--gl-fill); }
+  .gl-linkcard:hover { transform: translateY(-4px); box-shadow: var(--gl-rim-hover); }
+  .gl-linkcard:hover::before { transform: scaleY(1); }
+  .gl-linkcard:hover .gl-go { transform: translateX(6px); letter-spacing: 0.04em; }
+  .gl-close:hover { background: var(--gl-line); }
+}
+
+/* ================================================================ fallbacks and preferences */
+/* no backdrop-filter (older browsers) or the user asks for less transparency: the same pieces, more opaque, so text stays readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --gl-tint: rgba(30, 32, 40, 0.82); --gl-tint-sheet: rgba(30, 32, 40, 0.88); --gl-header-tint: rgba(30, 32, 40, 0.86); }
+  :root[data-theme="light"] { --gl-tint: rgba(255, 255, 255, 0.86); --gl-tint-sheet: rgba(255, 255, 255, 0.92); --gl-header-tint: rgba(255, 255, 255, 0.9); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --gl-tint: rgba(30, 32, 40, 0.88); --gl-tint-sheet: rgba(30, 32, 40, 0.94); --gl-header-tint: rgba(30, 32, 40, 0.9); --gl-blur: none; --gl-blur-sheet: none; }
+  :root[data-theme="light"] { --gl-tint: rgba(255, 255, 255, 0.92); --gl-tint-sheet: rgba(255, 255, 255, 0.96); --gl-header-tint: rgba(255, 255, 255, 0.94); }
+  :is(.gl-card, .gl-panel, .gl-sheet, .gl-popover, .gl-legend, .gl-linkcard) { text-shadow: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --gl-line: rgba(255, 255, 255, 0.55); --gl-muted: #c7d4ea; }
+  :root[data-theme="light"] { --gl-line: rgba(0, 0, 0, 0.5); --gl-muted: #333a45; }
+  :is(.gl-btn, .gl-chip, .gl-seg, .gl-field, .gl-summary, .gl-card, .gl-panel, .gl-sheet, .gl-popover, .gl-legend) { outline: 1px solid var(--gl-line); outline-offset: -1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-page *, .gl-page *::before, .gl-page *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; }
+  .gl-sheet > * { opacity: 1; transform: none; }
+}

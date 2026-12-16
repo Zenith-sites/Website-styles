@@ -71,3 +71,7 @@
 - لیست Partner offers وقتی خالیه کوچیک؛ وقتی آفر داره مثل قبل.
 
 جزئیات هر تغییر و دلیلش: `sites/dubai-best-agency/CHANGES.md`
+
+## گزینه B (اختیاری)
+
+نسخه‌ی «شیشه‌ای مایع» (Glass Style Kit) برای مقایسه آماده‌ست: `option-b-glass/INSTALL-OPTION-B.md`. روی همین سه فایل بالا سوار می‌شه و بدون اون‌ها لازم نیست.
