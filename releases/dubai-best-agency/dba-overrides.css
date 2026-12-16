@@ -1,0 +1,191 @@
+/* ==========================================================================
+   dba-overrides.css  —  Dubai Best Agency (dubaibestagency.com)
+   Step 1: structural / usability fixes. No visual-identity changes yet.
+
+   HOW TO USE
+   Load this file AFTER the site's own stylesheets (home.*.css,
+   listing-place-options.*.css, partner-offers.*.css). It only overrides;
+   deleting the <link> restores the original look exactly.
+
+   Every block is numbered; see ../CHANGES.md for the reason behind each one.
+   Scoped to .dba-home (the page root) so nothing leaks to other pages.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   0. Design tokens (no visual change yet — values equal the current ones).
+      Step 2 (visual style) will mostly just change these values.
+   -------------------------------------------------------------------------- */
+.dba-home {
+  --dba-font-sans: Arial, Helvetica, sans-serif;
+  --dba-font-display: Georgia, serif;
+  --dba-card-gap: 20px;
+  --dba-tap: 44px;               /* minimum comfortable touch target */
+  font-family: var(--dba-font-sans);
+}
+.dba-home .zen-hero h1 em { font-family: var(--dba-font-display); }
+
+
+/* --------------------------------------------------------------------------
+   1. Property grid: fill the row instead of leaving an orphan card.
+      Default view = 4 cards per page (was 3 columns → 3 + 1 orphan);
+      filtered views show every result (6 → 4+2, 8 → 4+4).
+      So: 4 columns on desktop, 2 on tablet, 1 on phone (phone rule already
+      exists in the site CSS). If the default page size changes, re-check.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1280px) {
+  .dba-home .dba-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--dba-card-gap); }
+}
+@media (min-width: 701px) and (max-width: 1279px) {
+  .dba-home .dba-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dba-card-gap); }
+  .dba-home .dba-photo { aspect-ratio: 2.3; }      /* 2 wide columns: keep photos from getting tall */
+}
+
+/* 1b. Card details row (beds / size / payment plan): wrap instead of truncating.
+       The site hides the icons and shortens the payment text on narrow cards
+       ("30/70 · 10y post-handover"); with wrapping there is room for the full
+       text and icons at 12–13px in every card width, phones included. */
+.dba-home .dba-terms-row { flex-wrap: wrap; row-gap: 6px; }
+.dba-home .dba-terms-row .dba-facts { gap: 12px; font-size: 13px; }
+.dba-home .dba-terms-row .dba-facts > span { gap: 5px; }
+.dba-home .dba-terms-row .dba-facts svg { display: inline-block; width: 16px; height: 16px; }
+.dba-home .dba-payment { font-size: 12px; letter-spacing: 0; padding: 3px 8px; }
+.dba-home .dba-payment:has(+ .dba-compact-plan) { display: block; }
+.dba-home .dba-compact-plan { display: none; }
+@container card-terms (width <= 340px) {
+  .dba-home .dba-payment { margin-left: 0; }       /* chip drops to its own line, left-aligned */
+}
+
+
+/* --------------------------------------------------------------------------
+   2. Remove the duplicate top pager (the bottom pager sits right under the
+      4 cards). The "1–4 of 8" counter and the sort menu stay.
+   -------------------------------------------------------------------------- */
+.dba-home .dba-pages-top { display: none; }
+
+
+/* --------------------------------------------------------------------------
+   2b. Leaked global style: index.css has a bare `label { margin-bottom:14px }`
+       (workspace styling). On this page it adds an empty 14px strip under every
+       filter field and between the rank boxes. Reset it for the public page.
+   -------------------------------------------------------------------------- */
+.dba-home label { margin-bottom: 0; }
+
+
+/* --------------------------------------------------------------------------
+   3. "Minimum importance ranking" block: much more compact so the property
+      cards move up on the page. Same controls, same behaviour.
+   -------------------------------------------------------------------------- */
+/* title and guide link on ONE line (was two stacked lines) */
+.dba-home .dba-rank-filters { margin-top: 14px; }
+.dba-home .dba-rank-filters legend { float: left; margin: 0 14px 0 0; }
+.dba-home .dba-rank-filters a.dba-guide-link {
+  margin: -10px 0 -2px;          /* keep spacing, but grow the hit area */
+  padding: 10px 0;
+  float: left;
+}
+.dba-home .dba-rank-grid { clear: both; padding-top: 8px; }
+
+/* desktop: label and select on one row inside each box */
+@media (min-width: 1180px) {
+  .dba-home .dba-rank-grid { grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); }
+  .dba-home .dba-rank-field {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 4px 10px;
+  }
+  .dba-home .dba-rank-field .dba-select { width: auto; flex: 0 0 100px; }
+}
+/* very small phones: 1 column used to stack 4 tall boxes (≈470px) */
+@media (max-width: 380px) {
+  .dba-home .dba-rank-field {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 4px 10px;
+  }
+  .dba-home .dba-rank-field .dba-select { width: auto; flex: 0 0 116px; }
+}
+
+
+/* --------------------------------------------------------------------------
+   4. Rank flowers on the photo: readable on bright images.
+      A soft dark corner gradient behind them (no boxes, no layout change).
+   -------------------------------------------------------------------------- */
+.dba-home .dba-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 100% 0%, rgb(8 28 40 / .62) 0%, rgb(8 28 40 / .32) 38%, transparent 66%);
+}
+
+
+/* --------------------------------------------------------------------------
+   5. Empty "Partner offers": compact instead of a full-height section.
+      (Applies only while the list is empty; the section and its #anchor
+      stay, so the header link still works.)
+   -------------------------------------------------------------------------- */
+.dba-home .dba-opportunities:has(> .dba-empty) { padding-block: 26px; }
+.dba-home .dba-opportunities:has(> .dba-empty) .dba-section-title { margin-bottom: 12px; }
+.dba-home .dba-opportunities:has(> .dba-empty) .dba-section-title p { margin-top: 4px; }
+.dba-home .dba-empty {
+  padding: 14px 18px;
+  color: var(--mute);
+  font-size: 14px;
+  border-style: solid;
+  border-color: #e0e7e5;
+  background: #f8faf9;
+}
+
+
+/* --------------------------------------------------------------------------
+   6. Touch / click targets (look unchanged — hit areas only).
+   -------------------------------------------------------------------------- */
+/* desktop header links: 21px tall → 45px clickable */
+@media (min-width: 701px) {
+  .dba-home .zen-nav nav a:not(.zen-portal) { position: relative; }
+  .dba-home .zen-nav nav a:not(.zen-portal)::after {
+    content: "";
+    position: absolute;
+    inset: -12px -7px;
+  }
+}
+/* result pager buttons: 31–38px → 44px */
+.dba-home .dba-result-footer .dba-pages button { width: var(--dba-tap); height: var(--dba-tap); min-height: var(--dba-tap); }
+@media (max-width: 700px) {
+  .dba-home .dba-result-footer .dba-pages button { width: 40px; }
+}
+/* footer / about text links */
+.dba-home .dba-about a,
+.dba-home .dba-footer a { min-height: 24px; }
+
+
+/* --------------------------------------------------------------------------
+   7. Minimum text size 11–12px (was 9–10px in a few places).
+   -------------------------------------------------------------------------- */
+.dba-home .zen-kicker { font-size: 12px; letter-spacing: 2px; }
+.dba-home .zen-nav .zenith-portal-name { font-size: 11px; }
+@media (max-width: 700px) {
+  .dba-home .zen-nav .zenith-portal-name { max-width: 96px; font-size: 11px; }
+  .dba-home .zen-nav nav .zen-portal { font-size: 12px; }
+}
+
+
+/* --------------------------------------------------------------------------
+   8. Typographic polish (invisible, safe fallbacks in older browsers).
+   -------------------------------------------------------------------------- */
+.dba-home :is(h1, h2, h3, .dba-list-name) { text-wrap: balance; }
+.dba-home :is(p, .dba-empty) { text-wrap: pretty; }
+.dba-home :is(.dba-price, .dba-facts, .dba-payment, .dba-pages button, .dba-sort) {
+  font-variant-numeric: tabular-nums;
+}
+.dba-home { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }   /* header links jump to sections smoothly */
+}
