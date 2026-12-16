@@ -8,13 +8,14 @@
  * Uses plain 100px wheel notches (what a normal mouse sends). Do NOT enlarge the step:
  * a big step hid the freezing problem of CSS scroll-snap.
  *
- * Checks (desktop 1440x900 and phone 390x844):
+ * Checks (desktop 1440x900, tablets 1024x768 / 768x1024, phone 390x844):
  *   1. SETTLED notches (one notch / 1.1s): page bottom AND top are reachable; sections the glide
  *      lands on are exact stop positions; never stuck (a notch never makes zero progress except at the ends).
  *   2. FAST notches (one notch / 120ms): bottom and top still reachable (no lock-up).
  *   3. MOMENTUM burst (trackpad-like, 40 events decaying 60px -> 1px): moves at most ONE section.
  *   4. Wheel over an open <dialog> is left to the browser (no glide jump to the next section).
  *   5. prefers-reduced-motion: no glide (native scrolling only).
+ *   6. Desktop/tablet screens >= 760px tall: every section fits inside ONE screen (one section = one page).
  * Exit code 1 on any failure.
  */
 const { chromium } = require('playwright');
@@ -62,6 +63,13 @@ async function run(browser, name, vp, opts = {}) {
   add('glide script loaded', !!stops, stops ? 'stops=' + stops.join(',') : 'window.__sectionGlide missing');
   if (!stops) { out.errs = errs; await ctx.close(); return out; }
 
+  // "one section = one screen" (desktop/tablet, screens >= 760px tall): no section taller than the viewport
+  if (vp.width >= 701 && vp.height >= 760) {
+    const hs = await p.evaluate(() => [...document.querySelectorAll('main > section')].map(e => [(e.className || e.id).split(' ')[0], Math.round(e.getBoundingClientRect().height)]));
+    const bad = hs.filter(([, h]) => h > vp.height + 2);
+    add('every section fits one screen (<= ' + vp.height + 'px)', bad.length === 0, hs.map(([n, h]) => n + ':' + h).join(' '));
+  }
+
   const down = await notchesUntilEnd(p, 1, 1100);
   add('settled notches reach the BOTTOM', down.ok, `${down.notches} notches; ${down.why || ''} trail=${down.trail.join(',')}`);
   const up = await notchesUntilEnd(p, -1, 1100);
@@ -100,6 +108,8 @@ async function run(browser, name, vp, opts = {}) {
   const browser = await chromium.launch();
   const results = [];
   results.push(await run(browser, 'desktop 1440x900', { width: 1440, height: 900 }));
+  results.push(await run(browser, 'tablet landscape 1024x768', { width: 1024, height: 768 }));
+  results.push(await run(browser, 'tablet portrait 768x1024', { width: 768, height: 1024 }));
   results.push(await run(browser, 'phone 390x844', { width: 390, height: 844 }));
   results.push(await run(browser, 'desktop, prefers-reduced-motion', { width: 1440, height: 900 }, { reduce: true }));
   await browser.close();

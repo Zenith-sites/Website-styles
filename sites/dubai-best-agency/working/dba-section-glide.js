@@ -106,7 +106,7 @@
       if (anim !== rec) return;
       if (t0 === null) t0 = ts;
       var k = Math.min(1, (ts - t0) / dur);
-      window.scrollTo(0, from + dist * ease(k));
+      window.scrollTo({ top: from + dist * ease(k), left: 0, behavior: 'instant' });   // 'instant' so a page-level scroll-behavior:smooth does not fight the animation
       if (k < 1) rec.raf = requestAnimationFrame(step);
       else { anim = null; glideEnd = performance.now(); document.documentElement.removeAttribute('data-glide-active'); }
     }
