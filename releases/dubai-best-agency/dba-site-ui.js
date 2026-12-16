@@ -9,12 +9,16 @@
  *                  prefers-reduced-motion, switched off while a <dialog> is open (the native cursor
  *                  returns), native cursor kept over inputs/selects.
  *
+ *  4. List paging (only when configured) the card list slides to the next/previous page: the old page glides out, the new one
+ *                  staggers in from the travel direction; filter/sort changes get a soft rise. WAAPI, no markup changes.
+ *
  * Config (optional, BEFORE the script):
  *   window.SITE_UI = {
  *     sections: 'main > section',           // what the dots / spy treat as sections
  *     nav:      'header a[href*="#"]',      // header links to mark
  *     labels:   ['Home', 'Properties'],     // dot labels by section index (fallback: first heading)
  *     cursor: true, dots: true, spy: true,
+ *     list: { container: '.dba-cards', item: '.dba-property', pager: '.dba-pages button' },  // omit = no list transition
  *     cursorLabels: { '.dba-property': 'View' }   // selector -> label shown inside the halo
  *   };
  * Colours: CSS variables --ui-fg (halo/dots on dark+light via difference blend, default #fff),
@@ -184,7 +188,79 @@
     new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   }
 
-  function start() { init(); halo(); }
+  /* ---- 4. List paging transition ------------------------------------------------------------------------------ */
+  function listTransition() {
+    var L = cfg.list;
+    if (!L || !L.container || !window.Element || !Element.prototype.animate) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var ITEM = L.item || ':scope > *', PAGER = L.pager || '.dba-pages button';
+    var pending = null, lastInteract = 0, raf = 0, obs = null, watched = null;
+    function box() { return document.querySelector(L.container); }
+
+    function currentPage(btn) {
+      var nav = btn.closest('nav') || document, cur = nav.querySelector('[aria-current="page"]');
+      var n = cur ? parseInt(cur.textContent, 10) : NaN;
+      return isNaN(n) ? 1 : n;
+    }
+    function direction(btn) {                       // +1 forward, -1 back, 0 unknown
+      var lab = (btn.getAttribute('aria-label') || btn.textContent || '').toLowerCase();
+      if (/next/.test(lab)) return 1;
+      if (/prev|back/.test(lab)) return -1;
+      var m = lab.match(/(\d+)/);
+      if (m) { var d = parseInt(m[1], 10) - currentPage(btn); return d > 0 ? 1 : d < 0 ? -1 : 0; }
+      return 0;
+    }
+
+    // Capture phase = runs before the app's own click handler re-renders the list, so we can still photograph the old page.
+    document.addEventListener('click', function (e) {
+      lastInteract = Date.now();
+      var b = e.target instanceof Element ? e.target.closest(PAGER) : null;
+      var c = box();
+      if (!b || b.disabled || !c || reduce.matches) return;
+      var d = direction(b);
+      if (!d) return;
+      var ghost = c.cloneNode(true);
+      ghost.removeAttribute('id'); ghost.setAttribute('aria-hidden', 'true'); ghost.setAttribute('inert', '');
+      ghost.classList.add('ui-ghost');
+      pending = { dir: d, ghost: ghost, at: Date.now() };
+    }, true);
+    ['input', 'change', 'keydown', 'pointerdown'].forEach(function (t) { document.addEventListener(t, function () { lastInteract = Date.now(); }, true); });
+
+    function run() {
+      raf = 0;
+      var c = box(); if (!c) return;
+      var user = Date.now() - lastInteract < 1500;          // ignore the first render / hydration
+      var p = pending && Date.now() - pending.at < 1500 ? pending : null; pending = null;
+      if (!user || reduce.matches) return;
+      var items = Array.prototype.slice.call(ITEM.indexOf(':scope') === 0 ? c.children : c.querySelectorAll(ITEM));
+      var dir = p ? p.dir : 0, ease = 'cubic-bezier(.2,.8,.2,1)';
+      if (p) {
+        var g = p.ghost, r0 = c.getBoundingClientRect();
+        g.style.cssText += ';position:absolute;grid-area:auto;margin:0;left:0;top:0;width:' + r0.width + 'px;height:' + r0.height + 'px;pointer-events:none;z-index:2';
+        c.parentNode.insertBefore(g, c.nextSibling);
+        var r1 = g.getBoundingClientRect();
+        g.style.left = (r0.left - r1.left) + 'px'; g.style.top = (r0.top - r1.top) + 'px';
+        var out = g.animate([{ opacity: 1, transform: 'none', offset: 0 }, { opacity: 0, offset: .65 }, { opacity: 0, transform: 'translateX(' + (-dir * 64) + 'px) scale(.985)', offset: 1 }], { duration: 300, easing: 'cubic-bezier(.4,0,.8,.5)', fill: 'forwards' });
+        out.onfinish = out.oncancel = function () { if (g.parentNode) g.parentNode.removeChild(g); };
+      }
+      items.forEach(function (el, i) {
+        var from = dir ? 'translateX(' + (dir * 72) + 'px) scale(.97)' : 'translateY(18px)';
+        el.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: dir ? 600 : 480, delay: (dir ? 170 : 0) + Math.min(i, 8) * 50, easing: ease, fill: 'backwards' });
+      });
+    }
+    function schedule() { if (!raf) raf = requestAnimationFrame(run); }
+    function watch() {
+      var c = box();
+      if (!c || c === watched) return;
+      if (obs) obs.disconnect();
+      watched = c; obs = new MutationObserver(schedule); obs.observe(c, { childList: true });
+    }
+    watch();
+    // the list container itself may be re-created by the app: re-attach when the DOM around it changes
+    new MutationObserver(function () { watch(); }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  function start() { init(); halo(); listTransition(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();

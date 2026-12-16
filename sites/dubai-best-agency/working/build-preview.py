@@ -55,7 +55,7 @@ if not baseline and "--no-glide" not in args:
     scripts += f'<script src="{rel("dba-section-glide.js")}"></script>'
 if not baseline and "--no-ui" not in args:
     scripts += ('<script>window.SITE_UI={labels:["Home","Properties","Partner offers","Opportunities","About us","Workspace"],'
-                'cursorLabels:{".dba-property":"View"}};</script>' + f'<script src="{rel("dba-site-ui.js")}"></script>')
+                'cursorLabels:{".dba-property":"View"},list:{container:".dba-cards",item:".dba-property",pager:".dba-pages button"}};</script>' + f'<script src="{rel("dba-site-ui.js")}"></script>')
 h = h.replace("</body>", scripts + "</body>", 1)
 out.write_text(h, encoding="utf-8")
 print("wrote", out, "(baseline)" if baseline else "(with overrides)")

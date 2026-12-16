@@ -43,11 +43,11 @@
 بعد از `dba-section-glide.js`:
 
 ```html
-<script>window.SITE_UI = { labels: ['Home','Properties','Partner offers','Opportunities','About us','Workspace'], cursorLabels: { '.dba-property': 'View' } };</script>
+<script>window.SITE_UI = { labels: ['Home','Properties','Partner offers','Opportunities','About us','Workspace'], cursorLabels: { '.dba-property': 'View' }, list: { container: '.dba-cards', item: '.dba-property', pager: '.dba-pages button' } };</script>
 <script src="/dba-site-ui.js" defer></script>
 ```
 
-گزینه‌ها: `cursor:false` پوینتر، `dots:false` نقطه‌ها، `spy:false` علامت‌گذاری منو رو خاموش می‌کنه. پوینتر فقط برای ماوس است و با لمس یا «کاهش حرکت» خودکار خاموشه. هزینه‌ها: یک فایل JS دیگر؛ یک لایه ثابت (`.ui-halo`) و لیست نقطه‌ها (`.ui-dots`) به DOM اضافه می‌شه؛ به سکشن‌های بدون `id` یک `id` (از متن تیتر) می‌ده. **لینک‌های منو در سایت واقعی** (`https://dubaibestagency.com/#about`...) از قبل درست‌ان؛ glide اون‌ها رو در همون صفحه با انیمیشن می‌بره.
+`list` انیمیشن تغییر صفحه کارت‌ها (لغزش به سمت صفحه جدید) رو فعال می‌کنه؛ حذفش = بدون انیمیشن. گزینه‌ها: `cursor:false` پوینتر، `dots:false` نقطه‌ها، `spy:false` علامت‌گذاری منو رو خاموش می‌کنه. پوینتر فقط برای ماوس است و با لمس یا «کاهش حرکت» خودکار خاموشه. هزینه‌ها: یک فایل JS دیگر؛ یک لایه ثابت (`.ui-halo`) و لیست نقطه‌ها (`.ui-dots`) به DOM اضافه می‌شه؛ به سکشن‌های بدون `id` یک `id` (از متن تیتر) می‌ده. **لینک‌های منو در سایت واقعی** (`https://dubaibestagency.com/#about`...) از قبل درست‌ان؛ glide اون‌ها رو در همون صفحه با انیمیشن می‌بره.
 
 ## هدر ثابت و انیمیشن‌های CSS (داخل `dba-overrides.css`)
 
