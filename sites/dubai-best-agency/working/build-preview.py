@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Build a static preview of the saved page with (or without) dba-overrides.css.
 
-Usage:  python3 -I build-preview.py [--baseline] [--snap] [-o OUTPUT]
+Usage:  python3 -I build-preview.py [--baseline] [--no-glide] [--snap] [-o OUTPUT]
 
 - Reads ../original/<saved page>.html (never modified).
-- Strips <script> tags and modulepreload links (static visual preview only).
+- Strips the site's own <script> tags (they were saved as non-runnable files) and
+  modulepreload links, then adds the PREVIEW-ONLY interactive layer
+  (preview/preview-data.js + preview/dba-preview-app.js): filters, sort, pagination
+  and the details dialog work like the live site, on a snapshot of the live listings.
+- Unless --baseline / --no-glide: also adds dba-section-glide.js (copy of
+  ../../../shared/section-glide.js) — the smooth section-to-section scrolling.
 - Re-points asset paths to ../original/... so assets are not duplicated.
 - Unless --baseline, links dba-overrides.css (and, with --snap, the experimental
   dba-section-snap.css) as the LAST stylesheets.
@@ -22,6 +27,13 @@ if "-o" in args:
 
 h = src.read_text(encoding="utf-8")
 h = re.sub(r"<script\b.*?</script>", "", h, flags=re.S)
+# The preview app renders the listing cards itself: drop the 4 static cards (and the
+# preloads of their photos) so the browser does not request images that are replaced anyway.
+h = re.sub(r'<link rel="preload"[^>]*as="image"[^>]*>', lambda m: m.group(0) if ("logo" in m.group(0) or "marina" in m.group(0)) else "", h)
+h = re.sub(r'<div class="dba-cards">.*?</div><div class="dba-result-footer">', '<div class="dba-cards"></div><div class="dba-result-footer">', h, count=1, flags=re.S)
+shared = here.parents[2] / "shared" / "section-glide.js"
+if shared.exists():                      # keep the site copy in sync with the shared source
+    (here / "dba-section-glide.js").write_text(shared.read_text(encoding="utf-8"), encoding="utf-8")
 h = re.sub(r'<link[^>]+rel="modulepreload"[^>]*>', "", h)
 assets = "./Dubai Best Agency _ Zenith Group_files/"
 h = h.replace(assets, "../original/Dubai Best Agency _ Zenith Group_files/" if out.parent == here else str(orig) + "/Dubai Best Agency _ Zenith Group_files/")
@@ -32,5 +44,11 @@ if not baseline:
         snap = "dba-section-snap.css" if out.parent == here else str(here / "dba-section-snap.css")
         links += f'<link rel="stylesheet" href="{snap}">'
     h = h.replace("</head>", links + "</head>", 1)
+def rel(name):
+    return name if out.parent == here else str(here / name)
+scripts = f'<script src="{rel("preview/preview-data.js")}"></script><script src="{rel("preview/dba-preview-app.js")}"></script>'
+if not baseline and "--no-glide" not in args:
+    scripts += f'<script src="{rel("dba-section-glide.js")}"></script>'
+h = h.replace("</body>", scripts + "</body>", 1)
 out.write_text(h, encoding="utf-8")
 print("wrote", out, "(baseline)" if baseline else "(with overrides)")

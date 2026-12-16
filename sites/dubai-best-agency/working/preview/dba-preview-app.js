@@ -1,0 +1,161 @@
+/*
+ * PREVIEW ONLY — not part of the delivery to the team.
+ *
+ * The saved copy of dubaibestagency.com has no runnable JavaScript (the original
+ * scripts were saved as ".js.download"), so filters, sorting, pagination and the
+ * details dialog are dead in a static preview. This file re-creates that behaviour
+ * on top of the ORIGINAL markup and class names, using a snapshot of the live
+ * listings (preview-data.js), so the page can be used like the real site and the
+ * overrides can be judged in motion.
+ *
+ * Behaviour mirrors what was observed on the live site:
+ *  - page size 6 when unfiltered + "Featured", otherwise 9
+ *  - pager only when there is more than one page (top + bottom)
+ *  - status text "1–6 of 10" / "0 results"
+ *  - "Clear filters" button appears first in .dba-sort while any filter/sort is active
+ *  - empty state block when nothing matches
+ *  - clicking a card opens <dialog class="dba-dialog"> (Esc / X / backdrop closes)
+ */
+(function () {
+  'use strict';
+  var DATA = window.DBA_LISTINGS || [];
+  var market = document.querySelector('section.dba-market');
+  if (!market || !DATA.length) return;
+
+  var q = function (s, r) { return (r || market).querySelector(s); };
+  var qa = function (s, r) { return Array.prototype.slice.call((r || market).querySelectorAll(s)); };
+
+  var filters = q('.dba-filters');
+  var search = q('input[type="search"]', filters);
+  var selects = qa('select', filters);               // type, beds, max price, listed by
+  var rankSelects = qa('.dba-rank-filters select');  // 4 ranks
+  var chips = qa('.dba-chips button');               // All / Ready / Off-plan
+  var sortBox = q('.dba-sort');
+  var sortSelect = q('select', sortBox);
+  var status = q('[role="status"]', sortBox);
+  var cards = q('.dba-cards');
+  var footer = q('.dba-result-footer');
+  var dialog = q('dialog.dba-dialog');
+
+  var CHEV_L = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>';
+  var CHEV_R = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>';
+  var SITE = 'https://dubaibestagency.com';
+
+  var state = { chip: 0, page: 1 };
+
+  function pageSize(active) { return (!active && sortSelect.value === 'featured') ? 6 : 9; }
+
+  function isActive() {
+    return !!(search.value.trim() || state.chip || selects.some(function (s) { return s.value; }) ||
+      rankSelects.some(function (s) { return s.value; }) || sortSelect.value !== 'featured');
+  }
+
+  function matches(l) {
+    var t = search.value.trim().toLowerCase();
+    if (t && l.text.indexOf(t) === -1) return false;
+    if (selects[0].value && l.type !== selects[0].value) return false;
+    if (selects[1].value !== '' && l.beds !== +selects[1].value) return false;
+    if (selects[2].value && !(l.price <= +selects[2].value)) return false;
+    if (selects[3].value && l.by !== selects[3].value) return false;
+    for (var i = 0; i < 4; i++) if (rankSelects[i].value && !(l.ranks[i] >= +rankSelects[i].value)) return false;
+    if (state.chip === 1 && l.status !== 'Ready') return false;
+    if (state.chip === 2 && l.status !== 'Off-plan') return false;
+    return true;
+  }
+
+  function pagerHtml(which, pages, page) {
+    var h = '<nav aria-label="Property pages, ' + which + '" class="dba-pages dba-pages-' + which + '">';
+    h += '<button type="button" aria-label="Previous page"' + (page === 1 ? ' disabled=""' : '') + '>' + CHEV_L + '</button>';
+    for (var p = 1; p <= pages; p++)
+      h += '<button type="button" aria-label="Page ' + p + '"' + (p === page ? ' aria-current="page"' : '') + '>' + p + '</button>';
+    h += '<button type="button" aria-label="Next page"' + (page === pages ? ' disabled=""' : '') + '>' + CHEV_R + '</button></nav>';
+    return h;
+  }
+
+  function render() {
+    var active = isActive();
+    var list = DATA.filter(matches);
+    if (sortSelect.value !== 'featured') {
+      var dir = sortSelect.value === 'low' ? 1 : -1;
+      list = list.map(function (l, i) { return [l, i]; })
+        .sort(function (a, b) { return (a[0].price - b[0].price) * dir || a[1] - b[1]; })
+        .map(function (x) { return x[0]; });
+    }
+    var size = pageSize(active);
+    var pages = Math.max(1, Math.ceil(list.length / size));
+    if (state.page > pages) state.page = pages;
+    var from = (state.page - 1) * size, slice = list.slice(from, from + size);
+
+    cards.innerHTML = slice.map(function (l) { return l.card; }).join('');
+    qa('.dba-property', cards).forEach(function (b, i) { b._l = slice[i]; });
+
+    status.textContent = list.length ? (from + 1) + '–' + (from + slice.length) + ' of ' + list.length : '0 results';
+
+    // reset button
+    var reset = q('.dba-reset', sortBox);
+    if (active && !reset) {
+      reset = document.createElement('button');
+      reset.type = 'button'; reset.className = 'dba-reset'; reset.textContent = 'Clear filters';
+      sortBox.insertBefore(reset, sortBox.firstChild);
+    } else if (!active && reset) reset.remove();
+
+    // top pager
+    var top = q('.dba-pages-top', sortBox);
+    if (top) top.remove();
+    if (pages > 1) sortBox.insertAdjacentHTML('beforeend', pagerHtml('top', pages, state.page));
+    footer.innerHTML = pages > 1 ? pagerHtml('bottom', pages, state.page) : '';
+
+    // empty state
+    var e = q('.dba-empty', cards.parentNode);
+    if (!list.length && !e) {
+      cards.insertAdjacentHTML('afterend', '<div class="dba-empty"><h3>No matching properties</h3><p>Try adjusting or clearing your filters.</p><button class="dba-button">Clear filters</button></div>');
+    } else if (list.length && e) e.remove();
+
+    chips.forEach(function (c, i) { c.setAttribute('aria-pressed', String(i === state.chip)); });
+  }
+
+  function clearAll() {
+    search.value = '';
+    selects.concat(rankSelects).forEach(function (s) { s.value = ''; });
+    sortSelect.value = 'featured';
+    state.chip = 0; state.page = 1; render();
+  }
+
+  // ---- events ----
+  search.addEventListener('input', function () { state.page = 1; render(); });
+  selects.concat(rankSelects, [sortSelect]).forEach(function (s) {
+    s.addEventListener('change', function () { state.page = 1; render(); });
+  });
+  chips.forEach(function (c, i) { c.addEventListener('click', function () { state.chip = i; state.page = 1; render(); }); });
+
+  market.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var card = t.closest && t.closest('.dba-property');
+    if (card && card._l) { openDialog(card._l); return; }
+    if (t.closest('.dba-reset, .dba-empty .dba-button')) { clearAll(); return; }
+    var b = t.closest('.dba-pages button');
+    if (b && !b.disabled) {
+      var lab = b.getAttribute('aria-label'), cur = state.page;
+      if (lab === 'Previous page') state.page = cur - 1;
+      else if (lab === 'Next page') state.page = cur + 1;
+      else state.page = parseInt(lab.replace('Page ', ''), 10);
+      render();
+      if (b.closest('.dba-pages-bottom')) {
+        var y = q('.dba-section-title').getBoundingClientRect().top + window.scrollY - 12;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+  });
+
+  function openDialog(l) {
+    dialog.innerHTML = l.dialog.replace(/href="\//g, 'href="' + SITE + '/');
+    if (!dialog.open) dialog.showModal();
+  }
+  dialog.addEventListener('click', function (ev) {
+    if (ev.target === dialog || ev.target.closest('.dba-close')) dialog.close();
+  });
+  dialog.addEventListener('close', function () { dialog.innerHTML = ''; });
+
+  render();
+  document.documentElement.setAttribute('data-preview-app', 'on');
+})();

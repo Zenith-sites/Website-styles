@@ -27,19 +27,12 @@
 
 
 /* --------------------------------------------------------------------------
-   1. Property grid: fill the row instead of leaving an orphan card.
-      Default view = 4 cards per page (was 3 columns → 3 + 1 orphan);
-      filtered views show every result (6 → 4+2, 8 → 4+4).
-      So: 4 columns on desktop, 2 on tablet, 1 on phone (phone rule already
-      exists in the site CSS). If the default page size changes, re-check.
+   1. Property grid — intentionally NOT overridden.
+      An earlier draft forced 4 columns because the saved snapshot showed 4 cards
+      per page. The live site actually pages 6 (default view) or 9 (filtered /
+      sorted) cards, which fit the site's own 3-column grid exactly
+      (3+3 and 3+3+3), so the original grid is kept. Re-check if page sizes change.
    -------------------------------------------------------------------------- */
-@media (min-width: 1280px) {
-  .dba-home .dba-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--dba-card-gap); }
-}
-@media (min-width: 701px) and (max-width: 1279px) {
-  .dba-home .dba-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dba-card-gap); }
-  .dba-home .dba-photo { aspect-ratio: 2.3; }      /* 2 wide columns: keep photos from getting tall */
-}
 
 /* 1b. Card details row (beds / size / payment plan): wrap instead of truncating.
        The site hides the icons and shortens the payment text on narrow cards
