@@ -320,3 +320,5 @@ html { scrollbar-width: thin; scrollbar-color: rgba(150, 180, 230, .5) transpare
 .dba-home .ui-guide-body .rg-grid > section { background: var(--ui-card); }
 html.gl-lite .dba-home .ui-map, html.gl-lite dialog.ui-guide { --ui-sheet-bg: rgba(16, 22, 36, .94); }
 html.gl-lite[data-theme="light"] .dba-home .ui-map, html.gl-lite[data-theme="light"] dialog.ui-guide { --ui-sheet-bg: rgba(255, 255, 255, .95); }
+:root[data-theme="dark"] .dba-home .ui-attr { background: rgba(16, 22, 36, .72); color: #c7d2e6; }
+:root[data-theme="dark"] .dba-home .ui-zoom button { background: rgba(24, 32, 50, .92); }

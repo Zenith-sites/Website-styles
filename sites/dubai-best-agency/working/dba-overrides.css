@@ -524,11 +524,11 @@ html:has(dialog[open]) { overflow: hidden; }
    -------------------------------------------------------------------------- */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .dba-home :is(.zen-hero-copy > *, .dba-market > .dba-section-title, .dba-opportunities > *, .dba-partners .dba-section-title, .dba-paths a, .dba-about > *, .dba-member > *) {
+    html:not(.ui-reveal) .dba-home :is(.zen-hero-copy > *, .dba-market > .dba-section-title, .dba-opportunities > *, .dba-partners .dba-section-title, .dba-paths a, .dba-about > *, .dba-member > *) {
       animation: dba-rise linear both; animation-timeline: view(); animation-range: entry 4% entry 62%;
     }
-    .dba-home .dba-paths a:nth-child(2) { animation-range: entry 10% entry 68%; }
-    .dba-home .dba-paths a:nth-child(3) { animation-range: entry 16% entry 74%; }
+    html:not(.ui-reveal) .dba-home .dba-paths a:nth-child(2) { animation-range: entry 10% entry 68%; }
+    html:not(.ui-reveal) .dba-home .dba-paths a:nth-child(3) { animation-range: entry 16% entry 74%; }
     @keyframes dba-rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
   }
 }

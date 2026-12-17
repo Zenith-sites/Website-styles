@@ -13,6 +13,8 @@
  *                  (right column slides away; a right-hand card first slides left); a bottom sheet on one-column layouts.
  *  6. Guide popup (only when configured) a link opens the linked page's <main> content in a themed <dialog>, with a themed scrollbar.
  *
+ *  7. Section entrance (only when configured) items of a section rise in one after another when its screen arrives.
+ *
  *  4. List paging (only when configured) the card list slides to the next/previous page: the old page glides out, the new one
  *                  staggers in from the travel direction; filter/sort changes get a soft rise. WAAPI, no markup changes.
  *
@@ -74,7 +76,8 @@
 
   var css2 = [
     /* ---- 5. map pins + sliding map column ---- */
-    '.ui-map-layer{position:absolute;z-index:6;pointer-events:none;transition:opacity .25s}',
+    '.ui-map-layer{position:absolute;z-index:6;pointer-events:none;transition:opacity .5s .5s}',
+    '.ui-armed .ui-map-layer,.ui-armed .ui-map-bar{opacity:0;transition:none}',
     '.ui-map-layer.wait .ui-pin{opacity:0;pointer-events:none}',
     '.ui-pin{position:absolute;display:grid;place-items:center;width:24px;height:24px;min-width:0;min-height:0;margin:0;padding:0;border-radius:50%;pointer-events:auto;cursor:pointer;',
     'color:var(--ui-pin-fg,#fff)!important;background:var(--ui-pin-bg,#0a7d74);border:2px solid var(--ui-pin-rim,rgba(255,255,255,.92));box-shadow:0 6px 16px rgba(5,20,30,.32);',
@@ -102,16 +105,43 @@
     '.ui-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}',
     '.ui-map-body{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:var(--ui-map-bg,#dfe9e8)}',
     '.ui-map-grid{position:absolute;inset:0;background:linear-gradient(var(--ui-map-line,rgba(17,46,62,.1)) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--ui-map-line,rgba(17,46,62,.1)) 1px,transparent 1px) 0 0/44px 44px,radial-gradient(60% 60% at 50% 50%,var(--ui-map-glow,rgba(255,255,255,.6)),transparent)}',
-    '.ui-map-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .6s .15s;filter:var(--ui-map-filter,none)}',
-    '.ui-map-body iframe.on{opacity:1}',
-    '.ui-map-note{position:absolute;left:12px;right:12px;bottom:10px;margin:0;padding:7px 10px;border-radius:8px;font:500 12px/1.3 system-ui,sans-serif;text-align:center;background:var(--ui-sheet-bg,#fff);border:1px solid var(--ui-sheet-line,rgba(17,46,62,.14));opacity:.92}',
-    '.ui-map-mark{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}',
-    '.ui-map-mark i{position:absolute;left:-23px;top:-52px;width:46px;height:52px;display:block;filter:drop-shadow(0 6px 8px rgba(5,20,30,.4));animation:ui-drop .7s .3s cubic-bezier(.2,1.3,.4,1) backwards}',
-    '.ui-map-mark i svg{width:46px;height:52px;fill:var(--ui-pin-bg,#0a7d74);stroke:#fff;stroke-width:1.4}',
-    '.ui-map-mark b{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:2px solid var(--ui-pin-bg,#0a7d74);opacity:0;animation:ui-ping 2.2s 1s cubic-bezier(.2,.7,.2,1) infinite}',
-    '@keyframes ui-drop{from{transform:translateY(-34px);opacity:0}to{transform:none;opacity:1}}',
+    /* map internals */
+    '.ui-map-vp{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none}',
+    '.ui-map-vp.drag{cursor:grabbing}',
+    '.ui-tiles{position:absolute;left:0;top:0;width:0;height:0;filter:var(--ui-map-filter,none)}',
+    '.ui-tile{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;opacity:0;transition:opacity .35s;pointer-events:none}',
+    '.ui-tile.on{opacity:1}',
+    '.ui-mpins{position:absolute;left:0;top:0;width:0;height:0}',
+    '.ui-mpin{position:absolute;left:0;top:0;width:0;height:0;padding:0;margin:0;border:0;background:none;min-width:0;min-height:0;cursor:pointer;color:var(--ui-sheet-fg,#112e3e)}',
+    '.ui-mpin[hidden]{display:none}',
+    '.ui-mpin i{position:absolute;left:-14px;top:-32px;width:28px;height:32px;display:block;transform-origin:50% 100%;transition:transform .3s cubic-bezier(.2,.9,.2,1);filter:drop-shadow(0 4px 5px rgba(5,20,30,.4))}',
+    '.ui-mpin i svg{display:block;width:28px;height:32px;fill:var(--ui-pin-bg,#0a7d74);stroke:#fff;stroke-width:1.4}',
+    '.ui-mpin:hover i,.ui-mpin:focus-visible i{transform:scale(1.18)}',
+    '.ui-mpin:focus-visible{outline:none}.ui-mpin:focus-visible i svg{stroke:var(--ui-pin-on,#e1b24a);stroke-width:2.4}',
+    '.ui-mpin.sel{z-index:2}.ui-mpin.sel i{transform:scale(1.4)}.ui-mpin.sel i svg{fill:var(--ui-pin-on,#e1b24a)}',
+    '.ui-mpin.sel::after{content:"";position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ui-pin-on,#e1b24a);opacity:0;animation:ui-ping 2.2s .6s cubic-bezier(.2,.7,.2,1) infinite;pointer-events:none}',
+    '.ui-mpin span{position:absolute;left:0;bottom:36px;transform:translate(-50%,6px);white-space:nowrap;padding:5px 9px;border-radius:8px;font:600 12px/1 system-ui,sans-serif;background:var(--ui-sheet-bg,#fff);color:var(--ui-sheet-fg,#112e3e);border:1px solid var(--ui-sheet-line,rgba(17,46,62,.14));box-shadow:0 6px 16px rgba(5,20,30,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s}',
+    '.ui-mpin:hover span,.ui-mpin:focus-visible span,.ui-mpin.sel span{opacity:1;transform:translate(-50%,0)}',
+    '.ui-mpin.sel span{bottom:48px}',
+    '.ui-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1px solid var(--ui-sheet-line,rgba(17,46,62,.2));box-shadow:0 4px 12px rgba(5,20,30,.2)}',
+    '.ui-zoom button{width:34px;height:34px;min-width:0;min-height:0;padding:0;border:0;background:var(--ui-sheet-bg,#fff);color:var(--ui-sheet-fg,#112e3e);font:600 18px/1 system-ui,sans-serif;cursor:pointer}',
+    '.ui-zoom button+button{border-top:1px solid var(--ui-sheet-line,rgba(17,46,62,.2))}',
+    '.ui-zoom button:hover{background:var(--ui-hover,rgba(17,46,62,.08))}',
+    '.ui-attr{position:absolute;right:0;bottom:0;padding:2px 7px;font:500 10.5px/1.5 system-ui,sans-serif;background:rgba(255,255,255,.75);color:#33414a;border-radius:6px 0 0 0}',
+    '.ui-attr a{color:inherit}',
+    /* all-projects button */
+    '.ui-map-bar{position:absolute;inset:0;z-index:6;pointer-events:none;transition:opacity .5s .5s}',
+    '.ui-mapbtn{position:absolute;display:inline-flex;align-items:center;gap:8px;height:36px;min-height:0;min-width:0;padding:0 16px 0 13px;border-radius:99px;pointer-events:auto;cursor:pointer;white-space:nowrap;',
+    'font:600 14px/1 system-ui,sans-serif;color:var(--ui-pin-fg,#fff)!important;background:var(--ui-pin-bg,#0a7d74);border:2px solid var(--ui-pin-rim,rgba(255,255,255,.9));box-shadow:0 6px 16px rgba(5,20,30,.25);transition:scale .25s cubic-bezier(.2,.9,.2,1),background-color .2s,box-shadow .2s}',
+    '.ui-mapbtn[hidden]{display:none}',
+    '.ui-mapbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+    '.ui-mapbtn:hover,.ui-mapbtn:focus-visible{scale:1.05;box-shadow:0 10px 22px rgba(5,20,30,.32)}',
+    '.ui-mapbtn:focus-visible{outline:2px solid var(--ui-pin-bg,#0a7d74);outline-offset:3px}',
+    '.ui-mapbtn[aria-pressed="true"]{background:var(--ui-pin-on,#e1b24a);color:var(--ui-pin-on-fg,#0b2434)!important}',
+    '.ui-mapbtn.icon{width:36px;padding:0;justify-content:center}.ui-mapbtn.icon span{display:none}',
     '.ui-map-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:11px 16px 13px 18px;border-top:1px solid var(--ui-sheet-line,rgba(17,46,62,.14));font:500 12.5px/1.3 system-ui,sans-serif}',
     '.ui-map-foot .ui-coord{flex:1 1 auto;opacity:.7;font-variant-numeric:tabular-nums}',
+    '.ui-map-foot a[hidden],.ui-map-foot button[hidden]{display:none}',
     '.ui-map-foot a,.ui-map-foot button{color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}',
     '.ui-map-foot a:hover,.ui-map-foot button:hover{color:var(--ui-accent,#a8802d)}',
     '.ui-map-scrim{position:fixed;inset:0;z-index:2147482000;background:rgba(5,15,25,.46)}',
@@ -119,6 +149,9 @@
     '.ui-map.sheet::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:9px;background:var(--ui-sheet-line,rgba(17,46,62,.3));z-index:2}',
     '.ui-map.sheet .ui-map-head{padding-top:20px}',
     '[data-ui-selected]{outline:3px solid var(--ui-pin-on,#e1b24a);outline-offset:-3px}',
+    /* ---- 7. section entrance (reveal) ---- */
+    'html.ui-reveal .ui-rv{opacity:0}',
+    '@media print{html.ui-reveal .ui-rv{opacity:1!important}}',
     /* ---- 6. guide popup (<dialog>) ---- */
     'dialog.ui-guide{margin:auto;padding:0;border:1px solid var(--ui-sheet-line,rgba(17,46,62,.14));border-radius:var(--ui-radius,14px);width:min(94vw,880px);max-width:none;height:min(88svh,780px);max-height:none;',
     'color:var(--ui-sheet-fg,#112e3e);background:var(--ui-sheet-bg,#fff);box-shadow:var(--ui-sheet-shadow,0 30px 80px rgba(5,20,30,.4));overflow:hidden;flex-direction:column}',
@@ -138,7 +171,7 @@
     /* themed scrollbars (also used by the site's other scrolling panels) */
     '.ui-map-body,.ui-guide-body{scrollbar-width:thin;scrollbar-color:var(--ui-thumb,#8fb0ad) var(--ui-track,transparent)}',
     '@supports not (scrollbar-color:auto){.ui-guide-body::-webkit-scrollbar{width:10px}.ui-guide-body::-webkit-scrollbar-track{background:var(--ui-track,transparent)}.ui-guide-body::-webkit-scrollbar-thumb{background:var(--ui-thumb,#8fb0ad);border-radius:9px;border:2px solid transparent;background-clip:padding-box}}',
-    '@media (prefers-reduced-motion:reduce){.ui-pin,.ui-x,.ui-map-body iframe{transition:none}.ui-pin::after,.ui-map-mark b{animation:none}dialog.ui-guide[open],dialog.ui-guide::backdrop,.ui-map-mark i{animation:none}}'
+    '@media (prefers-reduced-motion:reduce){.ui-pin,.ui-x,.ui-tile,.ui-mapbtn{transition:none}.ui-pin::after,.ui-mpin.sel::after{animation:none}dialog.ui-guide[open],dialog.ui-guide::backdrop{animation:none}}'
   ].join('');
 
   var style = document.createElement('style');
@@ -340,31 +373,48 @@
     new MutationObserver(function () { watch(); }).observe(document.body, { childList: true, subtree: true });
   }
 
-  /* ---- 5. Project map: a pin per card, the map opens in the RIGHT column of the card grid ------------------------------
-     Pins are real <button>s in an overlay layer next to the card list (never inside the cards, which are <button>s managed by the app).
-     Click -> the right column slides out, the map slides in. A card that sits in the right column first slides to the left column.
-     One-column layouts (phones) get a bottom sheet instead. Config: window.SITE_UI.map = {
+  /* ---- 5. Project map -----------------------------------------------------------------------------------------------------
+     * a pin on every card (the card's own location icon): opens the map in the RIGHT column of the card grid
+       (right column slides away; a card of the right column first slides to the left column; one-column layouts get a bottom sheet)
+     * a "Map" button next to the filter chips opens the same panel with ALL projects as pins
+     * the map is a small built-in slippy map (OpenStreetMap-style tiles as <img>, drag / wheel / buttons; no library, no iframe)
+     Pins live in an overlay layer next to the card list (never inside the cards, which are <button>s managed by the app).
+     window.SITE_UI.map = {
        container, item, photo, name, project, area,
-       locations: { 'Project name': [lat, lng, 'Label'] }   // per project (matched on the card's project / name text)
-       areas:     { 'Dubai South': [lat, lng] }              // fallback per area
-       span: 0.03,                                           // map width in degrees of longitude (zoom)
-       labels: { open: 'Show {name} on map', title: 'Project location' } } */
+       locations: { 'Project name': [lat, lng, 'Label'] }     // one entry per project (matched on the card's project / name text)
+       areas:     { 'Dubai South': [lat, lng] }                // fallback per area (card pins only)
+       button:    { anchor: '.dba-chips', before: '.dba-sort' } // where the "all projects" button sits; omit = no button
+       tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '© …', zoom: 15, labels: {…} } */
   function mapFeature() {
     var M = cfg.map;
     if (!M || !M.container || !window.Element || !Element.prototype.animate) return;
-    var ITEM = M.item || ':scope > *', PHOTO = M.photo || '.dba-photo', NAME = M.name || '.dba-list-name', PROJ = M.project || '.dba-project', AREA = M.area || '.dba-area';
-    var L = M.labels || {}, ICONSEL = M.icon || (M.area || '.dba-area') + ' svg';
-    function pinSize() { return window.innerWidth > 700 ? 24 : 28; }
+    var ITEM = M.item || ':scope > *', NAME = M.name || '.dba-list-name', PROJ = M.project || '.dba-project', AREA = M.area || '.dba-area';
+    var L = M.labels || {}, ICONSEL = M.icon || AREA + ' svg', TILES = M.tiles || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', ZOOM1 = M.zoom || 15;
+    var ATTR = M.attribution || '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
     var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+    var ICONMAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.1 5.55a2 2 0 0 0 1.8 0l3.66-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.27a2 2 0 0 1-1.79 0l-4.21-2.1a2 2 0 0 0-1.79 0l-3.66 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9l4.55-2.28a2 2 0 0 1 1.79 0z"/><path d="M15 5.76v15M9 3.24v15"/></svg>';
     var SOLID = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1C6 1 1.5 5.4 1.5 11c0 7.4 10.5 16 10.5 16s10.5-8.6 10.5-16C22.5 5.4 18 1 12 1Z"/><circle cx="12" cy="11" r="4" fill="#fff" stroke="none"/></svg>';
     var CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
     var root = document.querySelector(M.root || cfg.root || 'body') || document.body;
     var layer = document.createElement('div'); layer.className = 'ui-map-layer wait'; layer.setAttribute('data-ui-layer', '');
-    var panel = null, scrim = null, pins = [], anims = [], faded = [], sel = null, selPin = null, mode = '', busy = false, hideTimer = 0, lastW = window.innerWidth, openPin = null;
-    var rafPlace = 0, probeSeq = 0;
+    var bar = document.createElement('div'); bar.className = 'ui-map-bar';
+    var btn = null;
+    var panel = null, scrim = null, pins = [], anims = [], faded = [], sel = null, opened = false, mode = '', busy = false, hideTimer = 0, lastW = window.innerWidth, openPin = null;
+    var rafPlace = 0, view = 'one', curProj = null, mm = null, mmPins = [];
 
     function norm(o) { var r = {}; for (var k in (o || {})) r[k.toLowerCase().trim()] = o[k]; return r; }
     var LOC = norm(M.locations), AREAS = norm(M.areas);
+    function asObj(v) { return Array.isArray(v) ? { lat: v[0], lng: v[1], label: v[2] || '' } : Object.assign({}, v); }
+    var PROJECTS = (function () {                       // one entry per distinct place (aliases of the same project collapse to the shortest name)
+      var out = [], seen = {};
+      for (var k in (M.locations || {})) {
+        var o = asObj(M.locations[k]); o.id = o.lat + ',' + o.lng;
+        if (seen[o.id]) { if (k.length < seen[o.id].title.length) seen[o.id].title = k; continue; }
+        o.title = k; seen[o.id] = o; out.push(o);
+      }
+      return out;
+    })();
+    function projById(id) { for (var i = 0; i < PROJECTS.length; i++) if (PROJECTS[i].id === id) return PROJECTS[i]; return null; }
     function box() { return document.querySelector(M.container); }
     function itemsOf(c) { return Array.prototype.slice.call(ITEM.indexOf(':scope') === 0 ? c.children : c.querySelectorAll(ITEM)); }
     function txt(el, sel) { var e = el.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
@@ -377,23 +427,23 @@
     function locate(item) {
       var v = pick(LOC, txt(item, PROJ)) || pick(LOC, txt(item, NAME)) || pick(AREAS, txt(item, AREA));
       if (!v) return null;
-      return Array.isArray(v) ? { lat: v[0], lng: v[1], label: v[2] || '' } : v;
+      var o = asObj(v); o.id = o.lat + ',' + o.lng; return projById(o.id) || o;
     }
     function titleOf(item) { return txt(item, PROJ) || txt(item, NAME); }
+    function cardFor(p) { var c = box(), its = c ? itemsOf(c) : []; for (var i = 0; i < its.length; i++) { var l = locate(its[i]); if (l && l.id === p.id) return its[i]; } return null; }
 
-    function parent() { var c = box(); return c && c.parentNode; }
     function attach() {
       var c = box(); if (!c) return false;
       var p = c.parentNode;
-      if (layer.parentNode !== p) { if (getComputedStyle(p).position === 'static') p.style.position = 'relative'; p.appendChild(layer); }
+      if (layer.parentNode !== p) { if (getComputedStyle(p).position === 'static') p.style.position = 'relative'; p.appendChild(layer); p.appendChild(bar); }
       return true;
     }
     function place() {
       var c = box(); if (!c || !attach()) return;
-      var pr = layer.parentNode.getBoundingClientRect(), cr = c.getBoundingClientRect(), p = layer.parentNode;
+      var p = layer.parentNode, pr = p.getBoundingClientRect(), cr = c.getBoundingClientRect();
       layer.style.left = (cr.left - pr.left - p.clientLeft) + 'px'; layer.style.top = (cr.top - pr.top - p.clientTop) + 'px';
       layer.style.width = cr.width + 'px'; layer.style.height = cr.height + 'px';
-      var lr = layer.getBoundingClientRect(), PIN = pinSize(), used = [];
+      var lr = layer.getBoundingClientRect(), PIN = window.innerWidth > 700 ? 24 : 28, used = [];
       itemsOf(c).forEach(function (item) {
         var rec = null; for (var i = 0; i < pins.length; i++) if (pins[i].item === item) rec = pins[i];
         var loc = locate(item);
@@ -402,17 +452,35 @@
         rec.loc = loc; rec.btn.hidden = false; used.push(rec);
         var ic = item.querySelector(ICONSEL) || item.querySelector(AREA) || item, r = ic.getBoundingClientRect();
         rec.btn.style.left = (r.left + r.width / 2 - lr.left - PIN / 2) + 'px'; rec.btn.style.top = (r.top + r.height / 2 - lr.top - PIN / 2) + 'px';
-        var name = titleOf(item);
-        rec.btn.setAttribute('aria-label', (L.open || 'Show {name} on map').replace('{name}', name));
-        var hidden = faded.indexOf(item) > -1;
-        rec.btn.style.visibility = hidden ? 'hidden' : '';
-        rec.btn.setAttribute('aria-pressed', item === sel ? 'true' : 'false');
+        rec.btn.setAttribute('aria-label', (L.open || 'Show {name} on map').replace('{name}', titleOf(item)));
+        rec.btn.style.visibility = faded.indexOf(item) > -1 ? 'hidden' : '';
+        rec.btn.setAttribute('aria-pressed', (opened && item === sel) ? 'true' : 'false');
       });
-      pins = pins.filter(function (r) { if (used.indexOf(r) > -1 || !r.item.isConnected) { if (!r.item.isConnected) r.btn.remove(); return r.item.isConnected; } return true; });
+      pins = pins.filter(function (r) { if (!r.item.isConnected) { r.btn.remove(); return false; } return true; });
+      placeButton(pr);
+    }
+    /* the "all projects" button sits right of the filter chips (icon only when there is little room) */
+    function placeButton(pr) {
+      if (!M.button) return;
+      var a = document.querySelector(M.button.anchor || '.dba-chips'); if (!a) return;
+      if (!btn) {
+        btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ui-mapbtn';
+        btn.setAttribute('aria-label', L.allAria || 'Show all projects on map'); btn.setAttribute('aria-pressed', 'false');
+        btn.innerHTML = ICONMAP + '<span>' + (L.all || 'Map') + '</span>';
+        btn.addEventListener('click', function (e) { e.preventDefault(); toggleAll(); });
+        bar.appendChild(btn);
+      }
+      var ar = a.getBoundingClientRect(), tb = a.parentNode.getBoundingClientRect(), bf = M.button.before && document.querySelector(M.button.before), limit = tb.right;
+      if (bf) { var br = bf.getBoundingClientRect(); limit = br.top >= ar.bottom - 2 ? tb.right : br.left; }
+      var free = limit - ar.right - 24, full = 96, icon = 36;
+      btn.classList.toggle('icon', free < full);
+      btn.hidden = free < icon;
+      var h = btn.offsetHeight || 36;
+      btn.style.left = (ar.right + 12 - pr.left) + 'px'; btn.style.top = (ar.top + ar.height / 2 - h / 2 - pr.top) + 'px';
     }
     function makePin(item) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'ui-pin'; b.setAttribute('data-ui-pin', ''); b.setAttribute('data-cursor', L.cursor || 'View on map'); b.innerHTML = ICON;
+      b.type = 'button'; b.className = 'ui-pin'; b.setAttribute('data-ui-pin', ''); b.innerHTML = ICON;
       var rec = { item: item, btn: b, loc: null };
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggle(rec); });
       b.addEventListener('pointerenter', function () { item.setAttribute('data-ui-hover', ''); b.classList.add('lift'); });
@@ -426,7 +494,7 @@
     /* the list is re-rendered by the app (filter, sort, page): drop the map, hide pins until the list transition ended */
     var cObs = null, watched = null;
     function onList() {
-      if (sel && !sel.isConnected) closeNow();
+      if (opened && sel && !sel.isConnected) closeNow();
       layer.classList.add('wait'); clearTimeout(hideTimer);
       hideTimer = setTimeout(function () { place(); layer.classList.remove('wait'); }, 1150);
       schedulePlace();
@@ -434,86 +502,170 @@
     function watch() {
       var c = box(); if (!c || c === watched) return;
       if (cObs) cObs.disconnect(); watched = c; cObs = new MutationObserver(onList); cObs.observe(c, { childList: true });
-      if (window.ResizeObserver) new ResizeObserver(schedulePlace).observe(c);
+      if (window.ResizeObserver) { var ro = new ResizeObserver(schedulePlace); ro.observe(c); if (c.parentNode) ro.observe(c.parentNode); }
       place(); setTimeout(function () { place(); layer.classList.remove('wait'); }, 400);
     }
     watch();
     new MutationObserver(function () { watch(); }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', function () {
-      if (sel && window.innerWidth !== lastW) closeNow();
+      if (opened && window.innerWidth !== lastW) closeNow();
       lastW = window.innerWidth; schedulePlace();
     });
     window.addEventListener('load', schedulePlace);
 
+    /* ---- the slippy map ---- */
+    function MiniMap(vp) {
+      var tilesEl = vp.querySelector('.ui-tiles'), pinsEl = vp.querySelector('.ui-mpins');
+      var z = ZOOM1, cx = 0, cy = 0, W = 0, H = 0, tiles = {}, list = [], raf = 0, gone = false, drag = null, lastWheel = 0;
+      function T() { return 256 * Math.pow(2, z); }
+      function px(lng) { return (lng + 180) / 360 * T(); }
+      function py(lat) { var s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * T(); }
+      function render() {
+        raf = 0; if (gone || !W || !H) return;
+        var n = Math.pow(2, z), x0 = Math.floor((cx - W / 2) / 256), x1 = Math.floor((cx + W / 2) / 256);
+        var y0 = Math.max(0, Math.floor((cy - H / 2) / 256)), y1 = Math.min(n - 1, Math.floor((cy + H / 2) / 256)), need = {};
+        for (var ty = y0; ty <= y1; ty++) for (var tx = x0; tx <= x1; tx++) {
+          var key = z + '/' + tx + '/' + ty, im = tiles[key];
+          if (!im) {
+            im = new Image(); im.alt = ''; im.draggable = false; im.className = 'ui-tile';
+            im.onload = function () { this.classList.add('on'); };
+            im.src = TILES.replace('{z}', z).replace('{x}', ((tx % n) + n) % n).replace('{y}', ty);
+            tilesEl.appendChild(im); tiles[key] = im;
+          }
+          im.style.transform = 'translate(' + Math.round(tx * 256 - cx + W / 2) + 'px,' + Math.round(ty * 256 - cy + H / 2) + 'px)';
+          need[key] = 1;
+        }
+        for (var k in tiles) if (!need[k]) { tiles[k].remove(); delete tiles[k]; }
+        list.forEach(function (p) { p.el.style.transform = 'translate(' + (px(p.lng) - cx + W / 2).toFixed(1) + 'px,' + (py(p.lat) - cy + H / 2).toFixed(1) + 'px)'; });
+      }
+      function ask() { if (!raf) raf = requestAnimationFrame(render); }
+      function clampZ(v) { return Math.max(3, Math.min(18, v)); }
+      var api = {
+        resize: function () { W = vp.clientWidth; H = vp.clientHeight; ask(); },
+        view: function (lat, lng, zoom) { z = clampZ(zoom); cx = px(lng); cy = py(lat); ask(); },
+        fit: function (pts, pad) {
+          if (!pts.length) return; pad = pad || 56;
+          for (var zz = 17; zz >= 3; zz--) {
+            z = zz; var x = pts.map(function (p) { return px(p.lng); }), y = pts.map(function (p) { return py(p.lat); });
+            var w = Math.max.apply(null, x) - Math.min.apply(null, x), h = Math.max.apply(null, y) - Math.min.apply(null, y);
+            if (w <= W - 2 * pad && h <= H - 2 * pad) { cx = (Math.max.apply(null, x) + Math.min.apply(null, x)) / 2; cy = (Math.max.apply(null, y) + Math.min.apply(null, y)) / 2; break; }
+          }
+          ask();
+        },
+        zoomBy: function (d, mx, my) {
+          var z2 = clampZ(z + d); if (z2 === z) return;
+          mx = mx == null ? W / 2 : mx; my = my == null ? H / 2 : my;
+          var k = Math.pow(2, z2 - z); cx = (cx + mx - W / 2) * k - (mx - W / 2); cy = (cy + my - H / 2) * k - (my - H / 2); z = z2; ask();
+        },
+        setPins: function (arr) { list = arr; ask(); },
+        pinsEl: pinsEl, ask: ask,
+        destroy: function () { gone = true; tilesEl.textContent = ''; tiles = {}; ro && ro.disconnect(); }
+      };
+      var ro = window.ResizeObserver ? new ResizeObserver(function () { api.resize(); }) : null; ro && ro.observe(vp);
+      vp.addEventListener('pointerdown', function (e) {
+        if (e.button || e.target.closest('.ui-mpin')) return;
+        drag = { x: e.clientX, y: e.clientY }; try { vp.setPointerCapture(e.pointerId); } catch (x) {} vp.classList.add('drag');
+      });
+      vp.addEventListener('pointermove', function (e) { if (!drag) return; cx -= e.clientX - drag.x; cy -= e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; ask(); });
+      function up() { drag = null; vp.classList.remove('drag'); }
+      vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+      vp.addEventListener('wheel', function (e) {
+        e.preventDefault(); if (Date.now() - lastWheel < 240) return; lastWheel = Date.now();
+        var r = vp.getBoundingClientRect(); api.zoomBy(e.deltaY < 0 ? 1 : -1, e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+      vp.addEventListener('dblclick', function (e) { if (e.target.closest('.ui-mpin')) return; var r = vp.getBoundingClientRect(); api.zoomBy(1, e.clientX - r.left, e.clientY - r.top); });
+      return api;
+    }
+
     /* ---- panel ---- */
     function build() {
       if (panel) return panel;
-      panel = document.createElement('section'); panel.className = 'ui-map'; panel.setAttribute('role', 'region'); panel.setAttribute('data-ui-native', '');
+      panel = document.createElement('section'); panel.className = 'ui-map'; panel.setAttribute('role', 'region');
       panel.innerHTML = '<div class="ui-map-head"><div><span class="ui-map-kicker"></span><h3 class="ui-map-title"></h3><p class="ui-map-sub"></p></div>' +
         '<button type="button" class="ui-x" aria-label="Close map">' + CLOSE + '</button></div>' +
-        '<div class="ui-map-body"><div class="ui-map-grid"></div><iframe title="Map" loading="lazy" referrerpolicy="no-referrer"></iframe><p class="ui-map-note" hidden>Live map unavailable right now – use “Google Maps” below.</p><div class="ui-map-mark"><b></b><i>' + SOLID + '</i></div></div>' +
-        '<div class="ui-map-foot"><span class="ui-coord"></span><button type="button" class="ui-details">' + (L.details || 'Project details') + '</button><a class="ui-gm" target="_blank" rel="noopener">Google Maps ↗</a></div>';
+        '<div class="ui-map-body"><div class="ui-map-grid"></div><div class="ui-map-vp" data-glide="off" role="application" aria-label="Map"><div class="ui-tiles"></div><div class="ui-mpins"></div></div>' +
+        '<div class="ui-zoom"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button></div>' +
+        '<div class="ui-attr">' + ATTR + '</div></div>' +
+        '<div class="ui-map-foot"><span class="ui-coord"></span><button type="button" class="ui-viewtoggle"></button><button type="button" class="ui-details">' + (L.details || 'Project details') + '</button><a class="ui-gm" target="_blank" rel="noopener">Google Maps ↗</a></div>';
       panel.querySelector('.ui-x').addEventListener('click', function () { closeMap(); });
-      panel.querySelector('.ui-details').addEventListener('click', function () { var it = sel; if (it) it.click(); });
-      var f = panel.querySelector('iframe');
-      f.addEventListener('load', function () { if (f.getAttribute('src')) f.classList.add('on'); });
+      panel.querySelector('.ui-details').addEventListener('click', function () { if (sel) sel.click(); });
+      panel.querySelector('.ui-viewtoggle').addEventListener('click', function () { setView(view === 'one' ? 'all' : 'one'); });
+      Array.prototype.forEach.call(panel.querySelectorAll('.ui-zoom button'), function (b) { b.addEventListener('click', function () { mm && mm.zoomBy(+b.getAttribute('data-z')); }); });
       return panel;
     }
-    function fill(item, loc) {
-      var P = build(), name = titleOf(item) || (L.title || 'Project location');
-      P.setAttribute('aria-label', name + ' – ' + (L.title || 'location'));
-      P.querySelector('.ui-map-kicker').textContent = L.title || 'Project location';
-      P.querySelector('.ui-map-title').textContent = name;
-      P.querySelector('.ui-map-sub').textContent = [loc.label, txt(item, AREA)].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' · ');
-      var lat = +loc.lat, lng = +loc.lng;
-      P.querySelector('.ui-coord').textContent = Math.abs(lat).toFixed(4) + '° ' + (lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(lng).toFixed(4) + '° ' + (lng >= 0 ? 'E' : 'W');
-      P.querySelector('.ui-gm').href = 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng;
-      var body = P.querySelector('.ui-map-body'), w = body.clientWidth || 440, h = body.clientHeight || 380;
-      var dx = (loc.span || M.span || 0.03), dy = dx * (h / w) * Math.cos(lat * Math.PI / 180);
-      var f = P.querySelector('iframe'), note = P.querySelector('.ui-map-note'), seq = ++probeSeq;
-      f.classList.remove('on'); f.removeAttribute('src'); note.hidden = true;
-      var url = 'https://www.openstreetmap.org/export/embed.html?bbox=' + [lng - dx / 2, lat - dy / 2, lng + dx / 2, lat + dy / 2].map(function (n) { return n.toFixed(5); }).join(',') + '&layer=mapnik';
-      // only embed the live map when its server is reachable (offline / blocked networks keep the drawn placeholder instead of a browser error page)
-      fetch(url, { mode: 'no-cors', cache: 'force-cache' }).then(function () { if (seq === probeSeq && sel) f.src = url; }, function () { if (seq === probeSeq) note.hidden = false; });
+    function startMap() {
+      var vp = panel.querySelector('.ui-map-vp'); vp.querySelector('.ui-tiles').textContent = ''; vp.querySelector('.ui-mpins').textContent = '';
+      if (mm) mm.destroy();
+      mm = MiniMap(vp); mm.resize();
+      mmPins = PROJECTS.map(function (p) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'ui-mpin'; b.innerHTML = '<i>' + SOLID + '</i><span></span>';
+        b.querySelector('span').textContent = p.title; b.setAttribute('aria-label', p.title + (p.label ? ' – ' + p.label : ''));
+        b.addEventListener('click', function (e) { e.stopPropagation(); setProject(p); });
+        vp.querySelector('.ui-mpins').appendChild(b);
+        return { id: p.id, lat: p.lat, lng: p.lng, el: b };
+      });
+      mm.setPins(mmPins);
+    }
+    function setView(v, instant) {
+      view = v;
+      mmPins.forEach(function (q) { q.el.hidden = view === 'one' && !(curProj && curProj.id === q.id); q.el.classList.toggle('sel', !!curProj && curProj.id === q.id); });
+      if (view === 'one' && curProj) mm.view(curProj.lat, curProj.lng, curProj.zoom || ZOOM1);
+      else mm.fit(PROJECTS, 64);
+      paintHead();
+    }
+    function paintHead() {
+      var P = panel, p = curProj;
+      P.querySelector('.ui-map-kicker').textContent = view === 'all' ? (L.allKicker || 'Project map') : (L.title || 'Project location');
+      P.querySelector('.ui-map-title').textContent = p ? p.title : (L.allTitle || 'All projects');
+      var area = sel ? txt(sel, AREA) : '';
+      P.querySelector('.ui-map-sub').textContent = p ? [p.label, area].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' · ') : (PROJECTS.length + ' ' + (L.projects || 'projects') + ' · ' + (L.hint || 'drag to move, scroll to zoom'));
+      var co = P.querySelector('.ui-coord');
+      if (p) { co.textContent = Math.abs(p.lat).toFixed(4) + '° ' + (p.lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(p.lng).toFixed(4) + '° ' + (p.lng >= 0 ? 'E' : 'W'); } else co.textContent = L.pickHint || 'Click a pin for details';
+      var gm = P.querySelector('.ui-gm'); gm.hidden = !p; if (p) gm.href = 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng;
+      P.querySelector('.ui-details').hidden = !sel;
+      var tg = P.querySelector('.ui-viewtoggle');
+      tg.hidden = view === 'one' ? false : !p; tg.textContent = view === 'one' ? (L.showAll || 'All projects') : (L.showOne || 'This project');
+      P.setAttribute('aria-label', p ? p.title + ' – ' + (L.title || 'location') : (L.allTitle || 'All projects'));
+      if (btn) btn.setAttribute('aria-pressed', opened && view === 'all' && !openPin ? 'true' : 'false');
+    }
+    function setProject(p) {
+      if (sel) sel.removeAttribute('data-ui-selected');
+      curProj = p; sel = p ? cardFor(p) : null; if (sel) sel.setAttribute('data-ui-selected', '');
+      mmPins.forEach(function (q) { q.el.classList.toggle('sel', !!p && p.id === q.id); if (view === 'one') q.el.hidden = !(p && p.id === q.id); });
+      if (view === 'one' && p) mm.view(p.lat, p.lng, p.zoom || ZOOM1);
+      paintHead(); place();
     }
 
     function A(el, kf, opt) {
       var a = el.animate(kf, Object.assign({ duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }, opt || {}));
       anims.push(a); return a;
     }
-    function geometry(c, items) {
-      var cs = getComputedStyle(c), tr = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(function (n) { return !isNaN(n); });
-      var gap = parseFloat(cs.columnGap) || 0;
-      return { tracks: tr, gap: gap, w: c.clientWidth, h: c.clientHeight };
-    }
     function toggle(rec) {
       if (busy) return;
-      if (sel === rec.item) return closeMap();
-      if (sel) { swap(rec); return; }
+      if (opened && curProj && rec.loc && curProj.id === rec.loc.id && view === 'one') return closeMap();
+      if (opened) { var p = projById(rec.loc.id) || rec.loc; panel.querySelector('.ui-map-head').animate([{ opacity: .2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' }); openPin = rec.btn; setProject(p); return; }
       openMap(rec);
     }
-    function swap(rec) {
-      sel.removeAttribute('data-ui-selected'); sel = rec.item; sel.setAttribute('data-ui-selected', ''); selPin = rec;
-      fill(rec.item, rec.loc);
-      panel.querySelector('.ui-map-head').animate([{ opacity: .2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' });
-      place();
+    function toggleAll() {
+      if (busy) return;
+      if (opened) { if (view === 'all' && !openPin) return closeMap(); view = 'all'; openPin = null; setView('all'); return; }
+      openMap(null);
     }
     function openMap(rec) {
       var c = box(); if (!c) return;
-      var items = itemsOf(c), g = geometry(c, items), item = rec.item;
-      var P = build(); sel = item; selPin = rec; openPin = rec.btn; busy = true;
-      item.setAttribute('data-ui-selected', '');
-      var column = g.tracks.length === 2 && window.innerWidth > 700;
+      var items = itemsOf(c), cs = getComputedStyle(c);
+      var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(function (n) { return !isNaN(n); }), gap = parseFloat(cs.columnGap) || 0, h = c.clientHeight;
+      var P = build(); opened = true; busy = true; anims = []; faded = [];
+      openPin = rec ? rec.btn : null; view = rec ? 'one' : 'all';
+      var column = tracks.length === 2 && window.innerWidth > 700, item = rec ? rec.item : null;
       mode = column ? 'column' : 'sheet';
-      anims = []; faded = [];
       if (column) {
         layer.appendChild(P); P.classList.remove('sheet');
-        var x2 = g.tracks[0] + g.gap;
-        P.style.cssText = 'left:' + x2 + 'px;top:0;width:' + g.tracks[1] + 'px;height:' + g.h + 'px';
+        var x2 = tracks[0] + gap;
+        P.style.cssText = 'left:' + x2 + 'px;top:0;width:' + tracks[1] + 'px;height:' + h + 'px';
         var cr = c.getBoundingClientRect();
-        var col = function (it) { return (it.getBoundingClientRect().left - cr.left) > g.tracks[0] / 2 ? 1 : 0; };
-        var sc = col(item);
-        fill(item, rec.loc);
+        var col = function (it) { return (it.getBoundingClientRect().left - cr.left) > tracks[0] / 2 ? 1 : 0; };
+        var sc = item ? col(item) : 0;
         var right = items.filter(function (it) { return col(it) === 1; }), left = items.filter(function (it) { return col(it) === 0; });
         var out = sc === 0 ? right : left, outDir = sc === 0 ? 1 : -1;
         out.forEach(function (it, i) {
@@ -525,27 +677,33 @@
       } else {
         root.appendChild(P); P.classList.add('sheet'); P.style.cssText = '';
         scrim = document.createElement('div'); scrim.className = 'ui-map-scrim'; scrim.addEventListener('click', function () { closeMap(); }); root.appendChild(scrim);
-        fill(item, rec.loc);
         A(scrim, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
         A(P, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 520 });
       }
+      startMap();
+      curProj = null; sel = null;
+      if (rec) setProject(projById(rec.loc.id) || rec.loc); else { setView('all'); }
       layer.classList.add('wait'); place();
-      Promise.all(anims.map(function (a) { return a.finished.catch(function () {}); })).then(function () { busy = false; layer.classList.remove('wait'); if (sel) { place(); var x = P.querySelector('.ui-x'); x && x.focus({ preventScroll: true }); } });
+      Promise.all(anims.map(function (a) { return a.finished.catch(function () {}); })).then(function () {
+        busy = false; layer.classList.remove('wait');
+        if (opened) { place(); mm && mm.resize(); var x = P.querySelector('.ui-x'); x && x.focus({ preventScroll: true }); }
+      });
     }
     function cleanup() {
       anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = [];
       faded.forEach(function (it) { it.removeAttribute('inert'); }); faded = [];
       if (sel) sel.removeAttribute('data-ui-selected');
+      if (mm) { mm.destroy(); mm = null; }
       if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
       if (scrim && scrim.parentNode) scrim.parentNode.removeChild(scrim); scrim = null;
-      var f = panel && panel.querySelector('iframe'); if (f) { f.removeAttribute('src'); f.classList.remove('on'); }
-      sel = null; selPin = null; busy = false; mode = '';
+      sel = null; curProj = null; opened = false; busy = false; mode = ''; view = 'one';
+      if (btn) btn.setAttribute('aria-pressed', 'false');
       place();
     }
     function closeNow() { cleanup(); }
     function closeMap() {
-      if (!sel || busy) return;
-      busy = true; var back = openPin; layer.classList.add('wait');
+      if (!opened || busy) return;
+      busy = true; var back = openPin || btn; layer.classList.add('wait');
       var list = anims.slice();
       list.forEach(function (a) { a.playbackRate = 1.6; a.reverse(); });
       Promise.all(list.map(function (a) { return a.finished.catch(function () {}); })).then(function () {
@@ -553,9 +711,9 @@
       });
     }
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && sel && !document.querySelector('dialog[open]')) { e.preventDefault(); closeMap(); }
+      if (e.key === 'Escape' && opened && !document.querySelector('dialog[open]')) { e.preventDefault(); closeMap(); }
     });
-    ['input', 'change'].forEach(function (t) { document.addEventListener(t, function (e) { if (sel && e.target.closest && !e.target.closest('.ui-map')) closeNow(); }, true); });
+    ['input', 'change'].forEach(function (t) { document.addEventListener(t, function (e) { if (opened && e.target.closest && !e.target.closest('.ui-map')) closeNow(); }, true); });
     window.__siteUIMap = { close: closeMap, place: place };
   }
 
@@ -619,7 +777,47 @@
     }, true);
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); }
+
+  /* ---- 7. Section entrance: the items of a section arrive one after another when its screen comes into view ----------------
+     window.SITE_UI.reveal = { items: 'css selector list (inside the sections)', stagger: 55, duration: 650, rise: 26, at: .35 }
+     Items are hidden (class .ui-rv, only while this script runs) until their section is at least `at` visible, then rise in with a
+     stagger; once a section has left the screen completely it is re-armed, so every visit plays again. Off for prefers-reduced-motion. */
+  function revealFeature() {
+    var R = cfg.reveal;
+    if (!R || !R.items || reduce.matches || !window.Element || !Element.prototype.animate) return;
+    var STAG = R.stagger || 55, DUR = R.duration || 650, RISE = R.rise == null ? 26 : R.rise, AT = R.at || .35;
+    var states = [], ease = 'cubic-bezier(.2,.8,.2,1)', rafR = 0;
+    function items(sec) { return Array.prototype.slice.call(sec.querySelectorAll(R.items)); }
+    function arm(st) { st.out = true; st.sec.classList.add('ui-armed'); items(st.sec).forEach(function (el) { el.classList.add('ui-rv'); }); }
+    function play(st) {
+      st.out = false; st.sec.classList.remove('ui-armed');
+      items(st.sec).forEach(function (el, i) {
+        var was = el.classList.contains('ui-rv'); el.classList.remove('ui-rv');
+        el.animate([{ opacity: 0, transform: 'translateY(' + RISE + 'px) scale(.985)' }, { opacity: 1, transform: 'none' }],
+          { duration: DUR, delay: Math.min(i * STAG, 720) + (was ? 0 : 120), easing: ease, fill: 'backwards' });
+      });
+    }
+    function check() {
+      rafR = 0; var vh = window.innerHeight;
+      states.forEach(function (st) {
+        var r = st.sec.getBoundingClientRect(), vis = Math.min(r.bottom, vh) - Math.max(r.top, 0), ratio = vis / Math.max(1, Math.min(r.height, vh));
+        if (st.out && ratio >= AT) play(st);
+        else if (!st.out && vis <= 0) arm(st);
+      });
+    }
+    function ask() { if (!rafR) rafR = requestAnimationFrame(check); }
+    function start2() {
+      document.querySelectorAll(SECTIONS).forEach(function (sec) { states.push({ sec: sec, out: false }); });
+      if (!states.length) return;
+      document.documentElement.classList.add('ui-reveal');
+      states.forEach(arm);
+      window.addEventListener('scroll', ask, { passive: true }); window.addEventListener('resize', ask);
+      check(); setTimeout(check, 400); setTimeout(check, 1500);
+    }
+    if (document.readyState === 'complete') start2(); else window.addEventListener('load', start2);
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();

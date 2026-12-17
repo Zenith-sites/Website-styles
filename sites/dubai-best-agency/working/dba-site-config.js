@@ -5,10 +5,11 @@
 window.SITE_UI = {
   root: '.dba-home',
   labels: ['Home', 'Properties', 'Partner offers', 'Opportunities', 'About us', 'Workspace'],
-  cursorLabels: { '.dba-property': 'View' },
+  reveal: { items: '.zen-hero-copy, .zen-hero-copy > *, .dba-market > .dba-section-title, .dba-market > .dba-markets, .dba-market > .dba-filters, .dba-market > .dba-rank-filters, .dba-market > .dba-toolbar, .dba-market .dba-property, .dba-opportunities > *, .dba-partners .dba-section-title, .dba-partners .dba-paths a, .dba-about > *, .dba-member > *' },
   list: { container: '.dba-cards', item: '.dba-property', pager: '.dba-pages button' },
   map: {
     container: '.dba-cards', item: '.dba-property', photo: '.dba-photo', name: '.dba-list-name', project: '.dba-project', area: '.dba-area',
+    button: { anchor: '.dba-chips', before: '.dba-sort' },     /* "Map" button (all projects) right of the filter chips */
     /* key = the project name shown on the card; value = [latitude, longitude, short place label] */
     locations: {
       'Zenith J1': [25.0617, 55.2093, 'Jumeirah Village Circle'],
