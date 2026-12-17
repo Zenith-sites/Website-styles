@@ -1,0 +1,32 @@
+/* Dubai Best Agency - configuration of shared/site-ui.js (load it BEFORE dba-site-ui.js).
+   Everything the shared script cannot know about this site lives here: section labels, the card selectors,
+   the per-project map locations and the guide popup. Edit the coordinates below (they are PLACEHOLDERS that
+   place each project in its area - replace them with the exact project location). */
+window.SITE_UI = {
+  root: '.dba-home',
+  labels: ['Home', 'Properties', 'Partner offers', 'Opportunities', 'About us', 'Workspace'],
+  cursorLabels: { '.dba-property': 'View' },
+  list: { container: '.dba-cards', item: '.dba-property', pager: '.dba-pages button' },
+  map: {
+    container: '.dba-cards', item: '.dba-property', photo: '.dba-photo', name: '.dba-list-name', project: '.dba-project', area: '.dba-area',
+    /* key = the project name shown on the card; value = [latitude, longitude, short place label] */
+    locations: {
+      'Zenith J1': [25.0617, 55.2093, 'Jumeirah Village Circle'],
+      'Zenith D1': [24.8987, 55.1602, 'Dubai South'],
+      'Zenith D3': [24.9004, 55.1643, 'Dubai South'],
+      'Zenith D5': [24.8962, 55.1688, 'Dubai South'],
+      'Zenith D7': [24.8935, 55.1731, 'Dubai South'],
+      'Armas': [24.8921, 55.1569, 'Dubai South'],
+      'RIVIERA 66': [25.1668, 55.3002, 'Meydan'],
+      'AZIZI RIVIERA 66, RIVIERA': [25.1668, 55.3002, 'Meydan']
+    },
+    /* fallback when a project has no entry above: the centre of its area */
+    areas: { 'Jumeirah Village Circle': [25.0657, 55.2093], 'Dubai South': [24.8965, 55.1596], 'Meydan': [25.1569, 55.3017], 'Dubai Marina': [25.0805, 55.1403], 'Downtown Dubai': [25.1972, 55.2744], 'Business Bay': [25.1850, 55.2620] }
+  },
+  guide: {
+    link: 'a.dba-guide-link', select: 'main', drop: ['header', 'footer', '.rg-check', 'select'],
+    kicker: 'Ranking guide',
+    text: [['Each flower represents one level', 'Each lit bar step represents one level']],   /* the icons are bars now (CSS), the sentence must match; ask the team to update the source text */
+    html: window.__DBA_GUIDE_HTML      /* preview only (static snapshot); on the live site leave it undefined: the popup fetches /ranking-guide itself */
+  }
+};

@@ -11,15 +11,24 @@
   if (window.Glass) window.Glass.init(document);
 })();
 
-/* Blur only while the page is at rest. During wheel / keyboard / touch scrolling (and the glide) every backdrop-filter
-   layer would be re-blurred each frame; on weak GPUs (and software rendering) that delays input and janks the scroll.
-   So `html.gl-moving` switches the blur off (the tint, specular and rim stay) and it returns ~220 ms after the last movement. */
+/* The stage photo: the hero's own Dubai picture, blurred on a fixed layer behind everything (see dba-glass.css 0b). */
 (function () {
-  var root = document.documentElement, timer = 0;
-  function off() { root.classList.remove('gl-moving'); }
-  function moving() { if (!root.classList.contains('gl-moving')) root.classList.add('gl-moving'); clearTimeout(timer); timer = setTimeout(off, 220); }
-  addEventListener('wheel', moving, { passive: true, capture: true });
-  addEventListener('scroll', moving, { passive: true });
-  addEventListener('touchmove', moving, { passive: true });
-  addEventListener('keydown', function (e) { if (/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown| )$/.test(e.key)) moving(); }, true);
+  var img = document.querySelector('.dba-city img');
+  if (img && img.currentSrc || img && img.src) document.documentElement.style.setProperty('--dba-stage-img', 'url("' + (img.currentSrc || img.src) + '")');
+})();
+
+/* Glass stays live while scrolling on real GPUs. If the browser renders in SOFTWARE (SwiftShader / llvmpipe: headless test
+   browsers, GPU-blacklisted PCs) many backdrop-filter layers make every frame slow, so `html.gl-lite` drops the blur there. */
+(function () {
+  var soft = false, force = /[?&]gl-live\b/.test(location.search);   // ?gl-live = keep the blur even in software rendering (screenshots)
+  try {
+    var c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!gl) soft = true;
+    else {
+      var x = gl.getExtension('WEBGL_debug_renderer_info');
+      var name = x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : '';
+      soft = /swiftshader|llvmpipe|software|softpipe|basic render/i.test(name);
+    }
+  } catch (e) { soft = false; }
+  if (!force && (soft || /[?&]gl-lite\b/.test(location.search))) document.documentElement.classList.add('gl-lite');
 })();

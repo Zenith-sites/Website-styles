@@ -66,8 +66,8 @@ scripts = f'<script src="{rel("preview/preview-data.js")}"></script><script src=
 if not baseline and "--no-glide" not in args:
     scripts += f'<script src="{rel("dba-section-glide.js")}"></script>'
 if not baseline and "--no-ui" not in args:
-    scripts += ('<script>window.SITE_UI={labels:["Home","Properties","Partner offers","Opportunities","About us","Workspace"],'
-                'cursorLabels:{".dba-property":"View"},list:{container:".dba-cards",item:".dba-property",pager:".dba-pages button"}};</script>' + f'<script src="{rel("dba-site-ui.js")}"></script>')
+    scripts += (f'<script src="{rel("preview/guide-data.js")}"></script><script src="{rel("dba-site-config.js")}"></script>'
+                f'<script src="{rel("dba-site-ui.js")}"></script>')
 if not baseline and "--glass" in args:
     scripts += f'<script src="{rel("glass/glass.js")}" data-gl-manual></script><script src="{rel("dba-glass.js")}"></script>'
 h = h.replace("</body>", scripts + "</body>", 1)

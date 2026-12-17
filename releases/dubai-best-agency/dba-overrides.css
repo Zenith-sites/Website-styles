@@ -234,7 +234,7 @@
   .dba-home .dba-market .dba-filters .dba-field { padding-block: 0; }
   .dba-home .dba-market > .dba-rank-filters { grid-area: rank; margin: 0; }
   .dba-home .dba-market > .dba-toolbar { grid-area: toolbar; margin: 0; }
-  .dba-home .dba-market > .dba-cards { grid-area: cards; grid-auto-rows: minmax(0, 1fr); gap: 14px; min-height: 0; }
+  .dba-home .dba-market > .dba-cards { grid-area: cards; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; min-height: 0; }
   .dba-home .dba-market > .dba-empty { grid-area: cards; align-self: center; }
   /* the page selector moves up into the toolbar (the one under the cards would not fit) */
   .dba-home .dba-market .dba-pages-top { display: flex; }
@@ -255,7 +255,7 @@
 }
 /* desktop cards: photo on top takes whatever height is left after the text */
 @media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) {
-  .dba-home .dba-market > .dba-cards { grid-auto-rows: minmax(200px, 1fr); }
+  .dba-home .dba-market > .dba-cards { grid-template-rows: repeat(3, minmax(200px, 1fr)); }
   .dba-home .dba-market .dba-photo { flex: 1 1 0; min-height: 60px; aspect-ratio: auto; }
   .dba-home .dba-market .dba-card-body { flex: 0 0 auto; padding: 10px 16px 12px; }
 }
@@ -277,7 +277,7 @@
   .dba-home .dba-market .dba-rank-field { padding: 5px 9px; gap: 2px; }
   .dba-home .dba-market .dba-rank-name { font-size: 12px; }
 
-  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(110px, 1fr); }
+  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(110px, 1fr)); }
   .dba-home .dba-market .dba-property { flex-direction: row; }
   .dba-home .dba-market .dba-photo { flex: 0 0 34%; width: 34%; min-height: 0; aspect-ratio: auto; }
   .dba-home .dba-market .dba-card-body { flex: 1 1 0; width: auto; min-width: 0; justify-content: center; padding: 6px 12px; }
@@ -442,9 +442,9 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* 12b. Listing cards: calm lift + slow photo zoom */
 .dba-home .dba-market .dba-property { transition: translate .4s cubic-bezier(.2, .9, .2, 1), box-shadow .4s, border-color .3s; }
-.dba-home .dba-market .dba-property:hover { translate: 0 -4px; box-shadow: 0 20px 40px rgb(16 44 57 / .14); border-color: #8fb0ad; }
+.dba-home .dba-market .dba-property:is(:hover, [data-ui-hover]) { translate: 0 -4px; box-shadow: 0 20px 40px rgb(16 44 57 / .14); border-color: #8fb0ad; }
 .dba-home .dba-market .dba-photo > img { transition: scale .9s cubic-bezier(.2, .7, .2, 1); }
-.dba-home .dba-market .dba-property:hover .dba-photo > img { scale: 1.06; }
+.dba-home .dba-market .dba-property:is(:hover, [data-ui-hover]) .dba-photo > img { scale: 1.06; }
 .dba-home .dba-market .dba-property:focus-visible { translate: 0 -4px; }
 
 /* 12c. Partner offers (empty state shown as a composed screen) */
@@ -541,7 +541,7 @@ html:has(dialog[open]) { overflow: hidden; }
         rows, so the photo is shown (almost) whole instead of as a strip.
    -------------------------------------------------------------------------- */
 @media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) {
-  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(120px, 1fr); gap: 14px 18px; }
+  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(120px, 1fr)); gap: 14px 18px; }
   .dba-home .dba-market .dba-property { flex-direction: row; }
   .dba-home .dba-market .dba-card-body { flex: 1 1 0; width: auto; min-width: 0; justify-content: center; padding: 10px 18px; }
   .dba-home .dba-market .dba-list-name { font-size: clamp(18px, 1.4vw, 21px); line-height: 1.2; }
@@ -631,3 +631,60 @@ html:has(dialog[open]) { overflow: hidden; }
   .dba-home .dba-dialog .dba-importance-level { min-width: 0; font-size: 11.5px; margin-left: auto; }
   .dba-home .dba-dialog .dba-button { margin-top: 12px; min-height: 40px; }
 }
+
+
+/* --------------------------------------------------------------------------
+   15. Round 4: always 6 cards (fixed size), project map, ranking-guide popup, scrollbars, pointer
+   15a. Always 3 explicit rows in the fit layouts (see 7/14a): with fewer than 6 results the cards keep their size and the
+        empty slots stay empty (before, `grid-auto-rows: 1fr` stretched 1-5 cards to fill the screen).
+   15b. Colours for the shared widgets of site-ui.js (map panel, pins, guide popup, halo label). They are plain CSS variables
+        so the glass option (dba-glass.css) only swaps values.
+   -------------------------------------------------------------------------- */
+:root { --ui-pin-bg: #0b2434; --ui-pin-on: #e1b24a; --ui-pin-on-fg: #0b2434; --ui-label-bg: #0b2434; }
+.dba-home {
+  --ui-sheet-bg: #fff; --ui-sheet-fg: var(--dba-ink); --ui-sheet-line: rgb(17 46 62 / .16); --ui-hover: rgb(17 46 62 / .07);
+  --ui-accent: var(--dba-gold-deep); --ui-radius: 14px; --ui-title-font: 700 21px/1.15 var(--dba-font-display);
+  --ui-muted: #3b5360; --ui-card: #f6f8f7; --ui-map-bg: #dce8e6; --ui-map-line: rgb(17 46 62 / .09); --ui-map-glow: rgb(255 255 255 / .55);
+  --ui-thumb: #6f9a97; --ui-track: rgb(17 46 62 / .06); --ui-meter-track: rgb(17 46 62 / .16);
+}
+/* themed scrollbars: thin, teal thumb (page, details dialog, popup, map text) */
+html { scrollbar-width: thin; scrollbar-color: #4f8280 #e6eded; }
+.dba-home .dba-dialog { scrollbar-width: thin; scrollbar-color: var(--ui-thumb) var(--ui-track); }
+.dba-home .dba-dialog article > div { scrollbar-width: thin; scrollbar-color: var(--ui-thumb) var(--ui-track); }
+
+/* guide popup content (the page https://dubaibestagency.com/ranking-guide re-styled inside a dialog) */
+.dba-home .ui-guide-body { font-family: var(--dba-font-sans); font-size: 15px; line-height: 1.55; }
+.dba-home .ui-guide-body h1 { margin: 0 0 10px; font: 700 clamp(26px, 3.2vw, 36px)/1.08 var(--dba-font-display); letter-spacing: -.8px; color: var(--ui-sheet-fg); }
+.dba-home .ui-guide-body h2 { margin: 28px 0 8px; font: 700 20px/1.2 var(--dba-font-display); color: var(--ui-sheet-fg); }
+.dba-home .ui-guide-body p { margin: 0 0 10px; color: var(--ui-muted); max-width: 70ch; }
+.dba-home .ui-guide-body > p:first-of-type { font-size: 16px; }
+.dba-home .ui-guide-body .rg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0 14px; }
+.dba-home .ui-guide-body .rg-grid > section { margin: 0; padding: 4px 16px 8px; border: 1px solid var(--ui-sheet-line); border-top: 3px solid var(--m, var(--ui-accent)); border-radius: 12px; background: var(--ui-card); color: var(--ui-sheet-fg); box-shadow: none; min-width: 0; }
+.dba-home .ui-guide-body .rg-grid h2 { margin: 12px 0 6px; font: 700 15px/1.25 var(--dba-font-sans); letter-spacing: 0; }
+.dba-home .ui-guide-body .rg-rule { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--ui-sheet-line); }
+.dba-home .ui-guide-body .rg-rule .dba-importance-flowers { margin-top: 3px; --bw: 6px; --bg: 3px; --h1: 8px; --h2: 13px; --h3: 18px; flex: none; }
+.dba-home .ui-guide-body .rg-rule .dba-importance-flowers::before { color: var(--ui-meter-track); }
+.dba-home .ui-guide-body .rg-rule b { font-size: 13.5px; color: var(--ui-sheet-fg); }
+.dba-home .ui-guide-body .rg-rule p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; }
+.dba-home .ui-guide-body details { margin: 10px 0; padding: 0 16px; border: 1px solid var(--ui-sheet-line); border-radius: 12px; background: var(--ui-card); }
+.dba-home .ui-guide-body summary { cursor: pointer; padding: 13px 0; font-weight: 700; color: var(--ui-sheet-fg); }
+.dba-home .ui-guide-body details[open] summary { border-bottom: 1px solid var(--ui-sheet-line); margin-bottom: 10px; }
+.dba-home .ui-guide-body details > :last-child { margin-bottom: 14px; }
+.dba-home .ui-guide-body table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.dba-home .ui-guide-body th, .dba-home .ui-guide-body td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--ui-sheet-line); color: var(--ui-sheet-fg); }
+.dba-home .ui-guide-body th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); }
+.dba-home .ui-guide-body aside { margin: 12px 0; padding: 12px 16px; border-left: 3px solid var(--dba-gold-deep); border-radius: 0 10px 10px 0; background: var(--ui-card); color: var(--ui-muted); }
+.dba-home .ui-guide-body aside strong { color: var(--ui-sheet-fg); display: block; margin-bottom: 2px; }
+.dba-home .ui-guide-body a { color: var(--ui-accent); }
+@media (max-width: 640px) {
+  .dba-home .ui-guide-body { padding: 18px 16px 22px; }
+  .dba-home .ui-guide-body .rg-grid { grid-template-columns: 1fr; }
+  dialog.ui-guide { width: 100vw !important; height: 100svh !important; border-radius: 0 !important; }
+}
+
+/* map panel: the card list keeps its place, the panel sits over the right column */
+.dba-home .ui-map { font-family: var(--dba-font-sans); }
+.dba-home .ui-map-title { font: var(--ui-title-font); }
+
+/* the card's own small location icon is the map trigger: reserve a 24px slot for the pin button that site-ui.js lays over it */
+.dba-home .dba-market .dba-property-meta .dba-area svg { margin: 0 12px 0 6px; }
