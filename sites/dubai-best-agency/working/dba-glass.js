@@ -1,5 +1,27 @@
 /* Option B (Glass): theme toggle for the header. The live site's markup has no theme button, so this adds one;
    the kit's glass.js (unchanged, loaded with data-gl-manual) does the theme logic (auto -> light -> dark, remembered). */
+/* Theme button, round 7: (1) the label/tooltip always says what is active and what the next click does (auto -> light -> dark);
+   (2) every theme change - a click OR the device switching day/night while the button is on "auto" - fades colours over ~0.6 s
+   instead of snapping (the hero day/night photo has its own 1.2 s cross-fade, see below). Registered BEFORE the kit's Glass.init
+   so our listeners run first. Off for prefers-reduced-motion. */
+(function () {
+  var R = document.documentElement, NEXT = { auto: 'light', light: 'dark', dark: 'auto' }, NAME = { auto: 'auto (follows your device)', light: 'light', dark: 'dark' }, SHORT = { auto: 'auto', light: 'light', dark: 'dark' };
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false }, timer = 0;
+  function label(pref, theme) {
+    var txt = 'Theme: ' + (pref === 'auto' ? 'auto, now ' + theme : NAME[pref]) + '. Press for ' + SHORT[NEXT[pref]] + '.';
+    [].forEach.call(document.querySelectorAll('[data-gl-theme-toggle]'), function (b) { b.setAttribute('aria-label', txt); b.title = txt; });
+  }
+  document.addEventListener('gl:theme', function (e) { label(e.detail.pref, e.detail.theme); });
+  function fade() {
+    if (reduce.matches) return;
+    R.classList.add('dba-theme-fade'); clearTimeout(timer);
+    timer = setTimeout(function () { R.classList.remove('dba-theme-fade'); }, 1500);   // longer than the 0.6 s fade so a slow device does not cut it short
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-gl-theme-toggle]')) fade(); }, true);
+  var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq) { if (mq.addEventListener) mq.addEventListener('change', fade); else if (mq.addListener) mq.addListener(fade); }
+})();
+
 (function () {
   var nav = document.querySelector('.zen-nav nav');
   if (nav && !nav.querySelector('[data-gl-theme-toggle]')) {

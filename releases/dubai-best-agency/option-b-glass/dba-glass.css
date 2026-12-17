@@ -379,3 +379,11 @@ html:root::after { transition: opacity 1.2s ease; }
 @media (max-width: 700px) {
   .dba-home .dba-city { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 88%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 88%, transparent 100%); }
 }
+
+/* ---- 14. Round 7: colours fade while the theme changes (class set for ~1.5 s by dba-glass.js; click on the theme button or the device switching day/night) ----
+   Only colour-type properties; the hero/stage photo layers keep their own 1.2 s opacity cross-fade (excluded here). Not for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html.dba-theme-fade, html.dba-theme-fade body, html.dba-theme-fade .dba-home *:not(.dba-night):not(.dba-stage-night):not(.dba-stage) {
+    transition: background-color .6s ease, color .6s ease, border-color .6s ease, box-shadow .6s ease, fill .6s ease, stroke .6s ease, text-decoration-color .6s ease !important;
+  }
+}
