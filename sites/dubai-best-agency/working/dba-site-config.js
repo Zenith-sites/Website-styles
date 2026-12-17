@@ -31,7 +31,7 @@ window.SITE_UI = {
     frame: {
       styles: 'overrides\\.css|glass', bodyClass: 'dba-home', main: 'main.ranking-guide',
       url: window.__DBA_GUIDE_URL,      /* preview only (static copy of the page); on the live site leave it undefined: the popup frames /ranking-guide itself */
-      css: 'main.ranking-guide > header{display:none} main.ranking-guide{margin-top:0;padding-top:22px} html:not([data-theme]){background:#fff}'
+      css: 'html{color-scheme:normal!important}main.ranking-guide > header{display:none} main.ranking-guide{margin-top:0;padding-top:22px} html,body{background:transparent!important}html::before,html::after,body::before,body::after,.dba-stage,.dba-stage-night{display:none!important}'
     },
     text: [['Each flower represents one level', 'Each lit bar step represents one level']],   /* the icons are bars now (CSS), the sentence must match; ask the team to update the source text */
     select: 'main', drop: ['header', 'footer', '.rg-check', 'select'],

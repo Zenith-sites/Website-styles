@@ -311,11 +311,22 @@ html.gl-lite[data-theme="light"] .dba-home, :root[data-theme="light"].gl-lite .d
 }
 html { scrollbar-width: thin; scrollbar-color: rgba(150, 180, 230, .5) transparent; }
 :root[data-theme="light"] { scrollbar-color: rgba(40, 70, 110, .4) transparent; }
+/* Round 7: the map panel and the guide popup use the SAME recipe as the other glass sheets (cards, details dialog):
+   translucent body + rim light + soft under-glow, live blur. Their bars (header/footer) are transparent with a hairline,
+   so the glass shows through them instead of a flat grey strip. */
 .dba-home .ui-map, dialog.ui-guide {
-  background-color: var(--ui-sheet-bg); border: 0; box-shadow: var(--ui-sheet-shadow);
+  --ui-sheet-bg: rgba(14, 20, 34, .62);
+  --gl-irid: radial-gradient(90% 60% at calc(var(--gx, 20) * 1%) -10%, rgba(255, 150, 95, .1), transparent 60%), radial-gradient(90% 60% at calc(100% - var(--gx, 20) * 1%) 110%, rgba(105, 190, 255, .12), transparent 60%);
+  --gl-under: radial-gradient(75% 30% at 50% 112%, rgba(170, 205, 255, .3), transparent 72%);
+  background-color: var(--ui-sheet-bg); background-image: var(--gl-under), var(--gl-spec), var(--gl-irid);
+  border: 0; box-shadow: var(--gl-rim), 0 30px 70px rgba(2, 8, 20, .45);
   -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet);
 }
-.dba-home dialog.ui-guide::backdrop { background: rgba(6, 9, 18, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+:root[data-theme="light"] .dba-home .ui-map, :root[data-theme="light"] dialog.ui-guide { --ui-sheet-bg: rgba(255, 255, 255, .62); box-shadow: var(--gl-rim), 0 24px 60px rgba(40, 60, 100, .22); }
+.dba-home .ui-map-head, .dba-home .ui-map-foot, dialog.ui-guide .ui-guide-bar, dialog.ui-guide .ui-guide-foot { background: transparent; border-color: var(--gl-line); }
+.dba-home .ui-map-body { background: transparent; }
+.dba-home .ui-map .ui-x, dialog.ui-guide .ui-x { background: var(--gl-fill); border: 0; box-shadow: inset 0 0 0 1px var(--gl-line); }
+dialog.ui-guide::backdrop { background: rgba(6, 9, 18, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .dba-home .ui-map-foot .ui-details, .dba-home .ui-map-foot a { color: var(--gl-accent-text); }
 .dba-home .ui-guide-body .rg-grid > section { background: var(--ui-card); }
 html.gl-lite .dba-home .ui-map, html.gl-lite dialog.ui-guide { --ui-sheet-bg: rgba(16, 22, 36, .94); }
