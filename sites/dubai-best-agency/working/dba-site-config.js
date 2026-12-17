@@ -6,7 +6,7 @@ window.SITE_UI = {
   root: '.dba-home',
   labels: ['Home', 'Properties', 'Partner offers', 'Opportunities', 'About us', 'Workspace'],
   reveal: { items: '.zen-hero-copy, .zen-hero-copy > *, .dba-market > .dba-section-title, .dba-market > .dba-markets, .dba-market > .dba-filters, .dba-market > .dba-rank-filters, .dba-market > .dba-toolbar, .dba-market .dba-property, .dba-opportunities > *, .dba-partners .dba-section-title, .dba-partners .dba-paths a, .dba-about > *, .dba-member > *' },
-  list: { container: '.dba-cards', item: '.dba-property', pager: '.dba-pages button' },
+  list: { container: '.dba-cards', item: '.dba-property', pager: '.dba-pages button', anchor: '.dba-toolbar', section: '.dba-market', header: '.zen-nav' },   /* anchor/section/header: keep the filters in view after a page change (the site scrolls the toolbar to the top) */
   map: {
     container: '.dba-cards', item: '.dba-property', photo: '.dba-photo', name: '.dba-list-name', project: '.dba-project', area: '.dba-area',
     button: { anchor: '.dba-chips', before: '.dba-sort' },     /* "Map" button (all projects) right of the filter chips */

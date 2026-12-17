@@ -329,11 +329,22 @@
       return 0;
     }
 
+    /* The app scrolls L.anchor (e.g. the toolbar) to the top of the screen after a page change, which pushes the search + filters out of view.
+       A scroll-margin on that element makes the SAME call stop lower: with the margin = (anchor's offset inside its section) + header height,
+       the top of the whole section lands right under the sticky header, so filters, toolbar and cards stay on one screen. Needs no change to the app. */
+    function keepSectionInView() {
+      var a = document.querySelector(L.anchor), sec = a && a.closest(L.section || 'section'); if (!a || !sec) return;
+      var hd = document.querySelector(L.header || 'header'), hh = 0;
+      if (hd) { var cs = getComputedStyle(hd); if (cs.position === 'sticky' || cs.position === 'fixed') hh = Math.max(0, hd.getBoundingClientRect().bottom); }
+      a.style.scrollMarginTop = Math.round(a.getBoundingClientRect().top - sec.getBoundingClientRect().top + hh) + 'px';
+    }
+
     // Capture phase = runs before the app's own click handler re-renders the list, so we can still photograph the old page.
     document.addEventListener('click', function (e) {
       lastInteract = Date.now();
       var b = e.target instanceof Element ? e.target.closest(PAGER) : null;
       var c = box();
+      if (b && !b.disabled && L.anchor) keepSectionInView();
       if (!b || b.disabled || !c || reduce.matches) return;
       var d = direction(b);
       if (!d) return;
