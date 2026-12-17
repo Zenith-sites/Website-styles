@@ -135,6 +135,8 @@ window.DBA_NIGHT_IMG = 'assets/marina-night.webp';   /* preview only: the night 
 
   market.addEventListener('click', function (ev) {
     var t = ev.target;
+    var gb = t.closest && t.closest('.dba-gallery-controls button');
+    if (gb) { gallery(gb, gb.closest('.dba-property') ? gb.closest('.dba-property')._l : currentL); return; }   // photo arrows: cycle, do not open the dialog
     var card = t.closest && t.closest('.dba-property');
     if (card && card._l) { openDialog(card._l); return; }
     if (t.closest('.dba-reset, .dba-empty .dba-button')) { clearAll(); return; }
@@ -152,7 +154,17 @@ window.DBA_NIGHT_IMG = 'assets/marina-night.webp';   /* preview only: the night 
     }
   });
 
+  /* photo gallery of a card / of the dialog (preview: only the first 3 photos of each listing are bundled) */
+  var currentL = null;
+  function gallery(btn, l) {
+    var photo = btn.closest('.dba-photo'), img = photo && photo.querySelector('img'), ph = l && l.photos || [];
+    if (!img || ph.length < 2) return;
+    var i = (+photo.getAttribute('data-i') || 0) + (btn.getAttribute('aria-label') === 'Next photo' ? 1 : -1);
+    i = (i + ph.length) % ph.length; photo.setAttribute('data-i', i); img.src = ph[i];
+    var c = photo.querySelector('.dba-gallery-controls > span'); if (c) c.textContent = (i + 1) + ' / ' + ph.length;
+  }
   function openDialog(l) {
+    currentL = l;
     dialog.innerHTML = l.dialog.replace(/href="\//g, 'href="' + SITE + '/');
     if (!dialog.open) dialog.showModal();
   }

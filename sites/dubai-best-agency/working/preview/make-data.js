@@ -10,12 +10,14 @@ const localImg = html => html.replace(/src="([^"]*)"/g, (m, u) => {
   const k = dec(u); return map[k] ? `src="preview/assets/${map[k]}.jpg"` : m;
 });
 const listings = live.listings.map(l => {
-  const card = localImg(l.cardHtml), dialog = localImg(l.dialogHtml);
+  const ph = (l.photos || []).map(n => `preview/assets/${n}`);   // preview only: up to 3 photos per listing (the live gallery has 10-15)
+  const total = txt => txt.replace(/(<span aria-live="polite" aria-atomic="true">)1(?:<!-- -->)? \/ (?:<!-- -->)?\d+/g, `$11 / ${Math.max(1, ph.length)}`);
+  const card = total(localImg(l.cardHtml)), dialog = total(localImg(l.dialogHtml));
   const rows = Object.fromEntries([...l.dialogHtml.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map(m => [dec(m[1]), dec(m[2])]));
-  const label = dec(l.cardHtml.match(/aria-label="View ([^"]*)"/)[1]);
+  const label = dec(l.cardHtml.match(/dba-open-listing" aria-label="View ([^"]*)"/)[1]);
   const name = dec(l.cardHtml.match(/dba-list-name">(.*?)</)[1]);
   const priceText = dec(l.cardHtml.match(/dba-price">(.*?)</)[1]);
-  const area = dec(l.cardHtml.match(/<span class="dba-area">(?:<svg.*?<\/svg>)?(.*?)<\/span>/)[1]);
+  const area = dec(l.cardHtml.match(/dba-area" title="([^"]*)"/)[1]);
   const project = dec(l.cardHtml.match(/dba-project" title="([^"]*)"/)[1]);
   const bedsM = label.match(/ · (Studio|(\d) beds?) · /);
   const beds = bedsM ? (bedsM[1] === 'Studio' ? 0 : +bedsM[2]) : null;
@@ -23,7 +25,7 @@ const listings = live.listings.map(l => {
   for (const m of l.cardHtml.matchAll(/dba-importance-row dba-importance-(grey|beige|gold|silver)" role="img" aria-label="[^"]*: (\d) · /g))
     ranks[['grey', 'beige', 'gold', 'silver'].indexOf(m[1])] = +m[2];
   return {
-    card, dialog, name, area, project, beds,
+    card, dialog, name, area, project, beds, photos: ph,
     price: parseFloat(priceText.replace(/[^0-9.]/g, '')),
     type: rows['Property type'], status: rows['Status'],
     by: /Developer/.test(rows['Listed by']) ? 'Developer' : 'Agency',

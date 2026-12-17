@@ -522,7 +522,12 @@
     function watch() {
       var c = box(); if (!c || c === watched) return;
       if (cObs) cObs.disconnect(); watched = c; cObs = new MutationObserver(onList); cObs.observe(c, { childList: true });
-      if (window.ResizeObserver) { var ro = new ResizeObserver(schedulePlace); ro.observe(c); if (c.parentNode) ro.observe(c.parentNode); }
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(schedulePlace); ro.observe(c);
+        /* the siblings above the list (search bar, rank filters, chips) can change height after the first placement (fonts, new live markup) and shift the list inside a parent of unchanged size: watch them too */
+        if (c.parentNode) { ro.observe(c.parentNode); for (var k = 0; k < c.parentNode.children.length; k++) ro.observe(c.parentNode.children[k]); }
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedulePlace);
       place(); setTimeout(function () { place(); layer.classList.remove('wait'); }, 400);
     }
     watch();
@@ -532,6 +537,12 @@
       lastW = window.innerWidth; schedulePlace();
     });
     window.addEventListener('load', schedulePlace);
+    var revN = 0;
+    window.addEventListener('ui:reveal', function (e) {
+      if (!e.detail) return;
+      if (e.detail.state === 'start') { revN++; if (!opened) layer.classList.add('wait'); }
+      else { revN = Math.max(0, revN - 1); if (!revN) { place(); if (!opened && !busy) layer.classList.remove('wait'); } }
+    });
 
     /* ---- the slippy map ---- */
     function MiniMap(vp) {
@@ -927,10 +938,16 @@
     function arm(st) { st.out = true; st.sec.classList.add('ui-armed'); items(st.sec).forEach(function (el) { el.classList.add('ui-rv'); }); }
     function play(st) {
       st.out = false; st.sec.classList.remove('ui-armed');
+      var runs = [];
       items(st.sec).forEach(function (el, i) {
         var was = el.classList.contains('ui-rv'); el.classList.remove('ui-rv');
-        el.animate([{ opacity: 0, transform: 'translateY(' + RISE + 'px) scale(.985)' }, { opacity: 1, transform: 'none' }],
-          { duration: DUR, delay: Math.min(i * STAG, 720) + (was ? 0 : 120), easing: ease, fill: 'backwards' });
+        runs.push(el.animate([{ opacity: 0, transform: 'translateY(' + RISE + 'px) scale(.985)' }, { opacity: 1, transform: 'none' }],
+          { duration: DUR, delay: Math.min(i * STAG, 720) + (was ? 0 : 120), easing: ease, fill: 'backwards' }));
+      });
+      /* tell the map layer: pins are measured from the cards, so they must wait until the cards stopped moving */
+      window.dispatchEvent(new CustomEvent('ui:reveal', { detail: { state: 'start', section: st.sec } }));
+      Promise.all(runs.map(function (a) { return a.finished.catch(function () {}); })).then(function () {
+        window.dispatchEvent(new CustomEvent('ui:reveal', { detail: { state: 'end', section: st.sec } }));
       });
     }
     function check() {

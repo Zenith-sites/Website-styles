@@ -242,7 +242,9 @@
   .dba-home .dba-market > .dba-result-footer { display: none; }
   .dba-home .dba-market .dba-property { height: 100%; min-height: 0; }
   .dba-home .dba-market .dba-photo > img { position: absolute; inset: 0; }
-  .dba-home .dba-market .dba-card-base { display: none; }          /* "View property ↗" row: the whole card is the button */
+  /* "View property ↗" row (round 8: on the live site this is now the real <button class="dba-open-listing"> whose ::after covers the card body): keep it clickable and focusable, only invisible */
+  .dba-home .dba-market .dba-card-base { display: block; height: 0; min-height: 0; margin: 0; padding: 0; border: 0; overflow: hidden; opacity: 0; }
+  .dba-home .dba-market .dba-attribution { display: none; }          /* "Listed by / Created by" live in the details dialog; no room on a one-screen card */
   .dba-home .dba-market .dba-list-name { margin: 2px 0; font-size: clamp(17px, 1.3vw, 20px); }
   .dba-home .dba-market .dba-terms-row { margin: 6px 0 0; }
 }
@@ -792,3 +794,54 @@ html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-stage ~ .dba-pu
 .dba-home .ui-guide-body .rg-controls select option { background: #fff; color: #102a36; }
 .dba-home .ui-guide-body th { background: var(--ui-track); }
 .dba-home .ui-guide-body footer { background: var(--ui-card); color: var(--ui-muted); border-radius: 8px; margin-top: 28px; padding: 12px 16px; font-size: 13px; font-weight: 500; }
+
+/* --------------------------------------------------------------------------
+   17a. Round 8: the live site now lays the cards out with SUBGRID (cards are `display:grid; grid-row: span 7`, the card body `span 6`, row-gap 0 + margin-bottom 21px,
+        so the rows inside neighbouring cards line up). Our card designs (horizontal one-screen cards, vertical natural cards, rank plaques, map) are built on
+        the flex card of the original, and the subgrid rows broke them completely (photo row + empty body, cards 600px tall). Flex is restored in every layout;
+        the row alignment of the natural 3-column layout is lost (cost: titles that wrap to two lines no longer push the rows of the neighbours down).
+   -------------------------------------------------------------------------- */
+.dba-home .dba-market .dba-cards { row-gap: 21px; }
+@media (max-width: 920px) { .dba-home .dba-market .dba-cards { row-gap: 12px; } }
+.dba-home .dba-market .dba-property { display: flex; grid-template-columns: none; grid-template-rows: none; grid-row: auto; margin-bottom: 0; }
+.dba-home .dba-market .dba-card-body { display: flex; grid-template-columns: none; grid-template-rows: none; grid-row: auto; row-gap: normal; }
+/* the card body is a flex COLUMN again, and live gives .dba-terms-row `align-self:start` (made for its grid cell): in a flex column that shrinks the row to 0px wide, so the plan chip wrapped letter by letter (card 632px tall) */
+.dba-home .dba-market .dba-terms-row { align-self: stretch; }
+
+/* --------------------------------------------------------------------------
+   17. Round 8: the live site changed the card markup (checked 2026-12-17)
+   NEW in the live card: <article> instead of <button>; a photo gallery (<button class="dba-open-photo"> over the photo + prev/next/counter in
+   .dba-gallery-controls); a "Listed by / Created by" block (.dba-attribution); the footer row is now the real open-listing button
+   (.dba-card-base.dba-open-listing, its ::after covers the card body). Without this block the old rules (a) hid that button (card not
+   clickable), (b) let the attribution text run together, (c) left the gallery pill covering the whole small photo.
+   One-screen cards (horizontal, small photo): attribution + "View property" are hidden/invisible (info is in the dialog; the button stays
+   clickable); the gallery shows two small round arrows at the photo's sides on hover/focus (always on touch), the counter is read aloud only.
+   Natural-height cards (phones, short screens) keep the live layout (attribution grid + "View property" row), just tidied.
+   -------------------------------------------------------------------------- */
+.dba-home .dba-market .dba-property { cursor: pointer; }
+.dba-home .dba-market .dba-photo .dba-gallery-controls button { cursor: pointer; }
+.dba-home .dba-market .dba-attribution { gap: 10px; }
+.dba-home .dba-market .dba-attribution > span { min-width: 0; }
+.dba-home .dba-market .dba-attribution > span > span { display: block; font-size: 11.5px; letter-spacing: .02em; }
+@media (hover: hover) and (pointer: fine) {
+  .dba-home .dba-market .dba-photo:has(.dba-gallery-controls) { --gal-o: 0; }
+  .dba-home .dba-market .dba-property:is(:hover, :focus-within, [data-ui-hover]) .dba-photo { --gal-o: 1; }
+}
+@media (hover: none), (pointer: coarse) { .dba-home .dba-market .dba-photo { --gal-o: 1; } }
+
+@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px), (min-width: 921px) and (max-width: 1099px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
+  .dba-home .dba-market .dba-property-meta { display: flex; }                      /* live made the meta row a grid; the one-screen card rules (single line, ellipsis) are built on flex */
+  .dba-home .dba-market .dba-terms-row .dba-facts { flex-wrap: nowrap; }
+  .dba-home .dba-market .dba-payment { white-space: nowrap; overflow-wrap: normal; }
+  .dba-home .dba-market .dba-photo { align-self: stretch; contain: size; }     /* live now sets align-self:start on the photo, and the gallery/open-photo buttons made its 4/5 aspect-ratio dictate the card height (196px rows, section taller than the screen): the photo must not size the card, the text does */
+  .dba-home .dba-market .dba-photo .dba-gallery-controls { inset: 0; width: auto; height: auto; background: none; border-radius: 0; display: block; pointer-events: none; }
+  .dba-home .dba-market .dba-photo .dba-gallery-controls > span { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* counter: for screen readers (aria-live) */
+  .dba-home .dba-market .dba-photo .dba-gallery-controls button { position: absolute; top: 50%; translate: 0 -50%; width: 28px; height: 28px; pointer-events: auto; background: rgba(13, 41, 59, .72); border-radius: 50%; opacity: var(--gal-o, 1); transition: opacity .25s, background-color .2s; }
+  .dba-home .dba-market .dba-photo .dba-gallery-controls button:first-child { left: 6px; }
+  .dba-home .dba-market .dba-photo .dba-gallery-controls button:last-child { right: 6px; }
+  .dba-home .dba-market .dba-photo .dba-gallery-controls button:hover { background: rgba(13, 41, 59, .92); }
+  .dba-home .dba-market .dba-photo .dba-gallery-controls button:focus-visible { opacity: 1; }
+  .dba-home .dba-market .dba-photo .dba-gallery-controls button svg { width: 14px; height: 14px; }
+  .dba-home .dba-market .dba-property .dba-photo:has(.dba-gallery-controls) .dba-publisher { max-width: calc(100% - 16px); }
+  .dba-home .dba-market .dba-photo > .dba-importance, .dba-home .dba-market .dba-photo > .dba-stage { z-index: 1; }
+}

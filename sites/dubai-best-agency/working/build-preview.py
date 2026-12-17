@@ -43,6 +43,12 @@ if ui_src.exists():
 h = re.sub(r'<link[^>]+rel="modulepreload"[^>]*>', "", h)
 assets = "./Dubai Best Agency _ Zenith Group_files/"
 h = h.replace(assets, "../original/Dubai Best Agency _ Zenith Group_files/" if out.parent == here else str(orig) + "/Dubai Best Agency _ Zenith Group_files/")
+# The live site changed on 2026-12-17 (card markup v2 + subgrid card layout): the saved copy of its stylesheets is outdated, so the preview
+# swaps the two changed files for the current live ones (working/preview/live-v2/, preview only; original/ stays untouched).
+live2 = here / "preview" / "live-v2"
+for old_name, new_name in (("home.CvSSSE6U.css", "home.CPkrbncT.css"), ("index.CrtyBd6h.css", "index.0_aY59u9.css")):
+    target = ("preview/live-v2/" + new_name) if out.parent == here else str(live2 / new_name)
+    h = re.sub(r'href="[^"]*' + re.escape(old_name) + '"', 'href="' + target + '"', h)
 if not baseline:
     css = "dba-overrides.css" if out.parent == here else str(here / "dba-overrides.css")
     links = f'<link rel="stylesheet" href="{css}">'
