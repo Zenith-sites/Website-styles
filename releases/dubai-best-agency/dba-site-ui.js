@@ -166,6 +166,11 @@
     '.ui-guide-foot a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}',
     '.ui-guide-wait{display:flex;align-items:center;gap:12px;padding:30px 4px;font:600 14px/1.3 system-ui,sans-serif;opacity:.8}',
     '.ui-guide-wait i{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ui-spin .8s linear infinite}',
+    'dialog.ui-guide.has-frame{width:min(96vw,1080px);height:min(92svh,900px)}',
+    '.ui-guide-body.is-frame{padding:0;overflow:hidden;position:relative}',
+    '.ui-guide-frame{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:normal;opacity:0;transition:opacity .35s}',
+    '.ui-guide-frame.ready{opacity:1}',
+    '.ui-guide-body.is-frame .ui-guide-wait{position:absolute;left:24px;top:8px}',
     '@keyframes ui-spin{to{transform:rotate(360deg)}}',
     '.ui-guide-table{overflow-x:auto;max-width:100%}',
     /* themed scrollbars (also used by the site's other scrolling panels) */
@@ -742,6 +747,7 @@
       dlg.innerHTML = '<div class="ui-guide-bar"><span></span><button type="button" class="ui-x" aria-label="Close">' + CLOSE + '</button></div>' +
         '<div class="ui-guide-body" tabindex="0"><div class="ui-guide-wait"><i></i>Loading…</div></div><div class="ui-guide-foot"><span></span><a target="_blank" rel="noopener">Open the full page ↗</a></div>';
       dlg.querySelector('.ui-guide-bar span').textContent = G.kicker || document.title.split(/[|\-–]/)[0].trim();
+      if (G.frame) dlg.classList.add('has-frame');
       dlg.querySelector('.ui-guide-foot a').href = link.href;
       dlg.querySelector('.ui-guide-foot span').textContent = G.note || '';
       body = dlg.querySelector('.ui-guide-body');
@@ -758,8 +764,47 @@
       }
       body.innerHTML = ''; body.appendChild(node); loaded = true; body.scrollTop = 0;
     }
+    /* Frame mode (G.frame): the REAL page is shown in an iframe (same origin), so everything on it keeps working (e.g. a calculator).
+       The theme is carried over by loading some of the parent's own stylesheets into the frame (G.frame.styles = regex on href),
+       marking its <body> with G.frame.bodyClass and its main element with .ui-guide-body, and copying html[data-theme]. */
+    function frameLoad(link) {
+      var F = G.frame === true ? {} : G.frame, wait = body.querySelector('.ui-guide-wait');
+      body.classList.add('is-frame');
+      var ifr = document.createElement('iframe'); ifr.className = 'ui-guide-frame'; ifr.title = G.title || link.textContent.trim();
+      ifr.addEventListener('load', function () {
+        var d; try { d = ifr.contentDocument; if (!d || !d.body || !d.head) throw 0; } catch (e) { ifr.classList.add('ready'); if (wait) wait.remove(); return; }
+        var nodes = [], pend = 0, shown = false, t0 = Date.now(), root = document.documentElement, mainSel = F.main || 'main';
+        function show() { if (shown) return; shown = true; ifr.classList.add('ready'); if (wait) wait.remove(); }
+        function done() { if (--pend <= 0) setTimeout(function () { fix(true); show(); }, Math.max(0, 1300 - (Date.now() - t0))); }
+        if (F.styles) Array.prototype.forEach.call(document.querySelectorAll('link[rel~="stylesheet"]'), function (l) {
+          if (!new RegExp(F.styles).test(l.getAttribute('href') || '')) return;
+          var c = d.createElement('link'); c.rel = 'stylesheet'; c.href = l.href; pend++; c.onload = c.onerror = done; nodes.push(c);
+        });
+        var st = d.createElement('style'); st.textContent = (F.css || '') + 'html{scrollbar-width:thin;scrollbar-color:var(--ui-thumb,#8fb0ad) transparent}'; nodes.push(st);
+        /* The framed page is a React app that hydrates after it loads; if what we changed no longer matches it recovers by re-rendering and
+           drops our classes/nodes. So everything here is idempotent and re-applied when the page changes; the wording fix waits until the
+           page has had time to hydrate (changing text earlier would itself cause that recovery). */
+        function fix(withText) {
+          if (!d.body) return;
+          nodes.forEach(function (n) { if (!n.isConnected) d.head.appendChild(n); });
+          d.body.classList.add(F.bodyClass || 'ui-framed');
+          var m = d.querySelector(mainSel); if (m) m.classList.add('ui-guide-body');
+          var th = root.getAttribute('data-theme'); if (th) d.documentElement.setAttribute('data-theme', th); else d.documentElement.removeAttribute('data-theme');
+          Array.prototype.forEach.call(d.querySelectorAll('a[href]'), function (a) { if (!/^#/.test(a.getAttribute('href')) && a.target !== '_blank') { a.target = '_blank'; a.rel = 'noopener'; } });   // links leave the popup, never navigate the frame
+          if (withText && G.text && G.text.length) { var w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) G.text.forEach(function (r) { if (t.nodeValue.indexOf(r[0]) > -1) t.nodeValue = t.nodeValue.split(r[0]).join(r[1]); }); }
+        }
+        fix(false);
+        nodes.forEach(function (n) { d.head.appendChild(n); });
+        var tm = 0, mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { fix(Date.now() - t0 > 1300); }, 80); });
+        mo.observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-theme'] });
+        new MutationObserver(function () { fix(false); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        if (!pend) { pend = 1; done(); } else setTimeout(function () { fix(true); show(); }, 3500);
+      });
+      ifr.src = F.url || link.href; body.appendChild(ifr); loaded = true;
+    }
     function load(link) {
       if (loaded || loading) return;
+      if (G.frame) { frameLoad(link); return; }
       if (G.html) { var d = new DOMParser().parseFromString('<body>' + G.html + '</body>', 'text/html'); show(d, link.href); return; }
       loading = true;
       fetch(link.href, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })

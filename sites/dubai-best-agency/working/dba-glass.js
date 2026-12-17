@@ -32,3 +32,40 @@
   } catch (e) { soft = false; }
   if (!force && (soft || /[?&]gl-lite\b/.test(location.search))) document.documentElement.classList.add('gl-lite');
 })();
+
+/* Hero photo, night version + parallax (round 6).
+   - Dark theme shows the NIGHT picture; switching light <-> dark cross-fades day and night (1.2 s), also on the blurred stage behind the page.
+   - The night file sits next to the day file (marina.webp -> marina-night.webp) or is set with window.DBA_NIGHT_IMG = 'url'. If it is
+     missing or fails to load, nothing changes (the day picture stays): the dark theme only switches when the image has really loaded.
+   - Parallax: with a mouse (not touch, not reduced-motion) moving left/right pans the picture a little the other way (object-position, +-5 %). */
+(function () {
+  var img = document.querySelector('.dba-city img'), root = document.documentElement;
+  if (!img) return;
+  var fig = img.parentNode, day = img.currentSrc || img.src;
+  var url = window.DBA_NIGHT_IMG || day.replace(/[^\/]*$/, 'marina-night.webp');
+  var n = new Image();
+  n.onload = function () {
+    var layer = document.createElement('img');
+    layer.className = 'dba-night'; layer.alt = ''; layer.setAttribute('aria-hidden', 'true'); layer.decoding = 'async'; layer.src = url;
+    img.insertAdjacentElement('afterend', layer);
+    var stage = document.createElement('div');
+    stage.className = 'dba-stage-night'; stage.setAttribute('aria-hidden', 'true'); stage.style.backgroundImage = 'url("' + url + '")';
+    document.body.appendChild(stage);
+    root.classList.add('dba-night-ready');
+  };
+  n.src = url;
+
+  var mm = window.matchMedia;
+  if (!mm || mm('(prefers-reduced-motion: reduce)').matches || !mm('(hover: hover) and (pointer: fine)').matches) return;
+  var MAX = 5, target = 0, cur = 0, raf = 0;
+  function step() {
+    raf = 0; cur += (target - cur) * 0.07;
+    if (Math.abs(target - cur) < 0.01) cur = target; else raf = requestAnimationFrame(step);
+    fig.style.setProperty('--pan', cur.toFixed(3));
+  }
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' || window.scrollY > window.innerHeight * 1.1) return;      // only while the hero is on screen
+    target = (e.clientX / window.innerWidth - 0.5) * 2 * MAX;
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: true });
+})();

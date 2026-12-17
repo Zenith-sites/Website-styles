@@ -1,4 +1,4 @@
-/* RELEASE copy (the preview-only `html:` snapshot line is removed: the popup fetches /ranking-guide itself).
+/* RELEASE copy (the preview-only `html:` / `url:` lines are removed: the popup frames /ranking-guide itself).
    Dubai Best Agency - configuration of shared/site-ui.js (load it BEFORE dba-site-ui.js).
    Everything the shared script cannot know about this site lives here: section labels, the card selectors,
    the per-project map locations and the guide popup. Edit the coordinates below (they are PLACEHOLDERS that
@@ -26,8 +26,14 @@ window.SITE_UI = {
     areas: { 'Jumeirah Village Circle': [25.0657, 55.2093], 'Dubai South': [24.8965, 55.1596], 'Meydan': [25.1569, 55.3017], 'Dubai Marina': [25.0805, 55.1403], 'Downtown Dubai': [25.1972, 55.2744], 'Business Bay': [25.1850, 55.2620] }
   },
   guide: {
-    link: 'a.dba-guide-link', select: 'main', drop: ['header', 'footer', '.rg-check', 'select'],
-    kicker: 'Ranking guide',
+    link: 'a.dba-guide-link', kicker: 'Ranking guide',
+    /* the REAL /ranking-guide page opens in a popup (iframe, same origin), so its price-benchmark calculator keeps working.
+       styles = regex on the href of OUR stylesheets that are copied into the frame so it gets the same look + theme. */
+    frame: {
+      styles: 'overrides\\.css|glass', bodyClass: 'dba-home', main: 'main.ranking-guide',
+      css: 'main.ranking-guide > header{display:none} main.ranking-guide{margin-top:0;padding-top:22px} html:not([data-theme]){background:#fff}'
+    },
     text: [['Each flower represents one level', 'Each lit bar step represents one level']],   /* the icons are bars now (CSS), the sentence must match; ask the team to update the source text */
+    select: 'main', drop: ['header', 'footer', '.rg-check', 'select'],
   }
 };

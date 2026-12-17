@@ -16,6 +16,11 @@
  *  - empty state block when nothing matches
  *  - clicking a card opens <dialog class="dba-dialog"> (Esc / X / backdrop closes)
  */
+/* ?rk=classic|photo switches the ranking-meter variant for comparison (the delivered CSS defaults to the new design) */
+window.__DBA_GUIDE_URL = 'preview/guide/ranking-guide.html';   /* preview only: static copy of /ranking-guide (no React, so its calculator does not recalculate) */
+window.DBA_NIGHT_IMG = 'assets/marina-night.webp';   /* preview only: the night hero photo lives in working/assets (the saved original folder is never edited) */
+(function () { var m = /[?&]rk=([\w-]+)/.exec(location.search); if (m) m[1].split('-').forEach(function (c) { document.documentElement.classList.add('rk-' + c); }); })();
+
 (function () {
   'use strict';
   var DATA = window.DBA_LISTINGS || [];

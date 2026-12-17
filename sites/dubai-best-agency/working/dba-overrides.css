@@ -688,3 +688,107 @@ html { scrollbar-width: thin; scrollbar-color: #4f8280 #e6eded; }
 
 /* the card's own small location icon is the map trigger: reserve a 24px slot for the pin button that site-ui.js lays over it */
 .dba-home .dba-market .dba-property-meta .dba-area svg { margin: 0 12px 0 6px; }
+
+
+/* --------------------------------------------------------------------------
+   16. Round 6: rank meters as METAL TIERS + placed in the card (not on the photo)
+   WHY: round 3 used four hues (blue/green/amber/coral) = one colour per criterion. That looks like a chart legend, says
+   nothing about "good vs. better", and the amber/coral/green bars also read as traffic-light signals. Now the COLOUR
+   means the LEVEL (the same 3 steps already counted by the bars): 1 Considerable = bronze, 2 Premium = silver,
+   3 Excellent = gold. A card with lots of gold is instantly "strong". The CRITERION is told by a small glyph (building =
+   developer, eye = view, wallet = payment, gem = luxury) in a fixed order, so nothing relies on colour alone.
+   Level is read from the number of steps (:has), so no markup change. The old look stays available: html.rk-classic.
+   Placement: html.rk-photo keeps the pill on the photo; the default puts one row of 4 small plaques in the card body
+   (under the photo on phones, bottom-left of the text column on big screens); where the card is too short for a row
+   (short laptop screens) it falls back to the pill on the photo.
+   -------------------------------------------------------------------------- */
+.dba-home .dba-importance-grey { --g: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z%22/%3E%3Cpath d=%22M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2%22/%3E%3Cpath d=%22M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2%22/%3E%3Cpath d=%22M10 6h4M10 10h4M10 14h4M10 18h4%22/%3E%3C/svg%3E"); }
+.dba-home .dba-importance-beige { --g: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E"); }
+.dba-home .dba-importance-gold { --g: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1%22/%3E%3Cpath d=%22M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4%22/%3E%3C/svg%3E"); }
+.dba-home .dba-importance-silver { --g: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 3h12l4 6-10 13L2 9Z%22/%3E%3Cpath d=%22M11 3 8 9l4 13 4-13-3-6%22/%3E%3Cpath d=%22M2 9h20%22/%3E%3C/svg%3E"); }
+.dba-home {
+  --mt-gold-1: #ffe9a8;  --mt-gold-2: #d9a42b;   --mt-silver-1: #f6f8fc; --mt-silver-2: #a7b3c5;  --mt-bronze-1: #efb88c; --mt-bronze-2: #b8733a;   /* on dark plaques */
+  --mt-l-gold-1: #e8ae2e; --mt-l-gold-2: #b97f10; --mt-l-silver-1: #aeb9c8; --mt-l-silver-2: #7b8899; --mt-l-bronze-1: #d28d55; --mt-l-bronze-2: #9c5a28;  /* on light surfaces */
+  --rk-plaque: #0f2b3b; --rk-plaque-fg: #a9bcc6; --rk-glyph: 11px;
+}
+/* level -> metal (steps lit = level) */
+html:not(.rk-classic) .dba-home .dba-importance-flowers { --m1: var(--mt-bronze-1); --m2: var(--mt-bronze-2); }
+html:not(.rk-classic) .dba-home .dba-importance-flowers:has(> svg:nth-child(2)) { --m1: var(--mt-silver-1); --m2: var(--mt-silver-2); }
+html:not(.rk-classic) .dba-home .dba-importance-flowers:has(> svg:nth-child(3)) { --m1: var(--mt-gold-1); --m2: var(--mt-gold-2); }
+html:not(.rk-classic) .dba-home :is(.dba-importance-details, .ui-guide-body) .dba-importance-flowers { --m1: var(--mt-l-bronze-1); --m2: var(--mt-l-bronze-2); }
+html:not(.rk-classic) .dba-home :is(.dba-importance-details, .ui-guide-body) .dba-importance-flowers:has(> svg:nth-child(2)) { --m1: var(--mt-l-silver-1); --m2: var(--mt-l-silver-2); }
+html:not(.rk-classic) .dba-home :is(.dba-importance-details, .ui-guide-body) .dba-importance-flowers:has(> svg:nth-child(3)) { --m1: var(--mt-l-gold-1); --m2: var(--mt-l-gold-2); }
+html:not(.rk-classic) .dba-home .dba-importance-flowers svg { background: linear-gradient(180deg, var(--m1), var(--m2)); }
+/* criterion glyph (mask, currentColor) */
+html:not(.rk-classic) .dba-home :is(.dba-importance-row, .dba-rank-name, .rg-grid h2)::before {
+  content: ""; flex: none; display: inline-block; width: var(--rk-glyph); height: var(--rk-glyph); background: currentColor;
+  -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat;
+}
+/* filter boxes: glyph instead of the coloured dot */
+html:not(.rk-classic) .dba-home .dba-rank-name .dba-importance-flowers { display: none; }
+html:not(.rk-classic) .dba-home .dba-rank-name::before { --rk-glyph: 14px; margin-right: 7px; vertical-align: -2px; opacity: .8; }
+/* details dialog + guide popup */
+html:not(.rk-classic) .dba-home .dba-importance-details .dba-importance-row::before { --rk-glyph: 15px; color: var(--ui-muted, #506671); margin-right: -2px; }
+html:not(.rk-classic) .dba-home .dba-dialog .dba-importance-label { flex: 1 1 auto; }
+html:not(.rk-classic) .dba-home .ui-guide-body .rg-grid > section { border-top-color: var(--ui-accent); }
+html:not(.rk-classic) .dba-home .ui-guide-body .rg-grid h2 { display: flex; align-items: center; gap: 8px; }
+html:not(.rk-classic) .dba-home .ui-guide-body .rg-grid h2::before { --rk-glyph: 17px; color: var(--ui-accent); }
+
+/* ---- on the photo (html.rk-photo, and the fallback on short screens): the dark vertical pill, now with metal bars */
+html:not(.rk-classic) .dba-home .dba-photo > .dba-importance .dba-importance-row { gap: 5px; color: rgb(255 255 255 / .55); }
+html:not(.rk-classic) .dba-home .dba-photo > .dba-importance .dba-importance-row::before { --rk-glyph: 10px; }
+html:not(.rk-classic) .dba-home .dba-photo > .dba-importance { padding: 7px 8px; }
+
+/* ---- default: a row of 4 plaques in the card body. Base = vertical card (photo on top): row sits right under the photo. */
+html:not(.rk-classic):not(.rk-photo) .dba-home .dba-property .dba-photo { overflow: visible; }
+html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-importance {
+  top: calc(100% + 12px); right: auto; bottom: auto; left: 16px; z-index: 1;
+  display: flex; flex-flow: row nowrap; gap: 6px; padding: 0; max-width: none; background: none; box-shadow: none; border-radius: 0; place-items: initial;
+}
+html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-importance .dba-importance-row {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px 5px 7px; border-radius: 8px; justify-content: flex-start;
+  background: var(--rk-plaque); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: var(--rk-plaque-fg);
+}
+html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-importance .dba-importance-row::before { --rk-glyph: 13px; }
+html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-importance .dba-importance-flowers { --bw: 5px; --bg: 2px; --h1: 7px; --h2: 11px; --h3: 15px; }
+html:not(.rk-classic):not(.rk-photo) .dba-home .dba-property .dba-card-body { padding-top: 48px; }
+html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-stage ~ .dba-publisher { z-index: 0; }
+
+/* fit layouts (cards are horizontal: photo left, text right) tall enough for a row at the bottom of the text column */
+@media (min-width: 921px) and (min-height: 880px), (min-width: 701px) and (max-width: 920px) and (min-height: 960px) {
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance { top: auto; bottom: 12px; left: calc(100% + 18px); }
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-property .dba-card-body { padding-top: 10px; padding-bottom: 46px; }
+}
+@media (min-width: 701px) and (max-width: 920px) and (min-height: 960px) {
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance { left: calc(100% + 12px); bottom: 8px; gap: 4px; }
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance .dba-importance-row { padding: 4px 6px 4px 5px; gap: 4px; }
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-property .dba-card-body { padding-bottom: 40px; }
+}
+/* fit layouts that are too short for the row: back to the pill on the photo */
+@media (min-width: 1340px) and (min-height: 800px) and (max-height: 879px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) and (max-height: 879px), (min-width: 921px) and (max-width: 1099px) and (min-height: 760px) and (max-height: 879px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) and (max-height: 959px) {
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-property .dba-photo { overflow: hidden; }
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance {
+    top: 10px; right: 10px; bottom: auto; left: auto; display: grid; gap: 5px; padding: 7px 8px; border-radius: 10px; place-items: center end;
+    background: rgb(8 18 30 / .6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16);
+  }
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance .dba-importance-row { display: inline-flex; padding: 0; background: none; box-shadow: none; border-radius: 0; gap: 5px; color: rgb(255 255 255 / .55); justify-content: flex-end; }
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance .dba-importance-row::before { display: none; }   /* narrow photo: bars only, order = criterion */
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance .dba-importance-flowers { --bw: 4px; --bg: 2px; --h1: 5px; --h2: 8px; --h3: 11px; }
+}
+@media (min-width: 1340px) and (min-height: 800px) and (max-height: 879px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) and (max-height: 879px) {
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-property .dba-card-body { padding: 10px 18px; }
+}
+@media (min-width: 921px) and (max-width: 1099px) and (min-height: 760px) and (max-height: 879px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) and (max-height: 959px) {
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-property .dba-card-body { padding: 6px 12px; }
+}
+
+/* 16b. The ranking-guide popup now frames the real page (see shared/site-ui.js, guide.frame): theme the parts that the inline version
+        used to strip - the price-benchmark calculator, the note and the page footer. */
+.dba-home .ui-guide-body .rg-check, .dba-home .ui-guide-body .rg-note { background: var(--ui-card); border: 1px solid var(--ui-sheet-line); color: var(--ui-sheet-fg); }
+.dba-home .ui-guide-body .rg-check { border-radius: 12px; padding: 16px 18px; }
+.dba-home .ui-guide-body .rg-note { border-radius: 10px; }
+.dba-home .ui-guide-body .rg-controls label { color: var(--ui-muted); }
+.dba-home .ui-guide-body .rg-controls select { background-color: var(--ui-card); color: var(--ui-sheet-fg); border: 1px solid var(--ui-sheet-line); }
+.dba-home .ui-guide-body .rg-controls select option { background: #fff; color: #102a36; }
+.dba-home .ui-guide-body th { background: var(--ui-track); }
+.dba-home .ui-guide-body footer { background: var(--ui-card); color: var(--ui-muted); border-radius: 8px; margin-top: 28px; padding: 12px 16px; font-size: 13px; font-weight: 500; }
