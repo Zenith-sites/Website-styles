@@ -772,7 +772,10 @@
       body.classList.add('is-frame');
       var ifr = document.createElement('iframe'); ifr.className = 'ui-guide-frame'; ifr.title = G.title || link.textContent.trim();
       ifr.addEventListener('load', function () {
-        var d; try { d = ifr.contentDocument; if (!d || !d.body || !d.head) throw 0; } catch (e) { ifr.classList.add('ready'); if (wait) wait.remove(); return; }
+        var d; try { d = ifr.contentDocument; if (!d || !d.body || !d.head) throw 0; } catch (e) {
+          /* the frame is not readable (page opened from file://, or another origin): we cannot theme it, so show the cleaned copy instead */
+          ifr.remove(); body.classList.remove('is-frame'); loaded = false; inline(link); return;
+        }
         var nodes = [], pend = 0, shown = false, t0 = Date.now(), root = document.documentElement, mainSel = F.main || 'main';
         function show() { if (shown) return; shown = true; ifr.classList.add('ready'); if (wait) wait.remove(); }
         function done() { if (--pend <= 0) setTimeout(function () { fix(true); show(); }, Math.max(0, 1300 - (Date.now() - t0))); }
@@ -805,6 +808,9 @@
     function load(link) {
       if (loaded || loading) return;
       if (G.frame) { frameLoad(link); return; }
+      inline(link);
+    }
+    function inline(link) {
       if (G.html) { var d = new DOMParser().parseFromString('<body>' + G.html + '</body>', 'text/html'); show(d, link.href); return; }
       loading = true;
       fetch(link.href, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
