@@ -419,6 +419,7 @@
     var btn = null;
     var panel = null, scrim = null, pins = [], anims = [], faded = [], sel = null, opened = false, mode = '', busy = false, hideTimer = 0, lastW = window.innerWidth, openPin = null;
     var rafPlace = 0, view = 'one', curProj = null, mm = null, mmPins = [];
+    var colInfo = null, revealing = false;   // column layout bookkeeping: {x2: slide distance, sc: column that is shown next to the map}
 
     function norm(o) { var r = {}; for (var k in (o || {})) r[k.toLowerCase().trim()] = o[k]; return r; }
     var LOC = norm(M.locations), AREAS = norm(M.areas);
@@ -512,7 +513,8 @@
     /* the list is re-rendered by the app (filter, sort, page): drop the map, hide pins until the list transition ended */
     var cObs = null, watched = null;
     function onList() {
-      if (opened && sel && !sel.isConnected) closeNow();
+      if (opened && sel && !sel.isConnected && !revealing) return closeNow();
+      if (opened && colInfo) setTimeout(function () { if (opened && colInfo) arrange(colInfo.sc); }, 120);   // new cards of a new page: keep the same column visible
       layer.classList.add('wait'); clearTimeout(hideTimer);
       hideTimer = setTimeout(function () { place(); layer.classList.remove('wait'); }, 1150);
       schedulePlace();
@@ -618,7 +620,7 @@
       mmPins = PROJECTS.map(function (p) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'ui-mpin'; b.innerHTML = '<i>' + SOLID + '</i><span></span>';
         b.querySelector('span').textContent = p.title; b.setAttribute('aria-label', p.title + (p.label ? ' – ' + p.label : ''));
-        b.addEventListener('click', function (e) { e.stopPropagation(); setProject(p); });
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (revealing) return; setProject(p); focusCard(p); });
         vp.querySelector('.ui-mpins').appendChild(b);
         return { id: p.id, lat: p.lat, lng: p.lng, el: b };
       });
@@ -661,7 +663,7 @@
     function toggle(rec) {
       if (busy) return;
       if (opened && curProj && rec.loc && curProj.id === rec.loc.id && view === 'one') return closeMap();
-      if (opened) { var p = projById(rec.loc.id) || rec.loc; panel.querySelector('.ui-map-head').animate([{ opacity: .2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' }); openPin = rec.btn; setProject(p); return; }
+      if (opened) { var p = projById(rec.loc.id) || rec.loc; panel.querySelector('.ui-map-head').animate([{ opacity: .2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' }); openPin = rec.btn; setProject(p); focusCard(p); return; }
       openMap(rec);
     }
     function toggleAll() {
@@ -685,6 +687,8 @@
         var col = function (it) { return (it.getBoundingClientRect().left - cr.left) > tracks[0] / 2 ? 1 : 0; };
         var sc = item ? col(item) : 0;
         var right = items.filter(function (it) { return col(it) === 1; }), left = items.filter(function (it) { return col(it) === 0; });
+        items.forEach(function (it) { it.__uiCol = col(it); it.__uiShown = col(it) === sc; });
+        colInfo = { x2: x2, sc: sc };
         var out = sc === 0 ? right : left, outDir = sc === 0 ? 1 : -1;
         out.forEach(function (it, i) {
           A(it, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (outDir * 56) + 'px) scale(.97)' }], { delay: i * 55 });
@@ -707,6 +711,72 @@
         if (opened) { place(); mm && mm.resize(); var x = P.querySelector('.ui-x'); x && x.focus({ preventScroll: true }); }
       });
     }
+    /* Which column of cards is visible next to the map. A pin that belongs to a card in the hidden column (or on another page of the list)
+       brings that card in: the visible cards fade out, the card's column slides into the left column (same motion as opening from a card pin),
+       then the page scrolls just enough to show it. */
+    function stKF(it, shown) {
+      var c = it.__uiCol | 0;
+      if (shown) return c === 1 ? { opacity: 1, transform: 'translateX(' + (-colInfo.x2) + 'px)' } : { opacity: 1, transform: 'none' };
+      return { opacity: 0, transform: 'translateX(' + (c === 1 ? 56 : -56) + 'px) scale(.97)' };
+    }
+    function arrange(sc2) {
+      if (mode !== 'column' || !colInfo) return;
+      var c = box(); if (!c) return;
+      var its = itemsOf(c), n = 0, run = []; colInfo.sc = sc2;
+      faded = faded.filter(function (it) { return it.isConnected; });
+      its.forEach(function (it, i) {
+        if (it.__uiCol == null) it.__uiCol = i % 2;
+        var want = it.__uiCol === sc2, had = it.__uiShown;
+        if (had === want) return;
+        var fresh = had === undefined, from = fresh ? { opacity: 1, transform: 'none' } : stKF(it, had);
+        run.push(A(it, [from, stKF(it, want)], fresh ? { duration: 1 } : { duration: 620, delay: (n++) * 45 }));
+        it.__uiShown = want;
+        if (want) { it.removeAttribute('inert'); var k = faded.indexOf(it); if (k > -1) faded.splice(k, 1); }
+        else { it.setAttribute('inert', ''); if (faded.indexOf(it) < 0) faded.push(it); }
+      });
+      place();
+      if (n) {                                     // card pins stay hidden while the cards move, then sit on their final spot
+        layer.classList.add('wait');
+        Promise.all(run.map(function (a) { return a.finished.catch(function () {}); })).then(function () { if (opened) { place(); layer.classList.remove('wait'); } });
+      }
+    }
+    function showCard(card) {                        // scroll the page just enough for the card to be inside the window (below the sticky header)
+      if (!card || !card.isConnected) return;
+      var hs = cfg.list && cfg.list.header, hd = hs ? document.querySelector(hs) : null, top = (hd ? hd.getBoundingClientRect().bottom : 0) + 10;
+      var r = card.getBoundingClientRect(), d = 0;
+      if (r.top < top) d = r.top - top; else if (r.bottom > window.innerHeight - 10) d = Math.min(r.bottom - window.innerHeight + 10, r.top - top);
+      if (Math.abs(d) > 2) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    }
+    function cardCol(card) { if (card.__uiCol == null) card.__uiCol = Math.max(0, itemsOf(box()).indexOf(card)) % 2; return card.__uiCol; }
+    function bringIn(card) {
+      if (cardCol(card) !== colInfo.sc) { arrange(cardCol(card)); setTimeout(function () { showCard(card); }, 700); } else showCard(card);
+    }
+    function focusCard(p) {
+      if (!opened || mode !== 'column' || !colInfo) return;
+      var card = cardFor(p);
+      if (card) return bringIn(card);
+      /* the card is on another page of the list: step through the pages until it shows up (the list re-renders, the map stays open) */
+      var PS = (cfg.list && cfg.list.pager) || '.dba-pages button', first = document.querySelector(PS), nav = first && first.closest('nav');
+      if (!nav) return;
+      var nums = Array.prototype.map.call(nav.querySelectorAll('button'), function (b) { return /^\d+$/.test(b.textContent.trim()) ? +b.textContent.trim() : 0; }).filter(Boolean);
+      var curB = nav.querySelector('button[aria-current]'), cur = curB ? +curB.textContent.trim() : 1;
+      var order = nums.filter(function (n) { return n !== cur; }).sort(function (a, b) { return Math.abs(a - cur) - Math.abs(b - cur) || a - b; });
+      if (sel) sel.removeAttribute('data-ui-selected'); sel = null; revealing = true;
+      function go(n) {
+        var nv = document.querySelector(PS), nn = nv && nv.closest('nav'), tgt = nn && Array.prototype.filter.call(nn.querySelectorAll('button'), function (b) { return b.textContent.trim() === String(n) && !b.disabled; })[0];
+        if (tgt) tgt.click(); return !!tgt;
+      }
+      (function next(i) {
+        if (!opened) { revealing = false; return; }
+        if (i >= order.length) { go(cur); setTimeout(function () { revealing = false; arrange(colInfo.sc); }, 800); return; }
+        if (!go(order[i])) return next(i + 1);
+        setTimeout(function () {
+          var c = cardFor(p);
+          if (!c) return next(i + 1);
+          setTimeout(function () { revealing = false; setProject(p); arrange(colInfo.sc); var cc = cardFor(p) || c; bringIn(cc); }, 900);
+        }, 450);
+      })(0);
+    }
     function cleanup() {
       anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = [];
       faded.forEach(function (it) { it.removeAttribute('inert'); }); faded = [];
@@ -714,7 +784,7 @@
       if (mm) { mm.destroy(); mm = null; }
       if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
       if (scrim && scrim.parentNode) scrim.parentNode.removeChild(scrim); scrim = null;
-      sel = null; curProj = null; opened = false; busy = false; mode = ''; view = 'one';
+      sel = null; curProj = null; opened = false; busy = false; mode = ''; view = 'one'; colInfo = null; revealing = false;
       if (btn) btn.setAttribute('aria-pressed', 'false');
       place();
     }
@@ -725,7 +795,9 @@
       var list = anims.slice();
       list.forEach(function (a) { a.playbackRate = 1.6; a.reverse(); });
       Promise.all(list.map(function (a) { return a.finished.catch(function () {}); })).then(function () {
+        var hid = faded.slice();
         cleanup(); layer.classList.remove('wait'); if (back && back.isConnected) back.focus({ preventScroll: true });
+        hid.forEach(function (it) { if (it.isConnected) it.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); });
       });
     }
     document.addEventListener('keydown', function (e) {
