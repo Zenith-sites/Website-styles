@@ -11,6 +11,7 @@ window.SITE_UI = {
   menu: { mq: '(max-width:700px)', header: '.zen-nav', nav: '.zen-nav nav' },   /* phones: header = brand + menu button, the links go into a panel */
   view: { mq: '(max-width:700px)', section: '.dba-market', host: '.dba-toolbar .dba-sort' },   /* phones: Grid / List switch for the property list */
   tabbar: { mq: '(max-width:700px)', header: '.zen-nav', items: [{ label: 'Home', href: '#home', icon: 'home' }, { label: 'Properties', href: '#properties', icon: 'grid' }, { label: 'Offers', href: '#partner-offers', icon: 'tag' }, { label: 'Join', href: '#pathways', icon: 'users' }, { label: 'About', href: '#about', icon: 'info' }] },   /* phones: floating bottom tab bar (jumps to these section ids) */
+  refract: { items: [{ sel: '.ui-tabbar', edge: [20, 22], scale: 30, chroma: true }, { sel: '.ui-tabbar .ui-tab-lens', edge: [24, 24], scale: 26, chroma: true }, { sel: '.zen-nav', edge: [26, 24], scale: 22, chroma: false }] },   /* Chromium only: light bends at the rim of the header pill, the tab bar and its lens (see site-ui.js 13) */
   gallery: { photo: '.dba-photo', controls: '.dba-gallery-controls' },   /* photo gallery arrows: transition between photos + segmented position bar */
   map: {
     container: '.dba-cards', item: '.dba-property', photo: '.dba-photo', name: '.dba-list-name', project: '.dba-project', area: '.dba-area',

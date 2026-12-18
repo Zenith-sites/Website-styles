@@ -23,6 +23,8 @@
  * 10. Phone menu (only when configured) header = brand + menu button; the site's own nav becomes a panel under the header.
  * 11. Phone view toggle (only when configured) Grid (image tiles) / List (thumbnail rows) switch for the property list; the choice is remembered.
  * 12. Phone tab bar (only when configured) floating bottom bar that jumps to the page sections, with scroll-spy.
+ * 13. Refraction (only when configured; Chromium only) real light bending at the edge of chosen glass pieces: an SVG displacement filter
+ *     (optionally with RGB dispersion) generated per element size and handed to CSS as --ui-refract (used inside backdrop-filter).
  *
  * Config (optional, BEFORE the script):
  *   window.SITE_UI = {
@@ -1384,7 +1386,7 @@
       });
       if (links.length < 2) { bar = null; links = []; return; }
       lens = document.createElement('i'); lens.className = 'ui-tab-lens'; lens.setAttribute('aria-hidden', 'true'); bar.insertBefore(lens, bar.firstChild);
-      root.appendChild(bar); root.classList.add('ui-tabbar-on'); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onResize); active = true; lensAt = null; curLink = null; spy(); placeLens(false); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeLens(false); });
+      root.appendChild(bar); root.classList.add('ui-tabbar-on'); if (window.SITE_UI_REFRACT) setTimeout(window.SITE_UI_REFRACT, 0); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onResize); active = true; lensAt = null; curLink = null; spy(); placeLens(false); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeLens(false); });
     }
     function turnOff() {
       if (!active) return; active = false; window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize);
@@ -1396,7 +1398,65 @@
   }
 
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); }
+  /* ---- 13. Refraction (Chromium only) -------------------------------------------------------------------------------------
+     Config: refract: { items: [{ sel, edge: [zoneX, zoneY] (px, the bezel where the light bends), scale (px, max shift), chroma: true|false (RGB split) }] }
+     For every matching element a filter <filter id="ui-rf-N"> is built in the element's own pixel size (and rebuilt when it resizes):
+     a displacement map (neutral in the middle, strong at the edges) pulls the picture behind the glass sideways like a convex lens.
+     The element gets --ui-refract: url(#ui-rf-N); CSS puts it inside backdrop-filter (the variable is simply not defined in other browsers,
+     so Safari/Firefox keep the plain blur). Skipped in html.gl-lite (software rendering) and with prefers-reduced-transparency. */
+  function refractFeature() {
+    var R = cfg.refract; if (!R || !R.items) return;
+    var ua = navigator.userAgent || '', chromium = /Chrome\/|Chromium\/|Edg\//.test(ua) && !/OPR\/|Firefox\//.test(ua);
+    if (!chromium || !window.ResizeObserver) return;
+    var NS = 'http://www.w3.org/2000/svg', svg, defs, seq = 0, seen = typeof WeakMap === 'function' ? new WeakMap() : null, ro, root;
+    function lite() { return document.documentElement.classList.contains('gl-lite'); }
+    function ramp(len, zone, mirror) {   // gradient stops for one axis: value 0..255 (128 = no shift), strong at both edges
+      var f = [0, .2, .45, .75, 1], st = [1, .55, .22, .05, 0], out = [], z = Math.min(.5, zone / len), i;
+      for (i = 0; i < f.length; i++) out.push([f[i] * z, 128 - 128 * st[i]]);
+      for (i = f.length - 1; i >= 0; i--) out.push([1 - f[i] * z, 128 + 127 * st[i]]);
+      return out.map(function (o) { return '%3Cstop offset=\'' + o[0].toFixed(4) + '\' stop-color=\'rgb(' + (mirror ? '0,' + Math.round(o[1]) : Math.round(o[1]) + ',0') + ',0)\'/%3E'; }).join('');
+    }
+    function mapURI(w, h, ex, ey) {
+      return 'data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'' + w + '\' height=\'' + h + '\' viewBox=\'0 0 ' + w + ' ' + h + '\'%3E%3Cdefs%3E' +
+        '%3ClinearGradient id=\'x\' x1=\'0\' x2=\'1\' y1=\'0\' y2=\'0\'%3E' + ramp(w, ex, false) + '%3C/linearGradient%3E' +
+        '%3ClinearGradient id=\'y\' x1=\'0\' x2=\'0\' y1=\'0\' y2=\'1\'%3E' + ramp(h, ey, true) + '%3C/linearGradient%3E%3C/defs%3E' +
+        '%3Crect width=\'' + w + '\' height=\'' + h + '\' fill=\'%23000\'/%3E%3Crect width=\'' + w + '\' height=\'' + h + '\' fill=\'url(%23x)\'/%3E' +
+        '%3Crect width=\'' + w + '\' height=\'' + h + '\' fill=\'url(%23y)\' style=\'mix-blend-mode:screen\'/%3E%3C/svg%3E';
+    }
+    function build(rec) {
+      var w = Math.round(rec.el.offsetWidth), h = Math.round(rec.el.offsetHeight); if (!w || !h) return;
+      if (rec.w === w && rec.h === h) return; rec.w = w; rec.h = h;
+      var it = rec.it, ex = (it.edge && it.edge[0]) || 18, ey = (it.edge && it.edge[1]) || 18, sc = it.scale || 24, f = rec.f, x = '';
+      function disp(k, res) { return '<feDisplacementMap in="SourceGraphic" in2="m" scale="' + (sc * k).toFixed(1) + '" xChannelSelector="R" yChannelSelector="G"' + (res ? ' result="' + res + '"' : '') + '/>'; }
+      function chan(src, m, res) { return '<feColorMatrix in="' + src + '" type="matrix" values="' + m + '" result="' + res + '"/>'; }
+      f.setAttribute('width', w); f.setAttribute('height', h);
+      x = '<feImage href="' + mapURI(w, h, ex, ey) + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none" result="m"/>';
+      if (it.chroma) {
+        x += disp(1, 'dr') + chan('dr', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0', 'r') +
+             disp(.9, 'dg') + chan('dg', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0', 'g') +
+             disp(.8, 'db') + chan('db', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0', 'b') +
+             '<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>';
+      } else x += disp(1);
+      f.innerHTML = x; rec.el.style.setProperty('--ui-refract', 'url(#' + f.id + ')');
+    }
+    function attach(el, it) {
+      if (seen && seen.get(el)) return; if (!svg) {
+        svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+        defs = document.createElementNS(NS, 'defs'); svg.appendChild(defs); (document.querySelector(cfg.root || 'body') || document.body).appendChild(svg);
+        ro = new ResizeObserver(function (es) { es.forEach(function (e) { var r = seen.get(e.target); if (r) { build(r); } }); });
+      }
+      var f = document.createElementNS(NS, 'filter'); f.setAttribute('id', 'ui-rf-' + (++seq)); f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('color-interpolation-filters', 'sRGB');
+      defs.appendChild(f); var rec = { el: el, it: it, f: f, w: 0, h: 0 }; if (seen) seen.set(el, rec); build(rec); ro.observe(el);
+    }
+    function scan() {
+      if (lite() || (window.matchMedia && window.matchMedia('(prefers-reduced-transparency: reduce)').matches)) return;
+      R.items.forEach(function (it) { Array.prototype.forEach.call(document.querySelectorAll(it.sel), function (el) { attach(el, it); }); });
+    }
+    window.SITE_UI_REFRACT = scan;
+    scan(); window.addEventListener('load', scan); setTimeout(scan, 1200); setTimeout(scan, 3500);
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();
