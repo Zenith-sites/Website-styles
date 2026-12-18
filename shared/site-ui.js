@@ -18,6 +18,8 @@
  *  4. List paging (only when configured) the card list slides to the next/previous page: the old page glides out, the new one
  *                  staggers in from the travel direction; filter/sort changes get a soft rise. WAAPI, no markup changes.
  *
+ *  9. Mobile filters (only when configured) phones: search bar + one "Filters" button, the other controls in a bottom sheet, active filters as chips.
+ *
  * Config (optional, BEFORE the script):
  *   window.SITE_UI = {
  *     sections: 'main > section',           // what the dots / spy treat as sections
@@ -1116,7 +1118,133 @@
     }, true);
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); }
+  /* ---- 9. Mobile search + filters (phones): one search bar + a "Filters" button, the rest in a bottom sheet ------------------------
+     window.SITE_UI.filters = { mq: '(max-width:700px)', section: '.dba-market', bar: '.dba-filters', fields: ':scope > label:not(.dba-location)',
+                                extra: ['.dba-rank-filters'], count: '.dba-sort [role="status"]', countRoot: '.dba-toolbar', labels: {…} }
+     Pattern used by the big property / marketplace apps: the search box is always visible (and sticky), every other control lives behind ONE
+     "Filters" button (with a count badge) that opens a bottom sheet; the sheet ends with a "Show N properties" button and a "Reset" link; the
+     filters that are on are shown as removable chips under the search bar. The site's own controls are MOVED into the sheet (not copied), so
+     its own code keeps working (filters apply as soon as a control changes; the sheet only closes). Everything is put back when the screen
+     becomes wider. The markup is only touched on phones. Nothing here is needed on desktop/tablet. */
+  function filtersFeature() {
+    var F = cfg.filters; if (!F || !window.matchMedia) return;
+    var mq = window.matchMedia(F.mq || '(max-width:700px)');
+    var L = { title: 'Filters', button: 'Filters', reset: 'Reset', show: 'Show {n} properties', showAny: 'Show results', none: 'No matches - change filters', close: 'Close filters', remove: 'Remove filter', active: 'active' };
+    for (var k in (F.labels || {})) L[k] = F.labels[k];
+    var S, bar, holders = [], root, sheet, panel, body, grid, extra, fbtn, badge, chips, goBtn, resetBtn, xBtn, opener, obs, on = false, count = null, lastFocus;
+    var ICON_F = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+    var ICON_X = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+    function hold(node, into) { var ph = document.createComment('ui-fs'); node.parentNode.insertBefore(ph, node); holders.push({ node: node, ph: ph }); node.classList.remove('ui-rv'); into.appendChild(node); }
+    function setVal(c, v) {
+      var proto = c.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      var d = Object.getOwnPropertyDescriptor(proto, 'value'); if (d && d.set) d.set.call(c, v); else c.value = v;
+      c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    function controls() { return sheet ? Array.prototype.slice.call(sheet.querySelectorAll('select')) : []; }
+    function nameOf(c) {
+      var rk = c.closest('.dba-rank-field,[data-rank]');
+      var t = rk && rk.querySelector('.dba-rank-name'); return t ? t.textContent.split('&')[0].replace(/\s+/g, ' ').trim() : '';
+    }
+    function readCount() {
+      var st = S.querySelector(F.count), t = st ? st.textContent : '', m = /of\s+([\d,]+)/i.exec(t) || /([\d,]+)\s+(result|propert)/i.exec(t);
+      count = m ? parseInt(m[1].replace(/,/g, ''), 10) : (/\bno\b/i.test(t) ? 0 : null);
+    }
+    function sync() {
+      if (!on) return;
+      if (!S.isConnected) { off(); return; }
+      readCount();
+      var cs = controls().filter(function (c) { return c.value !== ''; });
+      chips.textContent = '';
+      cs.forEach(function (c) {
+        var o = c.options[c.selectedIndex], nm = nameOf(c), b = el('button', 'ui-fchip'); b.type = 'button';
+        b.setAttribute('aria-label', L.remove + ': ' + (nm ? nm + ' ' : '') + o.textContent);
+        b.innerHTML = '<span></span>' + ICON_X; b.firstChild.textContent = (nm ? nm + ': ' : '') + o.textContent.replace(/\s+/g, ' ').trim();
+        b.addEventListener('click', function () { setVal(c, ''); });
+        chips.appendChild(b);
+      });
+      chips.hidden = !cs.length;
+      badge.hidden = !cs.length; badge.textContent = cs.length; fbtn.setAttribute('aria-label', L.button + (cs.length ? ', ' + cs.length + ' ' + L.active : ''));
+      goBtn.textContent = count == null ? L.showAny : count === 0 ? L.none : L.show.replace('{n}', count.toLocaleString('en-US'));
+      goBtn.classList.toggle('is-empty', count === 0); resetBtn.disabled = !cs.length;
+    }
+    var raf = 0; function ask() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; sync(); }); }
+    function focusables() { return Array.prototype.slice.call(panel.querySelectorAll('button:not([disabled]),select,input,a[href],[tabindex="0"]')).filter(function (e) { return e.offsetParent !== null; }); }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = focusables(); if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+    function open() {
+      if (sheet.classList.contains('is-open')) return;
+      opener = document.activeElement; sheet.hidden = false; void sheet.offsetWidth;
+      sheet.classList.add('is-open'); document.documentElement.classList.add('ui-fs-lock'); fbtn.setAttribute('aria-expanded', 'true');
+      document.addEventListener('keydown', onKey, true); setTimeout(function () { xBtn.focus({ preventScroll: true }); }, 30); sync();
+    }
+    function close() {
+      if (!sheet || !sheet.classList.contains('is-open')) return;
+      sheet.classList.remove('is-open'); panel.style.transform = ''; document.documentElement.classList.remove('ui-fs-lock'); fbtn.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('keydown', onKey, true);
+      var sh = sheet, done = function () { if (sh && !sh.classList.contains('is-open')) sh.hidden = true; };
+      if (reduce.matches) done(); else setTimeout(done, 340);
+      try { (opener && opener.isConnected ? opener : fbtn).focus({ preventScroll: true }); } catch (e) {}
+      /* the filters apply live and may have shortened the list while the user was far down it: bring the results back into view */
+      var tb = S.querySelector(F.countRoot || '.dba-toolbar'); if (!tb) return;
+      var stick = (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight + 8, r = tb.getBoundingClientRect();
+      if (r.top < stick) window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - stick - 6), behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
+    function drag() {
+      var y0 = null, dy = 0, head = panel.querySelector('.ui-fs-head'), grab = panel.querySelector('.ui-fs-grab');
+      function down(e) { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; panel.style.transition = 'none'; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} }
+      function move(e) { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = 'translateY(' + dy + 'px)'; }
+      function up() { if (y0 == null) return; y0 = null; panel.style.transition = ''; if (dy > 90) close(); else panel.style.transform = ''; }
+      [head, grab].forEach(function (h) { h.addEventListener('pointerdown', down); h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
+    }
+    function build() {
+      S = document.querySelector(F.section); if (!S) return false;
+      bar = S.querySelector(':scope > ' + F.bar) || S.querySelector(F.bar); if (!bar) return false;
+      root = document.querySelector(cfg.root || 'body') || document.body;
+      var fields = Array.prototype.slice.call(bar.querySelectorAll(F.fields)), ex = (F.extra || []).map(function (q) { return S.querySelector(q); }).filter(Boolean);
+      if (!fields.length && !ex.length) return false;
+      sheet = el('div', 'ui-fs'); sheet.hidden = true; sheet.setAttribute('data-glide', 'off');
+      sheet.innerHTML = '<div class="ui-fs-bg"></div><div class="ui-fs-panel" role="dialog" aria-modal="true" aria-labelledby="ui-fs-t" tabindex="-1">' +
+        '<div class="ui-fs-grab" aria-hidden="true"></div><div class="ui-fs-head"><h2 id="ui-fs-t"></h2><button type="button" class="ui-fs-x">' + ICON_X + '</button></div>' +
+        '<div class="ui-fs-body"><div class="ui-fs-grid"></div><div class="ui-fs-extra"></div></div>' +
+        '<div class="ui-fs-foot"><button type="button" class="ui-fs-reset"></button><button type="button" class="ui-fs-go"></button></div></div>';
+      panel = sheet.querySelector('.ui-fs-panel'); body = sheet.querySelector('.ui-fs-body'); grid = sheet.querySelector('.ui-fs-grid'); extra = sheet.querySelector('.ui-fs-extra');
+      xBtn = sheet.querySelector('.ui-fs-x'); goBtn = sheet.querySelector('.ui-fs-go'); resetBtn = sheet.querySelector('.ui-fs-reset');
+      sheet.querySelector('#ui-fs-t').textContent = L.title; xBtn.setAttribute('aria-label', L.close); resetBtn.textContent = L.reset;
+      fields.forEach(function (f) { hold(f, grid); }); ex.forEach(function (f) { hold(f, extra); });
+      fbtn = el('button', 'ui-fbtn', ICON_F + '<span></span><b class="ui-fbadge" hidden></b>'); fbtn.type = 'button';
+      fbtn.setAttribute('aria-haspopup', 'dialog'); fbtn.setAttribute('aria-expanded', 'false'); fbtn.querySelector('span').textContent = L.button; badge = fbtn.querySelector('.ui-fbadge');
+      bar.appendChild(fbtn);
+      chips = el('div', 'ui-fchips'); chips.hidden = true; bar.parentNode.insertBefore(chips, bar.nextSibling);
+      root.appendChild(sheet);
+      fbtn.addEventListener('click', open); xBtn.addEventListener('click', function () { close(); });
+      sheet.querySelector('.ui-fs-bg').addEventListener('click', function () { close(); });
+      goBtn.addEventListener('click', function () { close(); });
+      resetBtn.addEventListener('click', function () { controls().forEach(function (c) { if (c.value !== '') setVal(c, ''); }); });
+      sheet.addEventListener('change', ask); sheet.addEventListener('input', ask);
+      drag();
+      var tb = S.querySelector(F.countRoot || '.dba-toolbar'); obs = new MutationObserver(ask); if (tb) obs.observe(tb, { childList: true, characterData: true, subtree: true });
+      return true;
+    }
+    function turnOn() { if (on) return; if (!build()) return; on = true; S.classList.add('ui-fs-on'); sync(); setTimeout(sync, 600); }
+    function off() {
+      if (!on) return; on = false; close();
+      holders.forEach(function (h) { if (h.ph.parentNode) { h.ph.parentNode.insertBefore(h.node, h.ph); h.ph.parentNode.removeChild(h.ph); } }); holders = [];
+      if (obs) obs.disconnect(); [fbtn, chips, sheet].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+      document.documentElement.classList.remove('ui-fs-lock'); if (S) S.classList.remove('ui-fs-on'); sheet = null;
+    }
+    function check() { if (mq.matches) turnOn(); else off(); }
+    if (mq.addEventListener) mq.addEventListener('change', check); else mq.addListener(check);
+    if (document.readyState === 'complete') check(); else window.addEventListener('load', check);
+    setTimeout(check, 800);
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();

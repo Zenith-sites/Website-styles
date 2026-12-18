@@ -387,3 +387,31 @@ html:root::after { transition: opacity 1.2s ease; }
     transition: background-color .6s ease, color .6s ease, border-color .6s ease, box-shadow .6s ease, fill .6s ease, stroke .6s ease, text-decoration-color .6s ease !important;
   }
 }
+
+
+/* ---- 14. Round 13: phone filter sheet + bar in glass -------------------------------------------------------------------
+   Same recipe as the map panel / popup (section 13): translucent body, rim light, live blur (one layer, only while open).
+   Control surfaces use fills only (no extra blur). Colours come from the --ui-* / --gl-* tokens, so dark and light both work. */
+.dba-home .ui-fs-panel {
+  --ui-sheet-bg: rgba(14, 20, 34, .76);
+  --gl-under: radial-gradient(75% 30% at 50% 112%, rgba(170, 205, 255, .26), transparent 72%);
+  background-color: var(--ui-sheet-bg); background-image: var(--gl-under), var(--gl-spec);
+  box-shadow: var(--gl-rim), 0 -18px 60px rgba(2, 8, 20, .5); border-radius: 26px 26px 0 0;
+  -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet);
+}
+:root[data-theme="light"] .dba-home .ui-fs-panel { --ui-sheet-bg: rgba(255, 255, 255, .8); box-shadow: var(--gl-rim), 0 -16px 50px rgba(40, 60, 100, .22); }
+html.gl-lite .dba-home .ui-fs-panel { --ui-sheet-bg: rgba(16, 22, 36, .985); }
+html.gl-lite[data-theme="light"] .dba-home .ui-fs-panel, :root[data-theme="light"].gl-lite .dba-home .ui-fs-panel { --ui-sheet-bg: rgba(255, 255, 255, .99); }
+.dba-home .ui-fs-bg { background: rgba(6, 9, 18, .5); }
+.dba-home .ui-fs :is(.dba-field, .dba-rank-field) select { background: var(--gl-fill); border: 0; box-shadow: inset 0 0 0 1px var(--gl-line); color: var(--gl-text); }
+.dba-home .ui-fs .dba-rank-field { background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.dba-home .ui-fs .dba-field > span:first-child, .dba-home .ui-fs .dba-rank-name, .dba-home .ui-fs .dba-rank-filters legend { color: var(--gl-text); }
+.dba-home .ui-fs .dba-field > span:first-child { color: var(--gl-muted); }
+.dba-home .ui-fs .dba-select > svg { color: var(--gl-muted); }
+.dba-home .ui-fs-x { background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.dba-home .ui-fs-go { background: var(--dba-gold-fill); color: var(--gl-accent-ink, #1a1203); box-shadow: var(--gl-rim), 0 8px 22px rgba(255, 180, 58, .25); }
+.dba-home .ui-fs-go.is-empty { background: var(--gl-fill); color: var(--gl-text); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.dba-home .ui-fbtn { color: var(--gl-text); border: 0; background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.dba-home .ui-fbtn:has(.ui-fbadge:not([hidden])) { background: var(--dba-gold-fill); color: var(--gl-accent-ink, #1a1203); }
+.dba-home .ui-fchip { color: var(--gl-text); border: 0; background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.dba-home .ui-fs-foot, .dba-home .ui-fs-extra { border-color: var(--gl-line); }

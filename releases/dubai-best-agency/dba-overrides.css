@@ -890,3 +890,118 @@ html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-stage ~ .dba-pu
 /* the details dialog is inside .dba-market too: its (now .dba-photo) picture must NOT get the small-card photo rules above (4/5 box, max 42% wide, contain:size) - on the live site that squeezed it to a 150px strip */
 .dba-home .dba-market .dba-dialog .dba-photo { flex: none; width: 100%; max-width: none; height: auto; min-height: 0; aspect-ratio: 1.7; contain: none; align-self: auto; }
 .dba-home .dba-market .dba-dialog .dba-photo > img { position: absolute; inset: 0; }
+
+
+/* --------------------------------------------------------------------------
+   19. Round 13: phone search + filters (site-ui.js "filters" feature; everything below needs .ui-fs-on, i.e. only phones <= 700px)
+   WHY: on a 390x844 phone the search block alone (Buy/Rent, title + sentence, 5 fields in a 2-column grid, a 4-box ranking
+   block, the status chips) was ~720px tall, so the FIRST property card started below the fold and the controls scrolled away
+   with the list. The big property/marketplace apps all solve it the same way, and so do we:
+     - ONE search bar that stays visible (sticky under the header) + ONE "Filters" button with a count badge,
+     - every other control lives in a bottom sheet that ends with "Show N properties" and "Reset" (filters apply live, so the
+       button only closes the sheet and always tells the number),
+     - the filters that are on show as removable chips under the bar (no need to reopen the sheet to undo one),
+     - the status chips (All / Ready / Off-plan / Map) become one swipeable row; the sentence under the title goes.
+   Inputs are 16px (below that iOS Safari zooms the page when a field gets focus) and every target is >= 44px.
+   Without the script (.ui-fs-on missing) nothing here applies and the old layout stays.
+   -------------------------------------------------------------------------- */
+html.ui-fs-lock { overflow: hidden; }
+.dba-home .ui-fs[hidden] { display: none; }
+@media (max-width: 700px) {
+  /* compact head: [Dubai | Global] ........ [Buy | Rent], then the title; the explanatory sentence is dropped */
+  .dba-home .dba-market.ui-fs-on { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; row-gap: 12px; column-gap: 12px; }
+  .dba-home .dba-market.ui-fs-on > * { grid-column: 1 / -1; min-width: 0; }
+  .dba-home .dba-market.ui-fs-on > .dba-markets { grid-column: 1; grid-row: 1; margin: 0; align-self: center; }
+  .dba-home .dba-market.ui-fs-on > .dba-markets > span { display: none; }
+  .dba-home .dba-market.ui-fs-on > .dba-section-title { display: contents; }
+  .dba-home .dba-market.ui-fs-on > .dba-section-title > .dba-switch { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; }
+  .dba-home .dba-market.ui-fs-on > .dba-section-title > div:first-child { grid-column: 1 / -1; grid-row: 2; }
+  .dba-home .dba-market.ui-fs-on .dba-section-title h2 { margin: 0; font-size: clamp(26px, 7.6vw, 32px); line-height: 1.08; letter-spacing: -.8px; }
+  .dba-home .dba-market.ui-fs-on .dba-section-title p { display: none; }
+
+  /* the bar: search + Filters button, sticky under the header */
+  .dba-home .dba-market.ui-fs-on > .dba-filters {
+    position: sticky; top: calc(var(--dba-header-h) + 8px); z-index: 25; display: flex; align-items: stretch; gap: 6px;
+    margin: 0; padding: 5px; border-radius: 16px; grid-template-columns: none;
+  }
+  .dba-home .dba-market.ui-fs-on > .dba-filters > .dba-location { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 2px 0 8px; border: 0; }
+  .dba-home .dba-market.ui-fs-on > .dba-filters > .dba-location > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dba-home .dba-market.ui-fs-on > .dba-filters > .dba-location input { height: 44px; font-size: 16px; padding: 0; }
+  .dba-home .dba-market.ui-fs-on > .dba-filters > .dba-location .dba-input { height: 44px; }
+  .ui-fbtn {
+    flex: none; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 12px; border-radius: 12px;
+    border: 1px solid var(--dba-sheet-line, rgb(17 46 62 / .2)); background: transparent; color: inherit; font: 600 15px/1 var(--dba-font-sans, inherit); cursor: pointer;
+  }
+  .ui-fbtn:has(.ui-fbadge:not([hidden])) { background: var(--dba-gold-fill, #e8c25a); color: #1a1203; border-color: transparent; }
+  .ui-fbtn:focus-visible, .ui-fchip:focus-visible, .ui-fs button:focus-visible, .ui-fs select:focus-visible { outline: 2px solid var(--dba-gold-deep, #a8802d); outline-offset: 2px; }
+  .ui-fbadge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #1a1203; color: #fff; font: 700 12px/1 var(--dba-font-sans, inherit); }
+
+  /* active filters as removable chips */
+  .dba-home .dba-market.ui-fs-on > .ui-fchips { display: flex; flex-wrap: nowrap; gap: 6px; margin: -4px 0 0; padding: 2px 0; overflow-x: auto; scrollbar-width: none; }
+  .ui-fchips[hidden] { display: none; }
+  .ui-fchips::-webkit-scrollbar { display: none; }
+  .ui-fchip {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px 0 13px; border-radius: 99px; max-width: 78vw;
+    border: 1px solid var(--dba-sheet-line, rgb(17 46 62 / .22)); background: rgb(255 255 255 / .5); color: inherit; font: 600 13px/1 var(--dba-font-sans, inherit); cursor: pointer;
+  }
+  .ui-fchip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ui-fchip svg { flex: none; opacity: .7; }
+
+  /* status chips + sort: one swipeable row, then count + sort on one line (the top pager is replaced by the bottom one) */
+  .dba-home .dba-market.ui-fs-on > .dba-toolbar { display: grid; gap: 8px; margin: 0; }
+  .dba-home .dba-market.ui-fs-on .dba-chips { flex-wrap: nowrap; gap: 6px; overflow-x: auto; margin-inline: -16px; padding: 2px 16px; scrollbar-width: none; scroll-padding-inline: 16px; }
+  .dba-home .dba-market.ui-fs-on .dba-chips::-webkit-scrollbar { display: none; }
+  .dba-home .dba-market.ui-fs-on .dba-chips > * { flex: none; }
+  .dba-home .dba-market.ui-fs-on .dba-chips button { min-height: 40px; padding-inline: 14px; font-size: 14px; white-space: nowrap; }
+  .dba-home .dba-market.ui-fs-on .dba-sort { width: 100%; justify-content: space-between; flex-wrap: nowrap; }
+  .dba-home .dba-market.ui-fs-on .dba-sort select { max-width: 190px; min-height: 40px; font-size: 15px; }
+  .dba-home .dba-market.ui-fs-on .dba-pages-top { display: none; }
+  .dba-home .dba-market.ui-fs-on > .dba-cards { margin-top: 2px; }
+}
+
+/* the sheet itself (lives under .dba-home, only built on phones) */
+.dba-home .ui-fs { position: fixed; inset: 0; z-index: 120; font-family: var(--dba-font-sans, inherit); }
+.dba-home .ui-fs-bg { position: absolute; inset: 0; background: rgb(6 18 28 / .52); opacity: 0; transition: opacity .3s; }
+.dba-home .ui-fs.is-open .ui-fs-bg { opacity: 1; }
+.dba-home .ui-fs-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: min(90svh, 760px); outline: 0;
+  background: var(--ui-sheet-bg, #fff); color: var(--ui-sheet-fg, var(--dba-ink)); border-radius: 22px 22px 0 0;
+  box-shadow: var(--ui-sheet-shadow, 0 -14px 50px rgb(6 18 28 / .3)); transform: translateY(104%); transition: transform .34s cubic-bezier(.22, .8, .2, 1);
+}
+.dba-home .ui-fs.is-open .ui-fs-panel { transform: none; }
+.dba-home .ui-fs-grab { flex: none; width: 42px; height: 5px; margin: 9px auto 0; border-radius: 9px; background: var(--ui-sheet-line, rgb(17 46 62 / .25)); touch-action: none; }
+.dba-home .ui-fs-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 10px 4px 20px; touch-action: none; }
+.dba-home .ui-fs-head h2 { margin: 0; font-family: var(--dba-font-sans, inherit); font-weight: 700; font-size: 21px; line-height: 1.2; letter-spacing: -.3px; color: inherit; }
+.dba-home .ui-fs-x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ui-hover, rgb(17 46 62 / .07)); color: inherit; cursor: pointer; }
+.dba-home .ui-fs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 20px 16px; scrollbar-width: thin; scrollbar-color: var(--ui-thumb, #6f9a97) transparent; }
+.dba-home .ui-fs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+.dba-home .ui-fs .dba-field:is(label, *) { border: 0; margin: 0; padding: 0; min-width: 0; }
+.dba-home .ui-fs .dba-field > span:first-child { display: block; margin: 0 0 6px; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; color: var(--ui-muted, #3b5360); }
+.dba-home .ui-fs .dba-select { position: relative; display: flex; align-items: center; }
+.dba-home .ui-fs :is(.dba-field, .dba-rank-field) select {
+  width: 100%; height: 48px; padding: 0 34px 0 13px; border: 1px solid var(--ui-sheet-line, rgb(17 46 62 / .2)); border-radius: 12px;
+  background: var(--ui-card, #f6f8f7); color: inherit; font-size: 16px; font-weight: 500; text-overflow: ellipsis;
+}
+.dba-home .ui-fs .dba-select > svg { right: 12px; }
+.dba-home .ui-fs-extra { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--ui-sheet-line, rgb(17 46 62 / .16)); }
+.dba-home .ui-fs .dba-rank-filters { margin: 0; padding: 0; border: 0; background: transparent; min-width: 0; }
+.dba-home .ui-fs .dba-rank-filters legend { float: none; margin: 0 0 2px; padding: 0; font: 700 16px/1.3 var(--dba-font-sans, inherit); color: inherit; }
+.dba-home .ui-fs .dba-rank-filters a.dba-guide-link { float: none; display: inline-block; margin: 0 0 4px; padding: 8px 0; font-size: 13.5px; color: var(--ui-accent, var(--dba-gold-deep)); }
+.dba-home .ui-fs .dba-rank-grid { display: grid; grid-template-columns: 1fr; gap: 8px; clear: none; margin: 0; padding: 4px 0 0; }
+.dba-home .ui-fs .dba-rank-field { display: flex; flex-direction: row; min-height: 0; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 7px 7px 13px; border-radius: 14px; }
+.dba-home .ui-fs .dba-rank-name { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.dba-home .ui-fs .dba-rank-field .dba-select { flex: 0 0 156px; width: 156px; }
+.dba-home .ui-fs .dba-rank-field select { height: 44px; }
+.dba-home .ui-fs-foot {
+  flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ui-sheet-line, rgb(17 46 62 / .16));
+}
+.dba-home .ui-fs-reset { flex: none; min-height: 48px; padding: 0 12px; border: 0; background: transparent; color: inherit; font: 600 15px/1 var(--dba-font-sans, inherit); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dba-home .ui-fs-reset:disabled { opacity: .4; cursor: default; text-decoration: none; }
+.dba-home .ui-fs-go {
+  flex: 1 1 auto; min-height: 50px; padding: 0 18px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--dba-gold-fill, #e8c25a); color: #1a1203; font: 700 16px/1.2 var(--dba-font-sans, inherit); box-shadow: 0 6px 18px rgb(168 128 45 / .28);
+}
+.dba-home .ui-fs-go.is-empty { background: var(--ui-card, #eef2f1); color: inherit; box-shadow: inset 0 0 0 1px var(--ui-sheet-line, rgb(17 46 62 / .2)); }
+@media (max-width: 359px) { .dba-home .ui-fs-grid { grid-template-columns: 1fr; } .dba-home .ui-fs .dba-rank-field .dba-select { flex-basis: 130px; width: 130px; } }
+@media (prefers-reduced-motion: reduce) { .dba-home .ui-fs-bg, .dba-home .ui-fs-panel { transition: none; } }
