@@ -11,7 +11,7 @@
 | `dba-glass.css` | پوسته‌ی گزینه B: کلاس‌های `zen-*`/`dba-*` سایت رو با دستور ساخت کیت (tint + specular + rim + blur) می‌پوشونه |
 | `dba-glass.js` | دکمه‌ی تم (روشن/تیره/خودکار) رو به هدر اضافه، `Glass.init` رو صدا می‌زنه، URL عکس هیرو رو برای پس‌زمینه‌ی شیشه می‌خونه و رندر نرم‌افزاری رو تشخیص می‌ده |
 
-## ترتیب لود (بعد از فایل‌های گزینه A: `dba-overrides.css`، glide، site-ui)
+## ترتیب لود (بعد از فایل‌های پایه: `dba-overrides.css`، glide، site-ui)
 ```html
 <!-- بلافاصله بعد از <head>: جلوگیری از فلش تم -->
 <script>(function(){try{var p=localStorage.getItem('gl-theme');var d=p?p==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','dark')}})();</script>
