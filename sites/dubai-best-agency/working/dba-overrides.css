@@ -861,20 +861,22 @@ html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-stage ~ .dba-pu
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls { inset: 0; width: auto; height: auto; background: none; border-radius: 0; display: block; pointer-events: none; }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls > span { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button {
-  position: absolute; top: 50%; translate: 0 -50%; width: 32px; height: 32px; padding: 0; border-radius: 50%; pointer-events: auto; z-index: 2;
-  color: #0d293b; background: rgb(255 255 255 / .92); box-shadow: 0 2px 10px rgb(0 0 0 / .28);
-  opacity: var(--gal-o, 1); scale: .9; transition: opacity .25s, scale .3s cubic-bezier(.22, .8, .2, 1), background-color .2s, color .2s;
+  position: absolute; top: 50%; translate: 0 -50%; width: 30px; height: 44px; padding: 0; border-radius: 6px; pointer-events: auto; z-index: 2;
+  color: #fff; background: none; box-shadow: none;                                  /* no circle: just the chevron, lifted off the photo by a soft shadow */
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / .85)) drop-shadow(0 1px 4px rgb(0 0 0 / .6)) drop-shadow(0 0 10px rgb(0 0 0 / .35));
+  opacity: var(--gal-o, 1); scale: .9; transition: opacity .25s, scale .3s cubic-bezier(.22, .8, .2, 1), color .2s;
 }
-.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }   /* 44px touch target */
+.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button::before { width: 26px; height: 26px; }
+.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button::after { content: ""; position: absolute; inset: 0 -7px; }   /* 44px touch target */
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:first-child { left: 6px; }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:last-child { right: 6px; }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:is(:hover, :focus-visible) { opacity: 1; scale: 1; }
-.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:hover { background: #f4d27c; box-shadow: 0 3px 12px rgb(0 0 0 / .34); }
+.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:hover { color: #f4d27c; }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:active { scale: .92; }
-.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px rgb(13 41 59 / .6); }
+.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .dba-home .dba-market .dba-property .dba-photo:has(.dba-gallery-controls) .dba-publisher { max-width: calc(100% - 16px); }
 .dba-home .dba-market .dba-photo > .dba-importance, .dba-home .dba-market .dba-photo > .dba-stage { z-index: 1; }
-@media (hover: none), (pointer: coarse) { .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button { scale: 1; width: 34px; height: 34px; } }
+@media (hover: none), (pointer: coarse) { .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button { scale: 1; width: 34px; height: 48px; } }
 /* the position bar sits on the bottom edge: lift the publisher chip above it */
 .dba-home .dba-market .dba-property .dba-photo:has(.ui-gal-bar) > .dba-publisher { bottom: 15px; }
 /* dialog: the site's pill, new chevrons */
