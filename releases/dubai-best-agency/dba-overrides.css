@@ -840,41 +840,41 @@ html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-stage ~ .dba-pu
    18. Round 9: photo gallery on the cards (prev / next) - better arrows, a position bar and a transition between photos
    The site built the gallery (prev / next buttons + "2 / 11" counter on every card photo, and in the details dialog) but swaps the picture with no
    motion and the controls were a black pill with default chevrons that covered the small card photo.
-   - arrows: two round glass buttons at the sides of the photo (cards) - a slim rounded chevron drawn with a mask (the site's own <svg> is hidden), it
+   - arrows: two round white buttons at the sides of the photo (cards) - a slim rounded chevron drawn with a mask (the site's own <svg> is hidden), it
      nudges in its direction on hover and the button fills white; visible on hover/focus (always on touch); 44px hit area (30px visible);
    - position: a segmented bar along the bottom edge of the photo (drawn by shared/site-ui.js from the site's counter; the counter itself stays for
      screen readers); the transition (directional wipe + pan, ghost of the old photo) is in shared/site-ui.js (gallery feature).
    - the details dialog keeps the site's pill (photo is big there) with the same chevrons.
    -------------------------------------------------------------------------- */
 .dba-home .dba-market .dba-gallery-controls button svg { display: none; }
-.dba-home .dba-market .dba-gallery-controls button { position: relative; --gal-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 5.5 16 12l-6.5 6.5'/%3E%3C/svg%3E"); }
+.dba-home .dba-market .dba-gallery-controls button { position: relative; --gal-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h15M13.5 6l6 6-6 6'/%3E%3C/svg%3E"); }
 .dba-home .dba-market .dba-gallery-controls button::before {
-  content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--gal-icon) center / contain no-repeat; mask: var(--gal-icon) center / contain no-repeat;
+  content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--gal-icon) center / contain no-repeat; mask: var(--gal-icon) center / contain no-repeat;
   transition: translate .3s cubic-bezier(.22, .8, .2, 1);
 }
 .dba-home .dba-market .dba-gallery-controls button:first-child::before { scale: -1 1; }
-.dba-home .dba-market .dba-gallery-controls button:hover::before { translate: 2px 0; }
-.dba-home .dba-market .dba-gallery-controls button:first-child:hover::before { translate: -2px 0; }
+.dba-home .dba-market .dba-gallery-controls button:hover::before { translate: 3px 0; }
+.dba-home .dba-market .dba-gallery-controls button:first-child:hover::before { translate: -3px 0; }
 .dba-home .dba-market .dba-gallery-controls button:active::before { translate: 0 0; }
 .dba-home .dba-market .dba-gallery-controls button:hover { color: #0d293b; }
 /* cards: the controls become a transparent layer over the photo, arrows at the sides */
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls { inset: 0; width: auto; height: auto; background: none; border-radius: 0; display: block; pointer-events: none; }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls > span { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button {
-  position: absolute; top: 50%; translate: 0 -50%; width: 30px; height: 30px; padding: 0; border-radius: 50%; pointer-events: auto; z-index: 2;
-  color: #fff; background: rgb(10 28 40 / .5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3), 0 2px 8px rgb(0 0 0 / .25);
+  position: absolute; top: 50%; translate: 0 -50%; width: 32px; height: 32px; padding: 0; border-radius: 50%; pointer-events: auto; z-index: 2;
+  color: #0d293b; background: rgb(255 255 255 / .92); box-shadow: 0 2px 10px rgb(0 0 0 / .28);
   opacity: var(--gal-o, 1); scale: .9; transition: opacity .25s, scale .3s cubic-bezier(.22, .8, .2, 1), background-color .2s, color .2s;
 }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }   /* 44px touch target */
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:first-child { left: 6px; }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:last-child { right: 6px; }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:is(:hover, :focus-visible) { opacity: 1; scale: 1; }
-.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:hover { background: rgb(255 255 255 / .94); box-shadow: 0 2px 10px rgb(0 0 0 / .3); }
+.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:hover { background: #f4d27c; box-shadow: 0 3px 12px rgb(0 0 0 / .34); }
 .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:active { scale: .92; }
-.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px rgb(13 41 59 / .6); }
 .dba-home .dba-market .dba-property .dba-photo:has(.dba-gallery-controls) .dba-publisher { max-width: calc(100% - 16px); }
 .dba-home .dba-market .dba-photo > .dba-importance, .dba-home .dba-market .dba-photo > .dba-stage { z-index: 1; }
-@media (hover: none), (pointer: coarse) { .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button { scale: 1; width: 32px; height: 32px; } }
+@media (hover: none), (pointer: coarse) { .dba-home .dba-market .dba-property .dba-photo .dba-gallery-controls button { scale: 1; width: 34px; height: 34px; } }
 /* the position bar sits on the bottom edge: lift the publisher chip above it */
 .dba-home .dba-market .dba-property .dba-photo:has(.ui-gal-bar) > .dba-publisher { bottom: 15px; }
 /* dialog: the site's pill, new chevrons */

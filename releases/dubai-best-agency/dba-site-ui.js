@@ -399,7 +399,9 @@
      Pins live in an overlay layer next to the card list (never inside the cards, which are <button>s managed by the app).
      window.SITE_UI.map = {
        container, item, photo, name, project, area,
-       locations: { 'Project name': [lat, lng, 'Label'] }     // one entry per project (matched on the card's project / name text)
+       locations: { 'Project name': [lat, lng, 'Label'] }     // fallback table: one entry per project (matched on the card's project / name text)
+       source:    '/api/project-locations'                    // optional: JSON [{name, lat, lng, place}] of ALL projects (or set window.SITE_PROJECTS)
+       // and/or data-lat / data-lng / data-place on each card element - those win over everything else
        areas:     { 'Dubai South': [lat, lng] }                // fallback per area (card pins only)
        button:    { anchor: '.dba-chips', before: '.dba-sort' } // where the "all projects" button sits; omit = no button
        tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '© …', zoom: 15, labels: {…} } */
@@ -424,17 +426,38 @@
     function norm(o) { var r = {}; for (var k in (o || {})) r[k.toLowerCase().trim()] = o[k]; return r; }
     var LOC = norm(M.locations), AREAS = norm(M.areas);
     function asObj(v) { return Array.isArray(v) ? { lat: v[0], lng: v[1], label: v[2] || '' } : Object.assign({}, v); }
-    var PROJECTS = (function () {                       // one entry per distinct place (aliases of the same project collapse to the shortest name)
-      var out = [], seen = {};
-      for (var k in (M.locations || {})) {
-        var o = asObj(M.locations[k]); o.id = o.lat + ',' + o.lng;
-        if (seen[o.id]) { if (k.length < seen[o.id].title.length) seen[o.id].title = k; continue; }
-        o.title = k; seen[o.id] = o; out.push(o);
-      }
-      return out;
-    })();
+    var PROJECTS = [], pSeen = {};                      // one entry per distinct place (aliases of the same project collapse to the shortest name)
+    function addProject(o, title) {
+      o = Object.assign({}, o); o.id = o.lat + ',' + o.lng;
+      var q = pSeen[o.id];
+      if (q) { if (title && (!q.title || title.length < q.title.length)) q.title = title; return q; }
+      o.title = title || o.label || ''; pSeen[o.id] = o; PROJECTS.push(o); return o;
+    }
+    for (var lk in (M.locations || {})) addProject(asObj(M.locations[lk]), lk);   // 3rd choice: the table in the site config (fallback / placeholders)
+    /* 2nd choice: a project list from the site: window.SITE_PROJECTS = [{name, lat, lng, place}] or map.source = 'url of a JSON list'
+       (the list covers ALL projects, so the "all projects" map is complete even when the card list shows only one page of them) */
+    function takeList(list) {
+      if (list && !Array.isArray(list)) list = list.projects || list.items || list.data;
+      if (!Array.isArray(list)) return;
+      list.forEach(function (r) {
+        var lat = parseFloat(r.lat != null ? r.lat : r.latitude), lng = parseFloat(r.lng != null ? r.lng : (r.lon != null ? r.lon : r.longitude)), name = r.name || r.title || '';
+        if (!isFinite(lat) || !isFinite(lng) || !name) return;
+        var o = addProject({ lat: lat, lng: lng, label: r.place || r.area || r.label || '' }, name);
+        LOC[name.toLowerCase().trim()] = o;
+      });
+      if (typeof schedulePlace === 'function') schedulePlace();
+    }
+    function num(v) { v = parseFloat(v); return isFinite(v) ? v : null; }
+    /* 1st choice: the card itself says where it is: <article class="dba-property" data-lat="25.06" data-lng="55.21" data-place="Jumeirah Village Circle"> */
+    function attrLoc(item) {
+      var el = item.hasAttribute('data-lat') ? item : item.querySelector('[data-lat]'); if (!el) return null;
+      var lat = num(el.getAttribute('data-lat')), lng = num(el.getAttribute('data-lng')); if (lat == null || lng == null) return null;
+      return { lat: lat, lng: lng, label: el.getAttribute('data-place') || txt(item, AREA) };
+    }
     function projById(id) { for (var i = 0; i < PROJECTS.length; i++) if (PROJECTS[i].id === id) return PROJECTS[i]; return null; }
     function box() { return document.querySelector(M.container); }
+    if (Array.isArray(window.SITE_PROJECTS)) takeList(window.SITE_PROJECTS);
+    if (M.source && window.fetch) fetch(M.source, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(takeList).catch(function () {});
     function itemsOf(c) { return Array.prototype.slice.call(ITEM.indexOf(':scope') === 0 ? c.children : c.querySelectorAll(ITEM)); }
     function txt(el, sel) { var e = el.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
     function pick(map, text) {
@@ -444,8 +467,10 @@
       return null;
     }
     function locate(item) {
+      var a = attrLoc(item); if (a) return addProject(a, txt(item, PROJ) || txt(item, NAME));
       var v = pick(LOC, txt(item, PROJ)) || pick(LOC, txt(item, NAME)) || pick(AREAS, txt(item, AREA));
       if (!v) return null;
+      if (v.id && pSeen[v.id]) return v;                // already a project entry (from the site list)
       var o = asObj(v); o.id = o.lat + ',' + o.lng; return projById(o.id) || o;
     }
     function titleOf(item) { return txt(item, PROJ) || txt(item, NAME); }
