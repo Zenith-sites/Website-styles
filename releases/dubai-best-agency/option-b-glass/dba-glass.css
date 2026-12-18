@@ -458,9 +458,18 @@ html.gl-lite .dba-home .zen-hero-copy { -webkit-backdrop-filter: none; backdrop-
 
 /* ---- 16. Round 15: phones - bottom tab bar, Grid/List switch (blur budget: the tab bar is near-opaque, no extra blur layer) ---- */
 @media (max-width: 700px) {
-  .dba-home .ui-tabbar { --ui-sheet-bg: rgba(16, 22, 36, .94); background: var(--ui-sheet-bg); color: var(--gl-text); box-shadow: var(--gl-rim), 0 14px 40px rgba(2, 8, 20, .55); }
-  :root[data-theme="light"] .dba-home .ui-tabbar { --ui-sheet-bg: rgba(255, 255, 255, .95); box-shadow: var(--gl-rim), 0 12px 34px rgba(40, 60, 100, .28); }
-  .dba-home .ui-tabbar a.on { background: linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2)); color: #0b2434; }
+  /* Round 17: the tab bar and the floating page buttons are real glass (blur + rim + tint) like the header; the active tab is a sliding glass lens in azure (token --ui-tab-accent) instead of the orange pill */
+  .dba-home { --ui-tab-accent: #7cb8ff; }
+  :root[data-theme="light"] .dba-home { --ui-tab-accent: #0a64e8; }
+  .dba-home .ui-tabbar, .dba-home.ui-tabbar-on .dba-market .dba-result-footer .dba-pages {
+    background: rgba(16, 22, 36, .66); color: var(--gl-text); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+    box-shadow: var(--gl-rim), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 14px 40px rgba(2, 8, 20, .5);
+  }
+  :root[data-theme="light"] .dba-home .ui-tabbar, :root[data-theme="light"] .dba-home.ui-tabbar-on .dba-market .dba-result-footer .dba-pages { background: rgba(255, 255, 255, .66); box-shadow: var(--gl-rim), inset 0 0 0 1px rgba(255, 255, 255, .45), 0 12px 34px rgba(40, 60, 100, .24); }
+  html.gl-lite .dba-home .ui-tabbar, html.gl-lite .dba-home.ui-tabbar-on .dba-market .dba-result-footer .dba-pages { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16, 22, 36, .94); }
+  html.gl-lite[data-theme="light"] .dba-home .ui-tabbar, html.gl-lite[data-theme="light"] .dba-home.ui-tabbar-on .dba-market .dba-result-footer .dba-pages { background: rgba(255, 255, 255, .95); }
+  .dba-home .ui-tabbar .ui-tab-lens { background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .08)); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .55), inset 0 -1px 1px rgba(255, 255, 255, .12), 0 4px 14px rgba(0, 0, 0, .35); }
+  :root[data-theme="light"] .dba-home .ui-tabbar .ui-tab-lens { background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .5)); box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px rgba(11, 36, 52, .14), 0 4px 14px rgba(11, 36, 52, .2); }
   .dba-home .ui-view { --ui-seg-bg: var(--gl-fill); --ui-seg-on: var(--gl-accent); --ui-seg-on-fg: #0b2434; box-shadow: inset 0 0 0 1px var(--gl-line); }
   .dba-home .ui-view button { color: var(--gl-text); }
   .dba-home .ui-view button[aria-pressed="true"] { background: linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2)); color: #0b2434; box-shadow: none; }

@@ -1333,7 +1333,7 @@
      A floating pill fixed to the bottom of the screen. It only scrolls to the existing section ids and highlights the one in view. */
   function tabbarFeature() {
     var T = cfg.tabbar; if (!T || !T.items || !window.matchMedia) return;
-    var mq = window.matchMedia(T.mq || '(max-width:700px)'), bar, links = [], active = false, ticking = false, root;
+    var mq = window.matchMedia(T.mq || '(max-width:700px)'), bar, lens, links = [], active = false, ticking = false, root, forced = null, forcedUntil = 0, lensAt = null, curLink = null;
     var P = {
       home: '<path d="M4 11.2 12 4l8 7.2V19a1.6 1.6 0 0 1-1.6 1.6H15v-5.4H9v5.4H5.6A1.6 1.6 0 0 1 4 19z"/>',
       grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
@@ -1342,18 +1342,37 @@
       info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.4M12 7.7v.1"/>'
     };
     function hdrH() { var h = document.querySelector(T.header || '.zen-nav'); return h ? h.getBoundingClientRect().height + 16 : 72; }
+    function reduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+    /* the sliding "glass lens" behind the active tab: it travels to the new tab, stretching in the middle and settling with a small overshoot */
+    function placeLens(animate) {
+      if (!lens || !curLink) return; var a = curLink.a, to = a.offsetLeft, w = a.offsetWidth; if (!w) return;
+      lens.style.width = w + 'px';
+      var from = lensAt == null ? to : lensAt; lensAt = to;
+      lens.style.transform = 'translateX(' + to + 'px)';
+      if (!animate || reduced() || from === to || !lens.animate) return;
+      var d = Math.abs(to - from), k = Math.min(.55, d / (bar.offsetWidth || 1) * 1.6) + .1, mid = (from + to) / 2;
+      lens.animate([
+        { transform: 'translateX(' + from + 'px) scale(1,1)', easing: 'cubic-bezier(.4,0,.2,1)' },
+        { transform: 'translateX(' + mid + 'px) scale(' + (1 + k) + ',' + (1 - k * .22) + ')', offset: .42, easing: 'cubic-bezier(.3,1.5,.5,1)' },
+        { transform: 'translateX(' + to + 'px) scale(1,1)' }
+      ], { duration: 620 });
+    }
     function go(id) {
-      var el = id === 'home' ? null : document.getElementById(id), reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var l0 = links.filter(function (l) { return l.id === id; })[0]; if (l0) { forced = l0; forcedUntil = Date.now() + 1100; spy(); }
+      var el = id === 'home' ? null : document.getElementById(id), reduce = reduced();
       var top = el ? el.getBoundingClientRect().top + window.pageYOffset - hdrH() : 0;
       window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
     }
     function spy() {
-      ticking = false; var y = hdrH() + window.innerHeight * .25, cur = links[0];
+      ticking = false; var y = hdrH() + window.innerHeight * .25, cur = links[0], was = curLink;
       links.forEach(function (l) { var e = l.id === 'home' ? document.documentElement : document.getElementById(l.id); if (l.id === 'home') { if (window.pageYOffset < window.innerHeight * .5) cur = l; return; } if (e && e.getBoundingClientRect().top <= y) cur = l; });
       if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4) cur = links[links.length - 1];
+      if (forced && Date.now() < forcedUntil) cur = forced; else forced = null;
       links.forEach(function (l) { var on = l === cur; l.a.classList.toggle('on', on); if (on) l.a.setAttribute('aria-current', 'true'); else l.a.removeAttribute('aria-current'); });
+      curLink = cur; if (cur !== was) placeLens(was != null);
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }
+    function onResize() { lensAt = null; placeLens(false); onScroll(); }
     function turnOn() {
       if (active) return; root = document.querySelector(cfg.root || 'body') || document.body;
       bar = document.createElement('nav'); bar.className = 'ui-tabbar'; bar.setAttribute('aria-label', T.label || 'Quick navigation');
@@ -1364,11 +1383,12 @@
         bar.appendChild(a); links.push({ id: id, a: a });
       });
       if (links.length < 2) { bar = null; links = []; return; }
-      root.appendChild(bar); root.classList.add('ui-tabbar-on'); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); active = true; spy();
+      lens = document.createElement('i'); lens.className = 'ui-tab-lens'; lens.setAttribute('aria-hidden', 'true'); bar.insertBefore(lens, bar.firstChild);
+      root.appendChild(bar); root.classList.add('ui-tabbar-on'); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onResize); active = true; lensAt = null; curLink = null; spy(); placeLens(false); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeLens(false); });
     }
     function turnOff() {
-      if (!active) return; active = false; window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll);
-      if (bar && bar.parentNode) bar.parentNode.removeChild(bar); root.classList.remove('ui-tabbar-on'); bar = null; links = [];
+      if (!active) return; active = false; window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize);
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar); root.classList.remove('ui-tabbar-on'); bar = null; lens = null; links = []; curLink = null; lensAt = null;
     }
     function check() { if (mq.matches) turnOn(); else turnOff(); }
     if (mq.addEventListener) mq.addEventListener('change', check); else mq.addListener(check);
