@@ -14,6 +14,8 @@ window.SITE_UI = {
   list: { container: '.dba-cards', item: '.dba-property', pager: '.dba-pages button', anchor: '.dba-toolbar', section: '.dba-market', header: '.zen-nav' },   /* anchor/section/header: keep the filters in view after a page change (the site scrolls the toolbar to the top) */
   filters: { mq: '(max-width:700px)', section: '.dba-market', bar: '.dba-filters', fields: ':scope > label:not(.dba-location)', extra: ['.dba-rank-filters'], count: '.dba-sort [role="status"]', countRoot: '.dba-toolbar' },   /* phones: search bar + "Filters" button + bottom sheet */
   menu: { mq: '(max-width:700px)', header: '.zen-nav', nav: '.zen-nav nav' },   /* phones: header = brand + menu button, the links go into a panel */
+  view: { mq: '(max-width:700px)', section: '.dba-market', host: '.dba-toolbar .dba-sort' },   /* phones: Grid / List switch for the property list */
+  tabbar: { mq: '(max-width:700px)', header: '.zen-nav', items: [{ label: 'Home', href: '#home', icon: 'home' }, { label: 'Properties', href: '#properties', icon: 'grid' }, { label: 'Offers', href: '#partner-offers', icon: 'tag' }, { label: 'Join', href: '#pathways', icon: 'users' }, { label: 'About', href: '#about', icon: 'info' }] },   /* phones: floating bottom tab bar (jumps to these section ids) */
   gallery: { photo: '.dba-photo', controls: '.dba-gallery-controls' },   /* photo gallery arrows: transition between photos + segmented position bar */
   map: {
     container: '.dba-cards', item: '.dba-property', photo: '.dba-photo', name: '.dba-list-name', project: '.dba-project', area: '.dba-area',

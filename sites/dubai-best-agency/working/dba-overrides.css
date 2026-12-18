@@ -1074,3 +1074,114 @@ html.ui-menu-lock { overflow: hidden; }
   .dba-home .dba-market .dba-card-body > .dba-attribution { order: 5; }
   .dba-home .dba-market .dba-card-body > .dba-card-base { order: 6; }
 }
+
+
+/* --------------------------------------------------------------------------
+   22. Round 15: phone property list = Grid (image tiles) or List (thumbnail rows) - site-ui.js "view" feature
+   WHY (owner's references: a 2-column photo-tile home screen and a thumbnail-left list): on a phone the photo sells the property
+   and the card was a 530px-tall block, so a page of 10 results was ~5,300px of scrolling. Grid: 2 tiles per row, the photo fills
+   the tile, price/name/area sit on a dark gradient (10 results ~ 1,200px). List: 112px thumbnail + the four facts that matter
+   (price, name, area, payment terms) ~ 130px per row. The whole tile/row is the tap target (the existing "View property" button is
+   stretched over it invisibly, so keyboard + screen-reader behaviour is unchanged). Everything needs .ui-view-on (phones only).
+   -------------------------------------------------------------------------- */
+.ui-view { display: none; }
+@media (max-width: 700px) {
+  .dba-home .dba-market.ui-view-on .dba-toolbar { flex-wrap: wrap; align-items: center; }
+  .dba-home .dba-market.ui-view-on .ui-view { display: inline-flex; flex: none; gap: 2px; padding: 3px; margin-left: auto; border-radius: 999px; background: var(--ui-seg-bg, rgb(17 46 62 / .08)); }
+  .dba-home .ui-view button { display: grid; place-items: center; width: 40px; height: 34px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; opacity: .65; -webkit-tap-highlight-color: transparent; transition: background .2s, opacity .2s, color .2s; }
+  .dba-home .ui-view button[aria-pressed="true"] { background: var(--ui-seg-on, #fff); color: var(--ui-seg-on-fg, var(--dba-ink, #0b2434)); opacity: 1; box-shadow: 0 1px 4px rgb(0 0 0 / .18); }
+  .dba-home .ui-view button:focus-visible { outline: 2px solid var(--dba-gold-deep, #a8802d); outline-offset: 1px; }
+
+  /* shared by both layouts: the whole card opens the listing; secondary details move to the dialog */
+  .dba-home .dba-market.ui-view-on .dba-property { position: relative; }
+  .dba-home .dba-market.ui-view-on .dba-card-body > .dba-card-base {
+    position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; box-shadow: none; color: transparent; font-size: 0;
+  }
+  .dba-home .dba-market.ui-view-on .dba-card-body > .dba-card-base > * , .dba-home .dba-market.ui-view-on .dba-card-body > .dba-card-base::before, .dba-home .dba-market.ui-view-on .dba-card-body > .dba-card-base::after { display: none; }
+  .dba-home .dba-market.ui-view-on .dba-property:has(.dba-card-base:focus-visible) { outline: 2px solid var(--dba-gold-deep, #a8802d); outline-offset: 2px; }
+  .dba-home .dba-market.ui-view-on .dba-photo :is(.dba-gallery-controls, .ui-gal-bar, .dba-publisher), .dba-home .dba-market.ui-view-on .ui-pin { display: none; }
+  .dba-home .dba-market.ui-view-on .dba-property-meta a { text-decoration: none; }
+  html .dba-home .dba-market.ui-view-on .dba-photo > .dba-importance { display: none; }      /* the 4 rank plaques stay in the listing dialog (they need ~30px of row; tiles/rows are too small) */
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market.ui-view-on .dba-property .dba-photo { overflow: hidden; }
+  html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market.ui-view-on .dba-property .dba-card-body { padding-top: 0; }
+  .dba-home .dba-market.ui-view-on .dba-card-body > :is(.dba-attribution) { display: none; }
+  .dba-home .dba-market.ui-view-on .dba-open-photo { z-index: 1; }
+
+  /* ---------- Grid: 2-column image tiles ---------- */
+  .dba-home .dba-market.ui-view-grid .dba-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dba-home .dba-market.ui-view-grid .dba-property { display: grid; aspect-ratio: 3 / 4.1; min-width: 0; padding: 0; border-radius: 20px; overflow: hidden; isolation: isolate; background: #1b2b3a; }
+  .dba-home .dba-market.ui-view-grid .dba-property > * { grid-area: 1 / 1; min-width: 0; }
+  .dba-home .dba-market.ui-view-grid .dba-photo { position: absolute; inset: 0; width: auto; height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .dba-home .dba-market.ui-view-grid .dba-photo > img { width: 100%; height: 100%; object-fit: cover; }
+  .dba-home .dba-market.ui-view-grid .dba-property::after { content: ""; position: absolute; inset: 38% 0 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgb(6 12 22 / 0), rgb(6 12 22 / .86)); }
+  .dba-home .dba-market.ui-view-grid .dba-photo > .dba-stage { top: 10px; left: 10px; font-size: 11px; padding: 4px 8px; }
+  .dba-home .dba-market.ui-view-grid .dba-card-body { position: static; z-index: 2; align-self: end; display: flex; flex-direction: column; padding: 0 12px 12px; color: #fff; pointer-events: none; }
+  .dba-home .dba-market.ui-view-grid .dba-card-body > .dba-price { margin: 0 0 2px; font-size: 15px; font-weight: 700; letter-spacing: -.2px; color: #fff; }
+  .dba-home .dba-market.ui-view-grid .dba-card-body > .dba-list-name { margin: 0; font-size: 13px; line-height: 1.25; font-weight: 600; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .dba-home .dba-market.ui-view-grid .dba-card-body > .dba-property-meta { margin: 4px 0 0; font-size: 11.5px; line-height: 1.25; color: rgb(255 255 255 / .82); }
+  .dba-home .dba-market.ui-view-grid .dba-card-body > .dba-property-meta { display: block; }
+  .dba-home .dba-market.ui-view-grid .dba-property-meta .dba-project { display: none; }
+  .dba-home .dba-market.ui-view-grid .dba-property-meta .dba-area { display: block; color: inherit; font-weight: 500; }
+  .dba-home .dba-market.ui-view-grid .dba-property-meta .dba-area svg { display: none; }
+  .dba-home .dba-market.ui-view-grid .dba-photo > img { object-fit: cover !important; }
+  .dba-home .dba-market.ui-view-grid .dba-card-body > .dba-terms-row { display: none; }
+  .dba-home .dba-market.ui-view-grid .dba-property:active { transform: scale(.985); }
+
+  /* ---------- List: thumbnail + facts ---------- */
+  .dba-home .dba-market.ui-view-list .dba-cards { display: flex; flex-direction: column; gap: 10px; }
+  .dba-home .dba-market.ui-view-list .dba-property { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: stretch; gap: 0; padding: 8px; border-radius: 22px; min-height: 0; }
+  .dba-home .dba-market.ui-view-list .dba-photo { position: relative; width: 112px; height: auto; min-height: 112px; aspect-ratio: auto; border-radius: 16px; overflow: hidden; }
+  .dba-home .dba-market.ui-view-list .dba-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .dba-home .dba-market.ui-view-list .dba-photo > .dba-stage { top: 6px; left: 6px; font-size: 10px; padding: 3px 7px; }
+  .dba-home .dba-market.ui-view-list .dba-card-body { padding: 4px 6px 4px 12px; justify-content: center; min-width: 0; }
+  .dba-home .dba-market.ui-view-list .dba-card-body > .dba-price { margin: 0 0 2px; font-size: 17px; }
+  .dba-home .dba-market.ui-view-list .dba-card-body > .dba-list-name { margin: 0 0 4px; font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .dba-home .dba-market.ui-view-list .dba-card-body > .dba-property-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0 0 6px; font-size: 12px; }
+  .dba-home .dba-market.ui-view-list .dba-property-meta .dba-area { flex: 0 1 auto; max-width: 100%; }
+  .dba-home .dba-market.ui-view-list .dba-property-meta .dba-area svg { width: 12px; height: 12px; margin: 0 3px 0 0; }
+  .dba-home .dba-market.ui-view-list .dba-property-meta .dba-project { flex: 0 1 auto; max-width: 100%; margin: 0; }
+  .dba-home .dba-market.ui-view-list .dba-card-body > .dba-terms-row { margin: 0; font-size: 11px; }
+  .dba-home .dba-market.ui-view-list .dba-card-body > .dba-terms-row > * { font-size: 11px; line-height: 1.3; white-space: normal; padding: 3px 8px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) { .dba-home .dba-market.ui-view-grid .dba-property:active { transform: none; } }
+
+
+/* --------------------------------------------------------------------------
+   23. Round 15: phone bottom tab bar (site-ui.js "tabbar" feature)
+   WHY: the owner's reference has a floating bottom bar (Home / Locations / Chat / Settings). On a phone the thumb lives at the
+   bottom, the header (top) is out of reach, and a one-page site with 5 sections needs a "where am I / jump there" control.
+   It only scrolls to the section ids that already exist (#home, #properties, ...), highlights the section in view (scroll-spy),
+   hides under the menu panel / filter sheet / dialogs, and the page gets bottom padding so it never covers the last content.
+   -------------------------------------------------------------------------- */
+.ui-tabbar { display: none; }
+@media (max-width: 700px) {
+  .dba-home.ui-tabbar-on { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+  .dba-home .ui-tabbar {
+    position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; align-items: stretch; gap: 2px; width: min(calc(100vw - 24px), 440px); height: 62px; padding: 6px;
+    translate: -50% 0; border-radius: 31px; background: var(--ui-sheet-bg, rgb(255 255 255 / .96)); color: var(--ui-sheet-fg, var(--dba-ink, #0b2434)); box-shadow: 0 10px 34px rgb(6 18 28 / .28), 0 0 0 1px rgb(17 46 62 / .08);
+    transition: translate .3s cubic-bezier(.22, .8, .2, 1), opacity .2s;
+  }
+  .dba-home .ui-tabbar a { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 25px; color: inherit; text-decoration: none; font: 600 11px/1 var(--dba-font-sans, inherit); letter-spacing: .01em; opacity: .76; -webkit-tap-highlight-color: transparent; transition: background .25s, opacity .25s, color .25s; }
+  .dba-home .ui-tabbar a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dba-home .ui-tabbar a.on { opacity: 1; background: var(--ui-tab-on, linear-gradient(180deg, #f3cf7d, #e1b24a)); color: var(--ui-tab-on-fg, #0b2434); }
+  .dba-home .ui-tabbar a:active { scale: .96; }
+  .dba-home .ui-tabbar a:focus-visible { outline: 2px solid var(--dba-gold-deep, #a8802d); outline-offset: 2px; }
+  html.ui-menu-lock .dba-home .ui-tabbar, html.ui-fs-lock .dba-home .ui-tabbar, .dba-home:has(dialog[open]) .ui-tabbar { opacity: 0; pointer-events: none; translate: -50% 120%; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) { .dba-home .ui-tabbar, .dba-home .ui-tabbar a { transition: none !important; } }
+
+
+/* --------------------------------------------------------------------------
+   24. Round 15: phone "Join the network" paths = compact rows (icon left, text right), like the owner's thumbnail-left list reference
+   WHY: four stacked cards were 784px of scrolling for four links. As rows (icon tile + title/audience + one line + link) the same
+   information takes ~540px and reads as one list. Pure CSS, phones <= 700px only, no markup change.
+   -------------------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .dba-home .dba-partners .dba-paths { gap: 10px; }
+  .dba-home .dba-partners .dba-paths > a { grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-rows: auto; column-gap: 12px; row-gap: 2px; align-items: center; align-content: center; padding: 14px 16px; min-height: 0; }
+  .dba-home .dba-partners .dba-paths > a > svg:first-child { grid-column: 1; grid-row: 1 / span 3; align-self: start; width: 46px; height: 46px; padding: 12px; margin: 2px 0 0; border-radius: 14px; background: rgb(225 178 74 / .16); }
+  .dba-home .dba-partners .dba-paths > a > h3 { grid-column: 2; grid-row: 1; margin: 0; font-size: 17px; line-height: 1.2; }
+  .dba-home .dba-partners .dba-paths > a > .dba-path-audience { grid-column: 3; grid-row: 1; justify-self: end; }
+  .dba-home .dba-partners .dba-paths > a > p { grid-column: 2 / 4; grid-row: 2; margin: 2px 0 0; font-size: 13.5px; line-height: 1.4; }
+  .dba-home .dba-partners .dba-paths > a > strong { grid-column: 2 / 4; grid-row: 3; margin: 6px 0 0; padding: 0; border: 0; font-size: 14px; }
+}

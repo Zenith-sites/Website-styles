@@ -21,6 +21,8 @@
  *  9. Mobile filters (only when configured) phones: search bar + one "Filters" button, the other controls in a bottom sheet, active filters as chips.
  *
  * 10. Phone menu (only when configured) header = brand + menu button; the site's own nav becomes a panel under the header.
+ * 11. Phone view toggle (only when configured) Grid (image tiles) / List (thumbnail rows) switch for the property list; the choice is remembered.
+ * 12. Phone tab bar (only when configured) floating bottom bar that jumps to the page sections, with scroll-spy.
  *
  * Config (optional, BEFORE the script):
  *   window.SITE_UI = {
@@ -1291,7 +1293,90 @@
     check(); window.addEventListener('load', check);
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); }
+  /* ---- 11. Phone view toggle (Grid / List) -------------------------------------------------------------------------------
+     Config: view: { mq, section, host } - section gets .ui-view-on + .ui-view-grid|.ui-view-list (CSS does the layout); the two-button
+     switch is appended to `host` (a direct child of the section, outside the site's own React-rendered lists). */
+  function viewFeature() {
+    var V = cfg.view; if (!V || !window.matchMedia) return;
+    var mq = window.matchMedia(V.mq || '(max-width:700px)'), key = 'ui-view', sec, host, box, active = false;
+    var ICON = {
+      grid: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>',
+      list: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="5" height="5" rx="1.2"/><rect x="3.5" y="15" width="5" height="5" rx="1.2"/><path d="M12 6.5h8.5M12 17.5h8.5"/></svg>'
+    };
+    function get() { var m = null; try { m = localStorage.getItem(key); } catch (e) { } return m === 'list' ? 'list' : 'grid'; }
+    function set(m) {
+      sec.classList.remove('ui-view-grid', 'ui-view-list'); sec.classList.add('ui-view-' + m);
+      if (box) Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-view') === m ? 'true' : 'false'); });
+    }
+    function turnOn() {
+      if (active) return; sec = document.querySelector(V.section); host = sec && document.querySelector(V.host); if (!sec || !host) return;
+      box = document.createElement('div'); box.className = 'ui-view'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', (V.labels && V.labels.group) || 'Layout');
+      ['grid', 'list'].forEach(function (m) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-view', m); b.innerHTML = ICON[m];
+        b.setAttribute('aria-label', (V.labels && V.labels[m]) || (m === 'grid' ? 'Grid view' : 'List view'));
+        b.addEventListener('click', function () { try { localStorage.setItem(key, m); } catch (e) { } set(m); });
+        box.appendChild(b);
+      });
+      host.appendChild(box); sec.classList.add('ui-view-on'); active = true; set(get());
+    }
+    function turnOff() {
+      if (!active) return; active = false; if (box && box.parentNode) box.parentNode.removeChild(box);
+      sec.classList.remove('ui-view-on', 'ui-view-grid', 'ui-view-list'); box = null;
+    }
+    function check() { if (mq.matches) turnOn(); else turnOff(); }
+    if (mq.addEventListener) mq.addEventListener('change', check); else mq.addListener(check);
+    check(); window.addEventListener('load', check);
+  }
+
+  /* ---- 12. Phone tab bar --------------------------------------------------------------------------------------------------
+     Config: tabbar: { mq, header, items: [{ label, href: '#section-id', icon: 'home'|'grid'|'tag'|'users'|'info' }] }
+     A floating pill fixed to the bottom of the screen. It only scrolls to the existing section ids and highlights the one in view. */
+  function tabbarFeature() {
+    var T = cfg.tabbar; if (!T || !T.items || !window.matchMedia) return;
+    var mq = window.matchMedia(T.mq || '(max-width:700px)'), bar, links = [], active = false, ticking = false, root;
+    var P = {
+      home: '<path d="M4 11.2 12 4l8 7.2V19a1.6 1.6 0 0 1-1.6 1.6H15v-5.4H9v5.4H5.6A1.6 1.6 0 0 1 4 19z"/>',
+      grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
+      tag: '<path d="M3.5 12.2V4.6a1.1 1.1 0 0 1 1.1-1.1h7.6l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/>',
+      users: '<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.4-3.3 2.8-5.2 6-5.2s5.6 1.9 6 5.2"/><path d="M16 5.6a3.2 3.2 0 0 1 0 5.8M18 14.6c1.8.7 2.8 2.3 3 4.4"/>',
+      info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.4M12 7.7v.1"/>'
+    };
+    function hdrH() { var h = document.querySelector(T.header || '.zen-nav'); return h ? h.getBoundingClientRect().height + 16 : 72; }
+    function go(id) {
+      var el = id === 'home' ? null : document.getElementById(id), reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var top = el ? el.getBoundingClientRect().top + window.pageYOffset - hdrH() : 0;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+    }
+    function spy() {
+      ticking = false; var y = hdrH() + window.innerHeight * .25, cur = links[0];
+      links.forEach(function (l) { var e = l.id === 'home' ? document.documentElement : document.getElementById(l.id); if (l.id === 'home') { if (window.pageYOffset < window.innerHeight * .5) cur = l; return; } if (e && e.getBoundingClientRect().top <= y) cur = l; });
+      if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4) cur = links[links.length - 1];
+      links.forEach(function (l) { var on = l === cur; l.a.classList.toggle('on', on); if (on) l.a.setAttribute('aria-current', 'true'); else l.a.removeAttribute('aria-current'); });
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }
+    function turnOn() {
+      if (active) return; root = document.querySelector(cfg.root || 'body') || document.body;
+      bar = document.createElement('nav'); bar.className = 'ui-tabbar'; bar.setAttribute('aria-label', T.label || 'Quick navigation');
+      T.items.forEach(function (it) {
+        var id = String(it.href || '').replace(/^#/, ''); if (id !== 'home' && !document.getElementById(id)) return;
+        var a = document.createElement('a'); a.href = it.href; a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[it.icon] || P.grid) + '</svg><span>' + it.label + '</span>';
+        a.addEventListener('click', function (e) { e.preventDefault(); go(id); });
+        bar.appendChild(a); links.push({ id: id, a: a });
+      });
+      if (links.length < 2) { bar = null; links = []; return; }
+      root.appendChild(bar); root.classList.add('ui-tabbar-on'); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); active = true; spy();
+    }
+    function turnOff() {
+      if (!active) return; active = false; window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll);
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar); root.classList.remove('ui-tabbar-on'); bar = null; links = [];
+    }
+    function check() { if (mq.matches) turnOn(); else turnOff(); }
+    if (mq.addEventListener) mq.addEventListener('change', check); else mq.addListener(check);
+    check(); window.addEventListener('load', check);
+  }
+
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();
