@@ -847,9 +847,9 @@ html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-stage ~ .dba-pu
    - the details dialog keeps the site's pill (photo is big there) with the same chevrons.
    -------------------------------------------------------------------------- */
 .dba-home .dba-market .dba-gallery-controls button svg { display: none; }
-.dba-home .dba-market .dba-gallery-controls button { position: relative; --gal-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h15M13.5 6l6 6-6 6'/%3E%3C/svg%3E"); }
+.dba-home .dba-market .dba-gallery-controls button { position: relative; --gal-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4.8 16.2 12 9 19.2'/%3E%3C/svg%3E"); }
 .dba-home .dba-market .dba-gallery-controls button::before {
-  content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--gal-icon) center / contain no-repeat; mask: var(--gal-icon) center / contain no-repeat;
+  content: ""; width: 17px; height: 17px; background: currentColor; -webkit-mask: var(--gal-icon) center / contain no-repeat; mask: var(--gal-icon) center / contain no-repeat;
   transition: translate .3s cubic-bezier(.22, .8, .2, 1);
 }
 .dba-home .dba-market .dba-gallery-controls button:first-child::before { scale: -1 1; }
