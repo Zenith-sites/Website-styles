@@ -527,3 +527,12 @@ html.gl-lite .dba-home.dba-home .zen-nav { -webkit-backdrop-filter: none; backdr
   html.gl-lite .dba-home.ui-tabbar-on .dba-market .dba-result-footer .dba-pages { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16, 22, 36, .94); }
   html.gl-lite[data-theme="light"] .dba-home.ui-tabbar-on .dba-market .dba-result-footer .dba-pages { background: rgba(255, 255, 255, .95); }
 }
+
+/* ---- 19. Round 19: phone results toolbar in glass (status segmented control, Clear filters colour) ---------------------------------- */
+@media (max-width: 700px) {
+  .dba-home .dba-market.ui-fs-on .dba-chips { --ui-seg-bg: var(--gl-fill); --ui-seg-on: linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2)); --ui-seg-on-fg: #0b2434; box-shadow: inset 0 0 0 1px var(--gl-line); }
+  html .dba-home .dba-market.ui-fs-on .dba-chips button { --roll-a: var(--gl-text); --roll-b: var(--gl-text); color: var(--gl-text); }
+  html .dba-home .dba-market.ui-fs-on .dba-chips button[aria-pressed="true"] { background: linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2)); color: #0b2434; --roll-a: #0b2434; --roll-b: #0b2434; box-shadow: none; }
+  :root[data-theme="dark"] .dba-home .dba-market.ui-fs-on .dba-sort > .dba-reset { --ui-reset: #ffd98a; }
+  :root[data-theme="light"] .dba-home .dba-market.ui-fs-on .dba-sort > .dba-reset { --ui-reset: #7a4d00; }
+}
