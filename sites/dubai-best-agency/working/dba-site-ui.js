@@ -970,7 +970,128 @@
     if (document.readyState === 'complete') start2(); else window.addEventListener('load', start2);
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); }
+  /* ---- 8. Photo gallery on the cards (prev / next arrows already built by the site): transition + position indicator ------
+     window.SITE_UI.gallery = { photo: '.dba-photo', controls: '.dba-gallery-controls', duration: 520 }
+     The site swaps the <img src> on its own, with no animation. We (a) remember the image that was showing when the user pressed
+     an arrow / swiped, (b) put it back as a "ghost" under the new image, (c) wait until the new one is decoded and (d) reveal the
+     new image with a directional wipe while both pictures pan inside their frame (object-position, so nothing leaves the photo).
+     We also draw a segmented position bar (one segment per photo, read from the site's own "2 / 11" counter).
+     Off for prefers-reduced-motion (the bar stays). Nothing here changes the site's behaviour: it only decorates it. */
+  function galleryFeature() {
+    var G = cfg.gallery;
+    if (!G || !G.photo || !G.controls || !window.Element || !Element.prototype.animate) return;
+    var DUR = G.duration || 520, EASE = 'cubic-bezier(.22,.8,.2,1)';
+    var st = document.createElement('style');
+    st.textContent = [
+      '.ui-gal-ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}',
+      '.ui-gal-bar{position:absolute;left:0;right:0;bottom:0;height:4px;display:flex;gap:2px;padding:0 6px 6px;box-sizing:content-box;pointer-events:none;z-index:2}',
+      '.ui-gal-bar i{flex:1 1 0;min-width:0;height:3px;border-radius:3px;background:rgba(255,255,255,.38);box-shadow:0 0 0 .5px rgba(0,0,0,.28);transition:background-color .35s,flex-grow .45s cubic-bezier(.22,.8,.2,1)}',
+      '.ui-gal-bar i.on{background:#fff;flex-grow:2.6}',
+      '.ui-gal-bar.track i{flex:1 1 auto}.ui-gal-bar.track i.on{flex-grow:1}',
+      '.ui-gal-bar.few i{height:3px}',
+      '@media (prefers-reduced-motion:reduce){.ui-gal-bar i{transition:none}}'
+    ].join('');
+    document.head.appendChild(st);
+    var intent = new WeakMap(), BAR_MAX = 12;
+
+    function imgOf(photo) { return photo.querySelector(':scope > img'); }
+    function srcOf(img) { return img ? (img.currentSrc || img.getAttribute('src') || '') : ''; }
+    function parse(controls) {
+      var m = /(\d+)\s*\/\s*(\d+)/.exec(controls.textContent || '');
+      return m ? { i: +m[1], n: +m[2] } : null;
+    }
+    function bar(photo, controls) {
+      var c = parse(controls), b = photo.querySelector(':scope > .ui-gal-bar');
+      if (!c || c.n < 2) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'ui-gal-bar'; b.setAttribute('aria-hidden', 'true'); photo.appendChild(b); }
+      var count = Math.min(c.n, BAR_MAX), idx = c.n > BAR_MAX ? Math.round((c.i - 1) / (c.n - 1) * (count - 1)) : c.i - 1;
+      if (b.children.length !== count) { b.innerHTML = new Array(count + 1).join('<i></i>'); }
+      for (var k = 0; k < b.children.length; k++) b.children[k].classList.toggle('on', k === idx);
+    }
+    function scan() {
+      document.querySelectorAll(G.photo).forEach(function (photo) {
+        var controls = photo.querySelector(G.controls);
+        if (!controls) { var o = photo.querySelector(':scope > .ui-gal-bar'); if (o) o.remove(); return; }
+        if (!controls.__uiGal) {
+          controls.__uiGal = true;
+          new MutationObserver(function () { bar(photo, controls); }).observe(controls, { childList: true, characterData: true, subtree: true });
+        }
+        bar(photo, controls);
+      });
+    }
+    var rafScan = 0;
+    function askScan() { if (!rafScan) rafScan = requestAnimationFrame(function () { rafScan = 0; scan(); }); }
+    new MutationObserver(askScan).observe(document.body, { childList: true, subtree: true });
+    scan();
+
+    function photoOf(t) { return t && t.closest ? t.closest(G.photo) : null; }
+    function begin(photo, dir) {
+      var img = imgOf(photo); if (!img) return;
+      var cur = intent.get(photo);
+      if (!cur || performance.now() - cur.t > 700) cur = { t: performance.now(), src: srcOf(img), dir: 0, running: false };
+      cur.t = performance.now(); if (dir) cur.dir = dir;
+      intent.set(photo, cur);
+      if (!cur.running) { cur.running = true; poll(photo, cur, 0); }
+    }
+    function poll(photo, cur, n) {
+      var img = imgOf(photo);
+      if (img && srcOf(img) && srcOf(img) !== cur.src) { cur.running = false; play(photo, img, cur); return; }
+      if (n > 40) { cur.running = false; return; }                       // ~650 ms: nothing changed (edge of a non-looping gallery, or the press was not an arrow)
+      requestAnimationFrame(function () { poll(photo, cur, n + 1); });
+    }
+    function play(photo, img, cur) {
+      intent.delete(photo);
+      if (reduce.matches) return;
+      var dir = cur.dir || 1, ghost = document.createElement('img');
+      ghost.className = 'ui-gal-ghost'; ghost.alt = ''; ghost.setAttribute('aria-hidden', 'true'); ghost.draggable = false;
+      ghost.style.objectFit = getComputedStyle(img).objectFit || 'cover';
+      ghost.src = cur.src;
+      photo.insertBefore(ghost, img);
+      var done = false;
+      function go() {
+        if (done) return; done = true;
+        var from = dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', opts = { duration: DUR, easing: EASE };
+        var pan = 12;
+        var a = img.animate([
+          { clipPath: from, objectPosition: (50 + dir * pan) + '% 50%', filter: 'brightness(1.12)' },
+          { clipPath: 'inset(0 0 0 0)', objectPosition: '50% 50%', filter: 'brightness(1)' }
+        ], opts);
+        ghost.animate([
+          { objectPosition: '50% 50%', filter: 'brightness(1)' },
+          { objectPosition: (50 - dir * pan) + '% 50%', filter: 'brightness(.62)' }
+        ], { duration: DUR, easing: EASE, fill: 'forwards' });
+        a.finished.catch(function () {}).then(function () { ghost.remove(); });
+        setTimeout(function () { ghost.remove(); }, DUR + 400);
+      }
+      if (img.complete && img.naturalWidth) go();
+      else { img.addEventListener('load', go, { once: true }); img.addEventListener('error', go, { once: true }); setTimeout(go, 2500); }
+    }
+
+    var down = null;
+    document.addEventListener('pointerdown', function (e) {
+      var ph = photoOf(e.target); if (!ph || !ph.querySelector(G.controls)) return;
+      down = { ph: ph, x: e.clientX, y: e.clientY, id: e.pointerId };
+      var img = imgOf(ph); if (img) { var cur = intent.get(ph); if (!cur || performance.now() - cur.t > 700) intent.set(ph, { t: performance.now(), src: srcOf(img), dir: 0, running: false }); }
+    }, true);
+    document.addEventListener('pointerup', function (e) {
+      var ph = photoOf(e.target) || (down && down.ph); if (!ph || !down || down.ph !== ph) { down = null; return; }
+      var dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+      begin(ph, Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : -1) : 0);
+    }, true);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest(G.controls + ' button'); if (!b) return;
+      var ph = photoOf(b); if (!ph) return;
+      var btns = b.parentNode.querySelectorAll('button');
+      begin(ph, btns.length > 1 && b === btns[0] ? -1 : 1);
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      var b = e.target.closest && e.target.closest(G.controls + ' button'); if (!b || (e.key !== 'Enter' && e.key !== ' ')) return;
+      var ph = photoOf(b); if (!ph) return;
+      var img = imgOf(ph); if (img) intent.set(ph, { t: performance.now(), src: srcOf(img), dir: b === b.parentNode.querySelector('button') ? -1 : 1, running: false });
+    }, true);
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();
