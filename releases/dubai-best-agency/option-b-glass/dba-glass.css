@@ -415,3 +415,43 @@ html.gl-lite[data-theme="light"] .dba-home .ui-fs-panel, :root[data-theme="light
 .dba-home .ui-fbtn:has(.ui-fbadge:not([hidden])) { background: var(--dba-gold-fill); color: var(--gl-accent-ink, #1a1203); }
 .dba-home .ui-fchip { color: var(--gl-text); border: 0; background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
 .dba-home .ui-fs-foot, .dba-home .ui-fs-extra { border-color: var(--gl-line); }
+
+
+/* ---- 15. Round 14: phones - slim header, panel menu, hero with the photo BEHIND the text ------------------------------------
+   Header: one 56px glass pill (brand + menu button); the panel under it uses a near-opaque fill (a blur inside the header's own
+   blur would only show the header, not the page). Hero: like the desktop stage - the photo fills the hero (and runs up behind the
+   header), the copy sits on ONE glass card at the bottom, smaller type; a soft gradient keeps the card readable on any part of the photo. */
+@media (max-width: 700px) {
+  .dba-home.dba-home .zen-nav.ui-menu-on { height: 56px; border-radius: 28px; margin: 8px 8px -8px; top: 8px; padding-inline: 14px 6px; }
+  /* software rendering (no blur): the slim header must not show page text through it */
+  html.gl-lite .dba-home .zen-nav.ui-menu-on { background: rgba(16, 22, 36, .9); }
+  html.gl-lite[data-theme="light"] .dba-home .zen-nav.ui-menu-on { background: rgba(255, 255, 255, .92); }
+  .dba-home .zen-nav.ui-menu-on > nav { --ui-sheet-bg: rgba(16, 22, 36, .96); --ui-sheet-fg: var(--gl-text); --ui-hover: rgba(255, 255, 255, .1); box-shadow: var(--gl-rim), 0 22px 60px rgba(2, 8, 20, .55); }
+  :root[data-theme="light"] .dba-home .zen-nav.ui-menu-on > nav { --ui-sheet-bg: rgba(255, 255, 255, .97); box-shadow: var(--gl-rim), 0 20px 50px rgba(40, 60, 100, .25); }
+  .dba-home .zen-nav.ui-menu-on > nav a:not(.zen-portal)::before { background: linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2)); }
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle { background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); color: var(--gl-text); }
+  .dba-home .ui-menu-scrim { background: rgba(6, 9, 18, .52); }
+
+  /* hero: photo = stage */
+  .dba-home:has(.zen-nav.ui-menu-on) .zen-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; margin-top: calc(var(--dba-header-h) * -1 - 8px); min-height: clamp(520px, 80svh, 700px); box-sizing: border-box;
+    padding: calc(var(--dba-header-h) + 24px) 14px 22px;
+  }
+  .dba-home:has(.zen-nav.ui-menu-on) .dba-city { position: absolute; inset: 0; margin: 0; width: auto; height: auto; border-radius: 0; overflow: hidden; z-index: 0; }
+  .dba-home:has(.zen-nav.ui-menu-on) .dba-city > img { width: 100%; height: 100%; object-fit: cover; object-position: calc(60% + var(--pan, 0) * 1%) 40%; }
+  .dba-home:has(.zen-nav.ui-menu-on) .dba-city::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(8, 14, 30, .42) 0, rgba(8, 14, 30, 0) 24%, rgba(8, 14, 30, 0) 40%, rgba(8, 14, 30, .5) 100%);
+  }
+  :root[data-theme="light"] .dba-home:has(.zen-nav.ui-menu-on) .dba-city::after { background: linear-gradient(180deg, rgba(255, 255, 255, .35) 0, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, .45) 100%); }
+  .dba-home:has(.zen-nav.ui-menu-on) .dba-city figcaption { top: calc(var(--dba-header-h) + 24px); right: 16px; bottom: auto; font-size: 11px; opacity: .9; }
+  .dba-home:has(.zen-nav.ui-menu-on) .zen-hero::after { display: none; }
+  .dba-home:has(.zen-nav.ui-menu-on) .zen-hero-copy {
+    position: relative; z-index: 1; align-self: end; width: 100%; max-width: none; margin: 0; padding: 18px 18px 20px; border-radius: 24px;
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  }
+  .dba-home:has(.zen-nav.ui-menu-on) .zen-kicker { margin-bottom: 8px; font-size: 11px; letter-spacing: .2em; }
+  .dba-home:has(.zen-nav.ui-menu-on) .zen-hero h1 { font-size: clamp(27px, 7.8vw, 33px); line-height: 1.08; letter-spacing: -.9px; }
+  .dba-home:has(.zen-nav.ui-menu-on) .zen-explore { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; padding: 0 16px; min-height: 48px; font-size: 14px; white-space: normal; text-align: left; }
+}
+html.gl-lite .dba-home .zen-hero-copy { -webkit-backdrop-filter: none; backdrop-filter: none; }

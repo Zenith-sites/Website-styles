@@ -1005,3 +1005,72 @@ html.ui-fs-lock { overflow: hidden; }
 .dba-home .ui-fs-go.is-empty { background: var(--ui-card, #eef2f1); color: inherit; box-shadow: inset 0 0 0 1px var(--ui-sheet-line, rgb(17 46 62 / .2)); }
 @media (max-width: 359px) { .dba-home .ui-fs-grid { grid-template-columns: 1fr; } .dba-home .ui-fs .dba-rank-field .dba-select { flex-basis: 130px; width: 130px; } }
 @media (prefers-reduced-motion: reduce) { .dba-home .ui-fs-bg, .dba-home .ui-fs-panel { transition: none; } }
+
+
+/* --------------------------------------------------------------------------
+   20. Round 14: phone header = brand + menu button (hamburger); the site's own <nav> becomes a panel (site-ui.js "menu" feature)
+   WHY: the phone header was two rows (brand, then a one-line scrolling menu that hid half of its links behind the edge:
+   "Join us", the portal button and the theme toggle were off-screen), 86px of the 844px screen, and the links bled
+   through the glass when content scrolled under it. Property Finder / Bayut / Booking-type sites put a slim bar on top and
+   the links behind a menu button. Same here: 56px bar, big tappable links in a panel, "Enter portal" as the primary button.
+   Everything needs .ui-menu-on (set by the script on phones). Without it the old two-row header stays.
+   -------------------------------------------------------------------------- */
+html.ui-menu-lock { overflow: hidden; }
+.dba-home .ui-menu-scrim { position: fixed; inset: 0; z-index: 35; background: rgb(6 18 28 / .5); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.dba-home .ui-menu-scrim.on { opacity: 1; pointer-events: auto; }
+.ui-burger { display: none; }
+@media (max-width: 700px) {
+  .dba-home:has(.zen-nav.ui-menu-on) { --dba-header-h: 56px; }
+  .dba-home .zen-nav.ui-menu-on { flex-wrap: nowrap; align-content: normal; align-items: center; justify-content: space-between; gap: 10px; height: var(--dba-header-h); min-height: 0; padding-block: 0; padding-inline: 14px 8px; }
+  .dba-home .zen-nav.ui-menu-on .zenith-official-logo { width: 38px; }
+  .dba-home .zen-nav.ui-menu-on .zenith-portal-name { display: block; max-width: none; font-size: 11px; letter-spacing: .16em; white-space: nowrap; }
+  .dba-home .zen-nav.ui-menu-on .ui-burger {
+    display: grid; place-content: center; gap: 5px; flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .dba-home .zen-nav.ui-menu-on .ui-burger i { display: block; width: 21px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .3s cubic-bezier(.22, .8, .2, 1), opacity .2s; }
+  .dba-home .zen-nav.ui-menu-open .ui-burger i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .dba-home .zen-nav.ui-menu-open .ui-burger i:nth-child(2) { opacity: 0; }
+  .dba-home .zen-nav.ui-menu-open .ui-burger i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .dba-home .ui-burger:focus-visible, .dba-home .zen-nav.ui-menu-on nav :is(a, button):focus-visible { outline: 2px solid var(--dba-gold-deep, #a8802d); outline-offset: 2px; }
+
+  /* the panel */
+  .dba-home .zen-nav.ui-menu-on > nav {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 2; display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 2px;
+    width: auto; max-height: calc(100svh - var(--dba-header-h) - 40px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; font-size: 18px;
+    border-radius: 24px; background: var(--ui-sheet-bg, #fff); color: var(--ui-sheet-fg, var(--dba-ink)); box-shadow: var(--ui-sheet-shadow, 0 18px 50px rgb(6 18 28 / .3));
+    opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.98); transform-origin: top right;
+    transition: opacity .2s, transform .28s cubic-bezier(.22, .8, .2, 1), visibility 0s linear .28s;
+  }
+  .dba-home .zen-nav.ui-menu-open > nav { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .dba-home .zen-nav.ui-menu-on > nav a { position: relative; display: flex; align-items: center; flex: none; min-height: 54px; padding: 0 16px; border-radius: 14px; font-size: 18px; font-weight: 600; white-space: normal; }
+  .dba-home .zen-nav.ui-menu-on > nav a:not(.zen-portal) { color: inherit; }
+  .dba-home .zen-nav.ui-menu-on > nav a:not(.zen-portal)::after { display: none; }
+  .dba-home .zen-nav.ui-menu-on > nav a:not(.zen-portal)::before {            /* current section: a gold bar on the left (was a line under the link) */
+    content: ""; position: absolute; left: 4px; top: 15px; bottom: 15px; width: 3px; height: auto; border-radius: 3px; background: var(--dba-gold-deep, #a8802d); transform: scaleY(0); transition: transform .3s;
+  }
+  .dba-home .zen-nav.ui-menu-on > nav a[data-active]::before, .dba-home .zen-nav.ui-menu-on > nav a[aria-current="location"]::before { transform: scaleY(1); }
+  .dba-home .zen-nav.ui-menu-on > nav a:not(.zen-portal):active { background: var(--ui-hover, rgb(17 46 62 / .07)); }
+  .dba-home .zen-nav.ui-menu-on > nav .zen-portal { justify-content: center; margin-top: 8px; min-height: 52px; font-size: 16px; }
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle { width: 100%; height: 52px; margin: 6px 0 0; padding: 0 16px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle::before { content: "Appearance"; font: 600 16px/1 var(--dba-font-sans, inherit); color: inherit; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) { .dba-home .zen-nav.ui-menu-on > nav, .dba-home .ui-menu-scrim, .ui-burger i { transition: none !important; } }
+
+
+/* --------------------------------------------------------------------------
+   21. Round 14: phone property cards read like a marketplace listing (Property Finder / Bayut / Airbnb order)
+   WHY: the card told the area first and the price third. On a phone people scan price -> what it is -> where. So on <= 700px:
+   price first and large, then the name, then the area, then beds/size/payment. A taller photo (16:11, was a 2.1:1 strip) because
+   the picture is what makes people tap. Pure CSS (flex order), no markup change; desktop/tablet unchanged.
+   -------------------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .dba-home .dba-market .dba-photo { aspect-ratio: 16 / 11; }
+  .dba-home .dba-market .dba-card-body { display: flex; flex-direction: column; padding: 14px 16px 16px; }
+  .dba-home .dba-market .dba-card-body > .dba-price { order: 1; margin: 0 0 3px; font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -.4px; }
+  .dba-home .dba-market .dba-card-body > .dba-list-name { order: 2; margin: 0 0 8px; font-size: 16px; line-height: 1.3; font-weight: 600; }
+  .dba-home .dba-market .dba-card-body > .dba-property-meta { order: 3; margin: 0 0 10px; font-size: 13.5px; }
+  .dba-home .dba-market .dba-card-body > .dba-terms-row { order: 4; margin: 0; }
+  .dba-home .dba-market .dba-card-body > .dba-attribution { order: 5; }
+  .dba-home .dba-market .dba-card-body > .dba-card-base { order: 6; }
+}

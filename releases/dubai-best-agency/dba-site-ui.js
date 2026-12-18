@@ -20,6 +20,8 @@
  *
  *  9. Mobile filters (only when configured) phones: search bar + one "Filters" button, the other controls in a bottom sheet, active filters as chips.
  *
+ * 10. Phone menu (only when configured) header = brand + menu button; the site's own nav becomes a panel under the header.
+ *
  * Config (optional, BEFORE the script):
  *   window.SITE_UI = {
  *     sections: 'main > section',           // what the dots / spy treat as sections
@@ -1244,7 +1246,52 @@
     setTimeout(check, 800);
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); }
+  /* ---- 10. Phone menu (hamburger) ----------------------------------------------------------------------------------------
+     window.SITE_UI.menu = { mq: '(max-width:700px)', header: '.zen-nav', nav: '.zen-nav nav', labels: { open: 'Open menu', close: 'Close menu' } }
+     On phones the header keeps only the brand and a menu button; the site's own <nav> (links, portal button, theme toggle) becomes a panel
+     under the header (CSS, class .ui-menu-on on the header = feature active; .ui-menu-open = panel shown). Nothing is moved or copied:
+     the links keep working, scroll-spy keeps marking the current one. Closes on link tap, Esc, outside tap, and when the screen grows. */
+  function menuFeature() {
+    var M = cfg.menu; if (!M || !window.matchMedia) return;
+    var mq = window.matchMedia(M.mq || '(max-width:700px)'), L = { open: 'Open menu', close: 'Close menu' };
+    for (var k in (M.labels || {})) L[k] = M.labels[k];
+    var hdr, nav, btn, scrim, active = false, isOpen = false;
+    function setOpen(v) {
+      if (v === isOpen || !active) return; isOpen = v;
+      hdr.classList.toggle('ui-menu-open', v); scrim.classList.toggle('on', v); document.documentElement.classList.toggle('ui-menu-lock', v);
+      btn.setAttribute('aria-expanded', v ? 'true' : 'false'); btn.setAttribute('aria-label', v ? L.close : L.open);
+      if (v) document.addEventListener('keydown', onKey, true); else document.removeEventListener('keydown', onKey, true);
+      if (v) { var a = nav.querySelector('a'); if (a) setTimeout(function () { a.focus({ preventScroll: true }); }, 60); } else if (document.activeElement && nav.contains(document.activeElement)) btn.focus({ preventScroll: true });
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); setOpen(false); btn.focus(); return; }
+      if (e.key !== 'Tab') return;
+      var f = Array.prototype.slice.call(nav.querySelectorAll('a[href],button:not([disabled])')).filter(function (n) { return n.offsetParent !== null; }); f.push(btn);
+      var i = f.indexOf(document.activeElement); if (i < 0) return;
+      var j = e.shiftKey ? (i === 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1);
+      e.preventDefault(); f[j].focus();
+    }
+    function turnOn() {
+      if (active) return; hdr = document.querySelector(M.header); nav = document.querySelector(M.nav); if (!hdr || !nav) return;
+      if (!nav.id) nav.id = 'ui-menu';
+      btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ui-burger'; btn.setAttribute('aria-controls', nav.id); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', L.open);
+      btn.innerHTML = '<i></i><i></i><i></i>'; hdr.appendChild(btn);
+      scrim = document.createElement('div'); scrim.className = 'ui-menu-scrim'; (document.querySelector(cfg.root || 'body') || document.body).appendChild(scrim);
+      btn.addEventListener('click', function () { setOpen(!isOpen); });
+      scrim.addEventListener('click', function () { setOpen(false); });
+      nav.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href]')) setOpen(false); });
+      active = true; hdr.classList.add('ui-menu-on');
+    }
+    function turnOff() {
+      if (!active) return; setOpen(false); active = false;
+      [btn, scrim].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); }); hdr.classList.remove('ui-menu-on', 'ui-menu-open'); document.documentElement.classList.remove('ui-menu-lock');
+    }
+    function check() { if (mq.matches) turnOn(); else turnOff(); }
+    if (mq.addEventListener) mq.addEventListener('change', check); else mq.addListener(check);
+    check(); window.addEventListener('load', check);
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();
