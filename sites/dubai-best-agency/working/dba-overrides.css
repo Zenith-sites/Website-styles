@@ -425,6 +425,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .dba-home .zen-kicker { color: var(--dba-gold); letter-spacing: .26em; }
 .dba-home .zen-hero h1 { font-size: clamp(44px, 5vw, 82px); letter-spacing: -.035em; line-height: 1.02; }
 .dba-home .zen-hero h1 em { color: var(--dba-gold); }
+.dba-home .zen-hero h1 em { font-size: 1.22em; line-height: .9; letter-spacing: -.03em; }   /* the emphasised word is the point of the headline: the italic serif has a small x-height, so it read SMALLER than its neighbours (owner, round 16) - all widths */
 .dba-home .zen-explore { margin-top: 32px; border-radius: 999px; padding: 14px 22px; white-space: nowrap; }   /* one-line label: the text-roll hover needs it */
 @media (max-width: 920px) { .dba-home .zen-explore { padding: 13px 18px; font-size: 14px; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -1169,6 +1170,7 @@ html.ui-menu-lock { overflow: hidden; }
   html.ui-menu-lock .dba-home .ui-tabbar, html.ui-fs-lock .dba-home .ui-tabbar, .dba-home:has(dialog[open]) .ui-tabbar { opacity: 0; pointer-events: none; translate: -50% 120%; }
 }
 @media (max-width: 700px) and (prefers-reduced-motion: reduce) { .dba-home .ui-tabbar, .dba-home .ui-tabbar a { transition: none !important; } }
+@media (max-width: 340px) { .dba-home .ui-tabbar { padding: 5px 3px; gap: 0; } .dba-home .ui-tabbar a { font-size: 10px; letter-spacing: 0; } .dba-home .ui-tabbar a svg { width: 20px; height: 20px; } }   /* 320px phones: "Properties" must not be cut */
 
 
 /* --------------------------------------------------------------------------

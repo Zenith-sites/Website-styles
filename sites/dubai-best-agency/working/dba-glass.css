@@ -351,7 +351,7 @@ html:root::after { transition: opacity 1.2s ease; }
 :root[data-theme="dark"].dba-night-ready .dba-home .dba-city > img.dba-night { opacity: 1; }
 .dba-home .dba-city figcaption { z-index: 1; }
 @media (min-width: 701px) {
-  .dba-home .dba-city > img { object-position: calc(62% + var(--pan, 0) * 1%) 50%; }
+  .dba-home .dba-city > img { object-position: calc(62% + var(--pan, 0) * 1px) 50%; }   /* --pan is in px: a fixed, small sweep at every width (it was +-5% of the overflow = 120-230px, faster on narrow screens) */
 }
 @media (max-width: 700px) {
   .dba-home .dba-city { position: relative; }
@@ -434,11 +434,11 @@ html.gl-lite[data-theme="light"] .dba-home .ui-fs-panel, :root[data-theme="light
 
   /* hero: photo = stage */
   .dba-home:has(.zen-nav.ui-menu-on) .zen-hero {
-    display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; margin-top: calc(var(--dba-header-h) * -1 - 8px); min-height: clamp(520px, 80svh, 700px); box-sizing: border-box;
-    padding: calc(var(--dba-header-h) + 24px) 14px 22px;
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; margin-top: calc(var(--dba-header-h) * -1 - 8px); min-height: 100vh; min-height: 100svh; box-sizing: border-box;   /* round 16: the first screen is ONLY the hero - no text of the next section peeks out behind the tab bar */
+    padding: calc(var(--dba-header-h) + 24px) 14px calc(94px + env(safe-area-inset-bottom, 0px));   /* bottom: room for the floating tab bar */
   }
   .dba-home:has(.zen-nav.ui-menu-on) .dba-city { position: absolute; inset: 0; margin: 0; width: auto; height: auto; border-radius: 0; overflow: hidden; z-index: 0; }
-  .dba-home:has(.zen-nav.ui-menu-on) .dba-city > img { width: 100%; height: 100%; object-fit: cover; object-position: calc(60% + var(--pan, 0) * 1%) 40%; }
+  .dba-home:has(.zen-nav.ui-menu-on) .dba-city > img { width: 100%; height: 100%; object-fit: cover; object-position: calc(60% + var(--pan, 0) * 1px) 40%; }
   .dba-home:has(.zen-nav.ui-menu-on) .dba-city::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(180deg, rgba(8, 14, 30, .42) 0, rgba(8, 14, 30, 0) 24%, rgba(8, 14, 30, 0) 40%, rgba(8, 14, 30, .5) 100%);

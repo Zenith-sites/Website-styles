@@ -59,7 +59,7 @@
    - Dark theme shows the NIGHT picture; switching light <-> dark cross-fades day and night (1.2 s), also on the blurred stage behind the page.
    - The night file sits next to the day file (marina.webp -> marina-night.webp) or is set with window.DBA_NIGHT_IMG = 'url'. If it is
      missing or fails to load, nothing changes (the day picture stays): the dark theme only switches when the image has really loaded.
-   - Parallax: with a mouse (not touch, not reduced-motion) moving left/right pans the picture a little the other way (object-position, +-5 %). */
+   - Parallax: with a mouse (not touch, not reduced-motion) moving left/right pans the picture a little the other way (object-position, +-12 px at every screen width). */
 (function () {
   var img = document.querySelector('.dba-city img'), root = document.documentElement;
   if (!img) return;
@@ -79,7 +79,7 @@
 
   var mm = window.matchMedia;
   if (!mm || mm('(prefers-reduced-motion: reduce)').matches || !mm('(hover: hover) and (pointer: fine)').matches) return;
-  var MAX = 5, target = 0, cur = 0, raf = 0;
+  var MAX = 12, target = 0, cur = 0, raf = 0;
   function step() {
     raf = 0; cur += (target - cur) * 0.07;
     if (Math.abs(target - cur) < 0.01) cur = target; else raf = requestAnimationFrame(step);
