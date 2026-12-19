@@ -1379,3 +1379,8 @@ html .dba-home .dba-market .dba-dialog article > div { padding-bottom: 24px; }
   html .dba-home .zen-hero h1 { font-size: clamp(38px, min(5vw, 9.4svh), 82px); }
 }
 
+/* ---- 32. Hero: remove the "ZENITH GROUP · DUBAI" kicker (owner request, round 24) ----------------------------------------------------------
+   Why: it repeated information (the header already names the site, the about section names Zenith Group) and cost a line of height in the hero sheet.
+   Scoped to the hero only; the markup is untouched (to remove it for good the team can delete the <div class="zen-kicker"> in the hero). */
+html .dba-home .zen-hero .zen-kicker { display: none; }
+
