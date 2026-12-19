@@ -23,6 +23,8 @@
  * 10. Phone menu (only when configured) header = brand + menu button; the site's own nav becomes a panel under the header.
  * 11. Phone view toggle (only when configured) Grid (image tiles) / List (thumbnail rows) switch for the property list; the choice is remembered.
  * 12. Phone tab bar (only when configured) floating bottom bar that jumps to the page sections, with scroll-spy.
+ * 14. Photo backdrop (only when configured) a blurred copy of a photo behind a letter-boxed (object-fit: contain) photo: sets --ui-photo on the
+ *     photo wrapper and keeps it in sync when the gallery swaps the image. CSS draws the blur.
  * 13. Refraction (only when configured; Chromium only) real light bending at the edge of chosen glass pieces: an SVG displacement filter
  *     (optionally with RGB dispersion) generated per element size and handed to CSS as --ui-refract (used inside backdrop-filter).
  *
@@ -1456,7 +1458,27 @@
     scan(); window.addEventListener('load', scan); setTimeout(scan, 1200); setTimeout(scan, 3500);
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); }
+  /* ---- 14. Photo backdrop ---------------------------------------------------------------------------------------------------
+     config: photoBg: { sel: '.dba-dialog .dba-photo' } - for each match, copies its <img> src to --ui-photo (CSS: blurred ::before behind
+     a contain-fitted picture, so landscape photos in a tall column are shown whole without ugly bars). Observes src changes (gallery). */
+  function photoBgFeature() {
+    var pb = cfg.photoBg; if (!pb || !pb.sel || !window.MutationObserver) return;
+    var queued = false;
+    function sync() {
+      queued = false;
+      var els = document.querySelectorAll(pb.sel);
+      for (var i = 0; i < els.length; i++) {
+        var img = els[i].querySelector('img'); if (!img) continue;
+        var src = img.currentSrc || img.getAttribute('src'); if (!src || els[i].getAttribute('data-ui-bg') === src) continue;
+        els[i].setAttribute('data-ui-bg', src); els[i].style.setProperty('--ui-photo', 'url(' + JSON.stringify(src) + ')');
+      }
+    }
+    function q() { if (!queued) { queued = true; requestAnimationFrame(sync); } }
+    new MutationObserver(q).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });
+    q();
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();

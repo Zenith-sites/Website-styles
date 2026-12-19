@@ -1284,3 +1284,22 @@ html .dba-home .dba-market .dba-dialog article > div { position: relative; z-ind
   html .dba-home .dba-market .dba-dialog article > .dba-photo { grid-column: 1; grid-row: 1; height: 100%; }
   html .dba-home .dba-market .dba-dialog article > div { height: 100%; }
 }
+
+/* ---- 28. Listing dialog on desktop: whole landscape photo + scrollable details (round 21) -----------------------------------------------
+   Why: (a) most listing photos are LANDSCAPE but the left column is portrait, so `cover` cut off the sides. Now the column is wider (60%) and the picture is
+   `contain`ed (whole photo visible); the bars above/below are filled with a blurred copy of the same photo (JS `photoBg` sets --ui-photo; without JS it is a
+   plain dark bar). (b) the details column was `overflow:hidden`, so longer listings (ROI rows, the projection note, the rank grid, the buttons) were cut off
+   and could not be scrolled; it now scrolls inside (thin scrollbar, no scroll chaining to the page). ------------------------------------------------ */
+@media (min-width: 760px) and (min-height: 600px) {
+  html .dba-home .dba-market .dba-dialog { width: min(96vw, 1200px); max-height: min(92svh, 700px); }
+  html .dba-home .dba-market .dba-dialog article { grid-template-columns: minmax(0, 60%) minmax(380px, 1fr); height: min(92svh, 700px); }
+  html .dba-home .dba-market .dba-dialog article > .dba-photo { background: #0b1b27; isolation: isolate; }
+  html .dba-home .dba-market .dba-dialog article > .dba-photo::before {
+    content: ""; display: block; position: absolute; inset: -40px; z-index: 0; pointer-events: none;
+    background: var(--ui-photo, none) center / cover no-repeat; filter: blur(30px) saturate(1.25) brightness(.62);
+  }
+  html .dba-home .dba-market .dba-dialog article > .dba-photo > img { z-index: 1; object-fit: contain; }
+  html .dba-home .dba-market .dba-dialog article > .dba-photo > :not(img) { z-index: 2; }
+  html .dba-home .dba-market .dba-dialog article > div { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  html .dba-home .dba-market .dba-dialog article > div .dba-button { flex: none; }
+}
