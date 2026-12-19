@@ -11,6 +11,18 @@ window.SITE_UI = {
   menu: { mq: '(max-width:700px)', header: '.zen-nav', nav: '.zen-nav nav' },   /* phones: header = brand + menu button, the links go into a panel */
   view: { mq: '(max-width:700px)', section: '.dba-market', host: '.dba-toolbar .dba-sort' },   /* phones: Grid / List switch for the property list */
   tabbar: { mq: '(max-width:700px)', header: '.zen-nav', items: [{ label: 'Home', href: '#home', icon: 'home' }, { label: 'Properties', href: '#properties', icon: 'grid' }, { label: 'Offers', href: '#partner-offers', icon: 'tag' }, { label: 'Join', href: '#pathways', icon: 'users' }, { label: 'About', href: '#about', icon: 'info' }] },   /* phones: floating bottom tab bar (jumps to these section ids) */
+  hero: { copy: '.zen-hero-copy', after: 'h1',
+    sub: 'A Dubai real-estate network by Zenith Group: explore off-plan and ready properties, and connect agencies, developers and agents.',
+    search: { section: '#properties', filters: '.dba-filters', button: 'Search properties', countLabel: 'Search {n} properties', status: '.dba-sort [role="status"]', quickLabel: 'Popular', aria: 'Search properties',
+      fields: [{ label: 'Location or project', from: 'Location or project', placeholder: 'Community or project' }, { label: 'Property type', from: 'Property type' }, { label: 'Bedrooms', from: 'Bedrooms' }, { label: 'Max. price (AED)', from: 'Max. price' }],
+      quick: [{ label: 'Off-plan', chip: 'Off-plan' }, { label: 'Ready', chip: 'Ready' }, { label: 'Pool investment', href: '/?market=dubai&opportunity=pool#properties' }, { label: 'Partnerships', href: '/?market=dubai&opportunity=partnership#properties' }, { label: 'Off-plan loans', href: '/?market=dubai&opportunity=off-plan-loan#properties' }] } },   /* hero: one-line purpose + a floating search that drives the real filter bar (desktop) */
+  roles: { trigger: '.zen-explore', label: 'Get started', title: 'How would you like to use Dubai Best Agency?', lead: 'Choose what fits you best and we will take you to the right place.',
+    items: [
+      { icon: 'search', title: 'I want to buy or invest', text: 'Browse off-plan and ready properties and investment offers.', action: 'Browse properties', href: '#properties' },
+      { icon: 'key', title: 'I represent an agency', text: 'Bring your agency to the network and showcase the properties you represent.', action: 'Register an agency', href: '/firms/register?type=Real%20estate%20firm' },
+      { icon: 'building', title: 'I am a property developer', text: 'Introduce your developments to buyers, investors and agency partners.', action: 'Register a developer', href: '/firms/register?type=Developer' },
+      { icon: 'user', title: 'I am an independent agent', text: 'Work without a company? Apply for access as a Zenith outsourced agent.', action: 'Register as a freelancer', href: '/join/freelancer' }
+    ], foot: { text: 'Already registered?', link: 'Enter the portal', href: '/visit' } },   /* the hero CTA opens a "who are you?" chooser instead of going to a single audience */
   photoBg: { sel: '.dba-dialog .dba-photo' },   /* listing dialog: blurred copy of the photo behind the letter-boxed picture (landscape photos shown whole) */
   refract: { items: [{ sel: '.ui-tabbar', edge: [20, 22], scale: 30, chroma: true }, { sel: '.ui-tabbar .ui-tab-lens', edge: [24, 24], scale: 26, chroma: true }, { sel: '.zen-nav', edge: [26, 24], scale: 22, chroma: false }] },   /* Chromium only: light bends at the rim of the header pill, the tab bar and its lens (see site-ui.js 13) */
   gallery: { photo: '.dba-photo', controls: '.dba-gallery-controls' },   /* photo gallery arrows: transition between photos + segmented position bar */

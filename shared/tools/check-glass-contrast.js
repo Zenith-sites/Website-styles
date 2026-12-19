@@ -10,7 +10,7 @@ if (!BASE) { console.error('usage: check-glass-contrast.js <url>'); process.exit
 const URL = BASE + (DENSITY === 'calm' ? (BASE.includes('?') ? '&' : '?') + 'density=calm' : '');
 const TARGETS = [
   ['nav link', '.zen-nav nav a:not(.zen-portal)'], ['nav link (active)', '.zen-nav nav a[data-active]'], ['nav CTA', '.zen-nav .zen-portal'],
-  ['hero kicker', '.zen-kicker'], ['hero title', '.zen-hero h1'], ['hero CTA', '.zen-explore'],
+  ['hero kicker', '.zen-kicker'], ['hero purpose line', '.ui-hero-sub'], ['hero search label', '.ui-hs-f > span'], ['hero search value', '.ui-hs-f select'], ['hero quick pill', '.ui-hs-quick a, .ui-hs-quick button'], ['hero title', '.zen-hero h1'], ['hero CTA', '.zen-explore'],
   ['section title', '.dba-market .dba-section-title h2'], ['section lead (muted)', '.dba-market .dba-section-title p'],
   ['switch selected', '.dba-switch button[aria-pressed="true"]'], ['switch other', '.dba-switch button[aria-pressed="false"]:not(:disabled)'],
   ['filter label', '.dba-filters .dba-field > span:first-child'], ['filter value', '.dba-filters select'],

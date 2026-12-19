@@ -23,6 +23,8 @@
  * 10. Phone menu (only when configured) header = brand + menu button; the site's own nav becomes a panel under the header.
  * 11. Phone view toggle (only when configured) Grid (image tiles) / List (thumbnail rows) switch for the property list; the choice is remembered.
  * 12. Phone tab bar (only when configured) floating bottom bar that jumps to the page sections, with scroll-spy.
+ * 15. Hero (only when configured) purpose line + floating search that drives the real filter bar.
+ * 16. Role chooser (only when configured) a CTA opens a themed dialog: "who are you?" -> one card per audience.
  * 14. Photo backdrop (only when configured) a blurred copy of a photo behind a letter-boxed (object-fit: contain) photo: sets --ui-photo on the
  *     photo wrapper and keeps it in sync when the gallery swaps the image. CSS draws the blur.
  * 13. Refraction (only when configured; Chromium only) real light bending at the edge of chosen glass pieces: an SVG displacement filter
@@ -1478,7 +1480,123 @@
     q();
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); }
+  /* ---- 15. Hero: purpose line + floating search ---------------------------------------------------------------------------
+     config: hero: { copy: '.zen-hero-copy', after: 'h1', sub: 'one sentence about what the site does',
+                     search: { section: '#properties', filters: '.dba-filters', button: 'Search properties', status: '.dba-sort [role=status]', quickLabel: 'Popular',
+                               fields: [{ label: 'Location or project', from: 'Location or project', placeholder: 'Community or project' }, { label: 'Property type', from: 'Property type' }, ...],
+                               quick: [{ label: 'Off-plan', chip: 'Off-plan' }, { label: 'Pool investment', href: '/?opportunity=pool#properties' }] } }
+     The search is a SECOND front door to the real filter bar: select options are cloned from the real controls (always in sync), and on submit the
+     values are written into the real controls (native setter + input/change events, so React state follows) and the page glides to the list. */
+  function heroFeature() {
+    var H = cfg.hero; if (!H) return;
+    var hero = document.querySelector(H.section || '.zen-hero'); if (!hero || hero.querySelector('.ui-hero-sub, .ui-hsearch')) return;
+    var copy = hero.querySelector(H.copy || '.zen-hero-copy');
+    if (copy && H.sub) {
+      var p = document.createElement('p'); p.className = 'ui-hero-sub'; p.textContent = H.sub;
+      var h1 = copy.querySelector(H.after || 'h1'); if (h1) h1.insertAdjacentElement('afterend', p); else copy.appendChild(p);
+    }
+    var S = H.search; if (!S) return;
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function realField(from) {
+      var ls = document.querySelectorAll((S.filters || '.dba-filters') + ' > label'), i, t;
+      for (i = 0; i < ls.length; i++) { t = ls[i].querySelector('span'); if (t && t.textContent.trim().toLowerCase().indexOf(from.toLowerCase()) === 0) return ls[i].querySelector('select,input'); }
+      return null;
+    }
+    function setVal(el, v) {
+      var proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+      el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+    }
+    function go() { var t = document.querySelector(S.section || '#properties'); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }
+    function build() {
+      if (hero.querySelector('.ui-hsearch')) return true;
+      var real = (S.fields || []).map(function (f) { return realField(f.from); });
+      if (!real.length || real.some(function (r) { return !r; })) return false;
+      var f = document.createElement('form'); f.className = 'ui-hsearch'; f.setAttribute('role', 'search'); f.setAttribute('aria-label', S.aria || 'Search properties'); f.noValidate = true;
+      var html = '<div class="ui-hs-row">';
+      (S.fields || []).forEach(function (fd, i) {
+        var r = real[i], id = 'ui-hs-' + i;
+        html += '<label class="ui-hs-f' + (r.tagName === 'INPUT' ? ' ui-hs-text' : '') + '" for="' + id + '"><span>' + esc(fd.label) + '</span>';
+        if (r.tagName === 'SELECT') {
+          html += '<select id="' + id + '">';
+          Array.prototype.forEach.call(r.options, function (o) { html += '<option value="' + esc(o.value) + '">' + esc(o.textContent) + '</option>'; });
+          html += '</select>';
+        } else html += '<input id="' + id + '" type="search" autocomplete="off" placeholder="' + esc(fd.placeholder || r.placeholder || '') + '">';
+        html += '</label>';
+      });
+      html += '<button type="submit" class="ui-hs-go"><span class="ui-hs-label">' + esc(S.button || 'Search') + '</span></button></div>';
+      if (S.quick && S.quick.length) {
+        html += '<div class="ui-hs-quick"><span>' + esc(S.quickLabel || 'Popular') + '</span>';
+        S.quick.forEach(function (q, i) { html += q.href ? '<a href="' + esc(q.href) + '">' + esc(q.label) + '</a>' : '<button type="button" data-q="' + i + '">' + esc(q.label) + '</button>'; });
+        html += '</div>';
+      }
+      f.innerHTML = html; hero.appendChild(f);
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        (S.fields || []).forEach(function (fd, i) { var v = f.elements[i]; if (real[i] && v) setVal(real[i], v.value); });
+        go();
+      });
+      f.addEventListener('click', function (e) {
+        var b = e.target instanceof Element ? e.target.closest('button[data-q]') : null; if (!b) return;
+        var q = S.quick[+b.getAttribute('data-q')];
+        if (q.chip) { var btns = document.querySelectorAll('.dba-chips button'), k; for (k = 0; k < btns.length; k++) if (btns[k].textContent.trim() === q.chip) { btns[k].click(); break; } }
+        go();
+      });
+      count(f);
+      return true;
+    }
+    function count(f) {                                  // "Search 10 properties": the number is read from the list's own status line, never typed in
+      var st = document.querySelector(S.status || ''), m = st && /\bof\s+([\d,]+)/i.exec(st.textContent), lab = f.querySelector('.ui-hs-label');
+      if (m && lab && S.countLabel) lab.textContent = S.countLabel.replace('{n}', m[1]);
+    }
+    if (!build()) { var tries = 0, iv = setInterval(function () { if (build() || ++tries > 20) clearInterval(iv); }, 400); }
+    else { setTimeout(function () { var f = hero.querySelector('.ui-hsearch'); if (f) count(f); }, 1500); }
+  }
+
+  /* ---- 16. Role chooser ("Who are you?") --------------------------------------------------------------------------------------
+     config: roles: { trigger: '.zen-explore', label: 'Get started', title, lead, items: [{ icon, title, text, action, href }], foot: { text, link, href } }
+     The trigger keeps its href as a no-script fallback; JS turns it into a button that opens a themed <dialog> with one card per audience. */
+  function rolesFeature() {
+    var R = cfg.roles; if (!R || !R.items) return;
+    var trig = document.querySelector(R.trigger); if (!trig || trig.__uiRoles) return; trig.__uiRoles = true;
+    var CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+    var ICONS = {
+      search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+      building: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>',
+      key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 2 2m-5 1 2 2"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'
+    };
+    function svg(n) { return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || ICONS.user) + '</svg>'; }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    if (R.label) { var sp = trig.querySelector('span'); if (sp) sp.textContent = R.label; }
+    trig.setAttribute('aria-haspopup', 'dialog');
+    var dlg;
+    function make() {
+      if (dlg) return;
+      dlg = document.createElement('dialog'); dlg.className = 'ui-role'; dlg.setAttribute('aria-labelledby', 'ui-role-title');
+      var h = '<button type="button" class="ui-x ui-role-x" aria-label="Close">' + CLOSE + '</button>' +
+        '<div class="ui-role-head"><h2 id="ui-role-title">' + esc(R.title || 'Who are you?') + '</h2>' + (R.lead ? '<p>' + esc(R.lead) + '</p>' : '') + '</div><ul class="ui-role-list">';
+      R.items.forEach(function (it) {
+        h += '<li><a class="ui-role-card" href="' + esc(it.href) + '">' + svg(it.icon) + '<h3>' + esc(it.title) + '</h3><p>' + esc(it.text || '') + '</p><strong>' + esc(it.action || 'Continue') + ' <i aria-hidden="true">→</i></strong></a></li>';
+      });
+      h += '</ul>';
+      if (R.foot) h += '<p class="ui-role-foot">' + esc(R.foot.text || '') + ' <a href="' + esc(R.foot.href) + '">' + esc(R.foot.link) + '</a></p>';
+      dlg.innerHTML = h;
+      dlg.querySelector('.ui-role-x').addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (e) {
+        if (e.target === dlg) { dlg.close(); return; }
+        var a = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
+        if (a) { e.preventDefault(); dlg.close(); var t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }
+      });
+      (document.querySelector(cfg.root || 'body') || document.body).appendChild(dlg);
+    }
+    trig.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); make(); if (!dlg.open) dlg.showModal();
+    });
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();

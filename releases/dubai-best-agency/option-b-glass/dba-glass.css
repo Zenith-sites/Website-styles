@@ -536,3 +536,66 @@ html.gl-lite .dba-home.dba-home .zen-nav { -webkit-backdrop-filter: none; backdr
   :root[data-theme="dark"] .dba-home .dba-market.ui-fs-on .dba-sort > .dba-reset { --ui-reset: #ffd98a; }
   :root[data-theme="light"] .dba-home .dba-market.ui-fs-on .dba-sort > .dba-reset { --ui-reset: #7a4d00; }
 }
+
+/* ---- 20. Round 22: hero that explains the site (purpose line + floating search) and the glass role chooser ----------------------------------
+   Why: the first screen said "Great possibilities. The right connection." but not WHAT the site does. Now: (a) a one-sentence purpose line under the title,
+   (b) a floating glass search row at the bottom of the hero (Location / Type / Beds / Max price -> fills the real filter bar and glides to the list),
+   (c) a capsule of "Popular" shortcuts (Off-plan, Ready, Pool investment...). Desktop (>= 921px) gets the search; >= 701px the purpose line; phones keep
+   their approved hero. The hero grid gets a second row so the search never overlaps the title sheet, even on short screens. ----------------------- */
+@media (min-width: 701px) {
+  .dba-home .ui-hero-sub { display: block; margin: 16px 0 0; max-width: 44ch; font: 400 16.5px/1.55 var(--dba-font-sans); color: var(--gl-muted); }
+}
+@media (min-width: 921px) {
+  .dba-home .zen-hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .dba-home .zen-hero-copy { grid-row: 1; align-self: center; justify-self: start; width: 100%; }
+  .dba-home .ui-hsearch { display: block; grid-row: 2; position: relative; z-index: 2; margin: 0 0 clamp(20px, 4svh, 40px); }
+  .dba-home .ui-hs-row {
+    display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.05fr) auto; align-items: stretch; padding: 8px;
+    border-radius: 26px; background-color: var(--ui-hs-bg, var(--dba-sheet-solid)); background-image: var(--gl-under), var(--gl-spec);
+    -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet); box-shadow: var(--gl-rim); color: var(--gl-text);
+  }
+  .dba-home .ui-hs-f { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 9px clamp(14px, 1.6vw, 22px); border-radius: 18px; cursor: pointer; transition: background-color .25s; }
+  .dba-home .ui-hs-f.ui-hs-text { cursor: text; }
+  .dba-home .ui-hs-f + .ui-hs-f::before { content: ""; position: absolute; left: 0; top: 20%; bottom: 20%; width: 1px; background: var(--gl-line); }
+  .dba-home .ui-hs-f:hover, .dba-home .ui-hs-f:focus-within { background-color: var(--gl-fill); }
+  .dba-home .ui-hs-f:focus-within::before, .dba-home .ui-hs-f:focus-within + .ui-hs-f::before { opacity: 0; }
+  .dba-home .ui-hs-f > span { font: 700 11.5px/1 var(--dba-font-sans); letter-spacing: .09em; text-transform: uppercase; color: var(--gl-muted); }
+  .dba-home .ui-hs-f :is(select, input) {
+    appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; min-height: 26px; margin: 0; padding: 0 22px 0 0; border: 0; border-radius: 0; outline: 0; background: transparent; box-shadow: none;
+    color: var(--gl-text); font: 500 16px/1.4 var(--dba-font-sans); text-overflow: ellipsis; cursor: inherit;
+  }
+  .dba-home .ui-hs-f input { padding-right: 0; }
+  .dba-home .ui-hs-f input::placeholder { color: var(--gl-muted); opacity: 1; }
+  .dba-home .ui-hs-f select { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a98a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0 center / 16px; }
+  .dba-home .ui-hs-f select option { color: #0b2434; background: #fff; }
+  .dba-home .ui-hs-f :is(select, input):focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 4px; border-radius: 4px; }
+  .dba-home .ui-hs-go {
+    margin: 0 0 0 8px; padding: 0 clamp(20px, 2.2vw, 32px); border: 0; border-radius: 19px; cursor: pointer; white-space: nowrap; font: 700 16px/1 var(--dba-font-sans);
+    color: var(--gl-accent-ink); background-color: var(--dba-gold-fill); background-image: linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2)); box-shadow: var(--gl-rim-hover);
+    transition: translate .3s cubic-bezier(.2, .9, .2, 1), box-shadow .3s, scale .2s;
+  }
+  .dba-home .ui-hs-go:hover { translate: 0 -1px; box-shadow: var(--gl-rim-hover), 0 0 22px -4px rgba(255, 209, 102, .7); }
+  .dba-home .ui-hs-go:active { scale: .97; }
+  .dba-home .ui-hs-go:focus-visible { outline: 2px solid var(--gl-text); outline-offset: 3px; }
+  .dba-home .ui-hs-quick { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 12px 0 0 4px; padding: 5px 6px 5px 16px; border-radius: 99px; background-color: var(--dba-sheet-solid); box-shadow: inset 0 0 0 1px var(--gl-line), inset 0 1.5px 1px rgba(255, 255, 255, .16); color: var(--gl-text); }
+  .dba-home .ui-hs-quick > span { margin-right: 6px; font: 700 11.5px/1 var(--dba-font-sans); letter-spacing: .09em; text-transform: uppercase; color: var(--gl-muted); }
+  .dba-home .ui-hs-quick :is(a, button) { padding: 8px 14px; border: 0; border-radius: 99px; background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); color: var(--gl-text); font: 600 14px/1 var(--dba-font-sans); text-decoration: none; cursor: pointer; transition: background-color .25s, translate .25s; }
+  .dba-home .ui-hs-quick :is(a, button):hover { background: var(--gl-accent); color: var(--gl-accent-ink); translate: 0 -1px; }
+  .dba-home .ui-hs-quick :is(a, button):focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
+}
+@media (min-width: 921px) {
+  :root[data-theme="dark"] .dba-home .ui-hsearch { --ui-hs-bg: rgba(14, 20, 36, .7); }
+  :root[data-theme="light"] .dba-home .ui-hsearch { --ui-hs-bg: rgba(255, 255, 255, .72); }
+}
+@media (min-width: 921px) and (max-width: 1100px) { .dba-home .ui-hs-quick > :nth-child(n+5) { display: none; } }
+html.gl-lite .dba-home .ui-hs-row { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* role chooser = a big glass sheet (same recipe as the property dialog) */
+.dba-home dialog.ui-role {
+  background-color: var(--dba-sheet-solid); background-image: var(--gl-under), var(--gl-spec), var(--gl-irid); -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet);
+  border: 0; box-shadow: var(--gl-rim), 0 30px 80px rgba(4, 12, 24, .5); color: var(--gl-text);
+}
+html.gl-lite .dba-home dialog.ui-role { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--dba-sheet-solid); }
+.dba-home .ui-role-head p, .dba-home .ui-role-card p, .dba-home .ui-role-foot { color: var(--gl-muted); }
+.dba-home .ui-role-card { background: var(--gl-fill); border: 0; box-shadow: inset 0 0 0 1px var(--gl-line), inset 0 1.5px 1px rgba(255, 255, 255, .14); }
+.dba-home .ui-role-card svg, .dba-home .ui-role-card strong { color: var(--gl-accent-text); }
+.dba-home .ui-role-card:is(:hover, :focus-visible) { background: var(--gl-fill-hover, var(--gl-fill)); box-shadow: var(--gl-rim-hover); }
