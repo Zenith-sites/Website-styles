@@ -1626,7 +1626,72 @@
     scan();
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); }
+  /* ---- 18. Hero showcase: live property cards + a live count (desktop) ----------------------------------------------------------
+     config: showcase: { section, title, card, photo, area, project, name, price, stage, open, max, status, live, chips: [text...] }
+     Reads the first <max> real cards of the list (the default "Featured" order) ONCE and draws compact glass rows in the hero, so the first
+     screen shows what the site sells without reading. A row opens the real property dialog (it clicks the real card's photo button); if the
+     list has changed by then, it scrolls to the list instead. The headline number ("11 properties live") comes from the list's own status line
+     ("1-7 of 11"), never typed in; the chips are plain labels from the config. Nothing React owns is moved. */
+  function showcaseFeature() {
+    var C = cfg.showcase; if (!C) return;
+    var hero = document.querySelector(C.section || '.zen-hero'); if (!hero || hero.querySelector('.ui-hshow')) return;
+    function txt(root, sel) { var e = sel && root.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function find(key) {
+      var cs = document.querySelectorAll(C.card || '.dba-property'), i;
+      for (i = 0; i < cs.length; i++) if (txt(cs[i], C.project) + '|' + txt(cs[i], C.name) === key) return cs[i];
+      return null;
+    }
+    function build() {
+      if (hero.querySelector('.ui-hshow')) return true;
+      var cards = document.querySelectorAll(C.card || '.dba-property'), rows = [], i, c, im;
+      for (i = 0; i < cards.length && rows.length < (C.max || 3); i++) {
+        c = cards[i]; im = c.querySelector(C.photo || 'img');
+        if (!im || !(im.currentSrc || im.getAttribute('src'))) continue;
+        rows.push({ src: im.currentSrc || im.getAttribute('src'), area: txt(c, C.area), project: txt(c, C.project), name: txt(c, C.name), price: txt(c, C.price), stage: txt(c, C.stage) });
+      }
+      if (!rows.length) return false;
+      var box = el('aside', 'ui-hshow'); box.setAttribute('aria-label', C.title || 'Featured properties');
+      var head = el('div', 'ui-hshow-head'), st = document.querySelector(C.status || ''), m = st && /\bof\s+([\d,]+)/i.exec(st.textContent);
+      if (m && C.live) { head.appendChild(el('span', 'ui-hshow-dot')); head.appendChild(el('b', '', m[1])); head.appendChild(el('span', '', ' ' + C.live)); }
+      else head.appendChild(el('span', '', C.title || 'Featured now'));
+      box.appendChild(head);
+      rows.forEach(function (r) {
+        var b = el('button', 'ui-hshow-row'); b.type = 'button';
+        b.setAttribute('aria-label', 'View ' + (r.name || r.project) + ', ' + r.price + (r.area ? ', ' + r.area : ''));
+        var ph = el('span', 'ui-hshow-ph'), img = document.createElement('img'); img.src = r.src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false; ph.appendChild(img);
+        if (r.stage) ph.appendChild(el('i', '', r.stage));
+        var tx = el('span', 'ui-hshow-tx');
+        tx.appendChild(el('strong', '', r.price)); tx.appendChild(el('span', 'ui-hshow-nm', r.project || r.name));
+        tx.appendChild(el('span', 'ui-hshow-ar', [r.name, r.area].filter(Boolean).join(' · ')));
+        b.appendChild(ph); b.appendChild(tx);
+        b.addEventListener('click', function () {
+          var real = find(r.project + '|' + r.name), btn = real && real.querySelector(C.open || '.dba-open-photo');
+          if (btn) btn.click(); else { var t = document.querySelector('#properties'); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }
+        });
+        box.appendChild(b);
+      });
+      if (C.chips && C.chips.length) { var ch = el('div', 'ui-hshow-chips'); C.chips.forEach(function (t) { ch.appendChild(el('span', '', t)); }); box.appendChild(ch); }
+      hero.appendChild(box);
+      return true;
+    }
+    if (!build()) { var tries = 0, iv = setInterval(function () { if (build() || ++tries > 20) clearInterval(iv); }, 400); }
+  }
+
+  /* ---- 19. Empty-state shortcut ------------------------------------------------------------------------------------------------
+     config: emptyCta: { sel: '.dba-opportunities > .dba-empty', label: 'Become a partner', href: '#pathways' }
+     An empty list ("No public partner offers...") gets a link as its next sibling, so the dead end points somewhere useful. */
+  function emptyCtaFeature() {
+    var E = cfg.emptyCta; if (!E || !E.sel) return;
+    function add() {
+      var e = document.querySelector(E.sel); if (!e || e.__uiCta || !e.parentNode) return;
+      e.__uiCta = true; var a = document.createElement('a'); a.className = 'ui-empty-cta'; a.href = E.href || '#'; a.textContent = E.label || 'Learn more';
+      e.insertAdjacentElement('afterend', a);
+    }
+    add(); setTimeout(add, 1200);
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();

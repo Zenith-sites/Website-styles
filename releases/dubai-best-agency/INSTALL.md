@@ -200,3 +200,11 @@
 ## دور بیست‌وچهارم، ادامه (بسته‌ی ۱.۸.۴): حذف برچسب «ZENITH GROUP · DUBAI» از هیرو
 
 - فقط `dba-overrides.css` (بلوک ۳۲): `html .dba-home .zen-hero .zen-kicker { display: none }`. Markup دست‌نخورده؛ اگه تیم خواست کامل حذف کنه، `<div class="zen-kicker">` داخل هیرو رو پاک کنه.
+
+## دور بیست‌وپنجم (بسته‌ی ۱.۹.۰): ویترین هیرو + سکشن‌های موبایل
+
+- فایل‌های تغییرکرده: `dba-site-ui.js` (قابلیت‌های ۱۸ `showcaseFeature` و ۱۹ `emptyCtaFeature`)، `dba-site-config.js` (کلیدهای `showcase` و `emptyCta`)، `option-b-glass/dba-glass.css` (بخش ۲۲).
+- **ویترین هیرو (دسکتاپ ≥۱۱۸۰×۷۶۰):** سه ملک اول لیست + «N properties live» (N از خط وضعیت لیست). سلکتورهای وابسته: `.dba-property`, `.dba-photo img`, `.dba-area`, `.dba-project`, `.dba-list-name`, `.dba-price`, `.dba-stage`, `.dba-open-photo`, `.dba-sort [role=status]`. خاموش‌کردن: حذف کلید `showcase`.
+- **موبایل:** برچسب شماره‌دار بالای عنوان‌ها (CSS)، حالت خالی Offers + لینک «Become a partner» (کلید `emptyCta`؛ سلکتور `.dba-opportunities > .dba-empty`)، کارت اول Join پررنگ.
+- بعد از نصب: هیرو در ۱۴۴۰×۹۰۰ و ۱۳۶۶×۷۶۸ (پنل ملک‌ها دیده می‌شه، با کلیک دیالوگ باز می‌شه)؛ موبایل ۳۹۰: پنج سکشن با برچسب «۰۱ … ۰۵».
+- پیشنهاد متن (عنوان هیرو، دو دکمه، About) فقط پیشنهاده؛ جزئیات در CHANGES مورد ۴۶.

@@ -3,7 +3,7 @@
   "theme": "dark",
   "dev": "desktop",
   "name": "nav link",
-  "worst": 15.34,
+  "worst": 15.3,
   "need": 4.5,
   "ok": true
  },
@@ -18,16 +18,8 @@
  {
   "theme": "dark",
   "dev": "desktop",
-  "name": "hero kicker",
-  "worst": 5.18,
-  "need": 4.5,
-  "ok": true
- },
- {
-  "theme": "dark",
-  "dev": "desktop",
   "name": "hero purpose line",
-  "worst": 7.47,
+  "worst": 10.95,
   "need": 4.5,
   "ok": true
  },
@@ -43,7 +35,7 @@
   "theme": "dark",
   "dev": "desktop",
   "name": "hero quick pill",
-  "worst": 10.76,
+  "worst": 10.91,
   "need": 4.5,
   "ok": true
  },
@@ -51,7 +43,7 @@
   "theme": "dark",
   "dev": "desktop",
   "name": "hero title",
-  "worst": 8.18,
+  "worst": 7.42,
   "need": 3,
   "ok": true
  },
@@ -186,6 +178,62 @@
  {
   "theme": "dark",
   "dev": "desktop",
+  "name": "showcase count",
+  "worst": 6.56,
+  "need": 3,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "dev": "desktop",
+  "name": "showcase price",
+  "worst": 11.8,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "dev": "desktop",
+  "name": "showcase name",
+  "worst": 5.88,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "dev": "desktop",
+  "name": "showcase area (muted)",
+  "worst": 4.39,
+  "need": 4.5,
+  "ok": false
+ },
+ {
+  "theme": "dark",
+  "dev": "desktop",
+  "name": "showcase chip",
+  "worst": 5.66,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "dev": "desktop",
+  "name": "join primary button",
+  "worst": 8.21,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "dev": "desktop",
+  "name": "join other link",
+  "worst": 8.67,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "dev": "desktop",
   "name": "about title",
   "worst": 11.13,
   "need": 3,
@@ -218,16 +266,8 @@
  {
   "theme": "dark",
   "dev": "phone",
-  "name": "hero kicker",
-  "worst": 4.79,
-  "need": 4.5,
-  "ok": true
- },
- {
-  "theme": "dark",
-  "dev": "phone",
   "name": "hero title",
-  "worst": 5.04,
+  "worst": 4.67,
   "need": 3,
   "ok": true
  },
@@ -243,7 +283,7 @@
   "theme": "dark",
   "dev": "phone",
   "name": "section title",
-  "worst": 10.99,
+  "worst": 10.72,
   "need": 3,
   "ok": true
  },
@@ -251,7 +291,7 @@
   "theme": "dark",
   "dev": "phone",
   "name": "switch selected",
-  "worst": 4.67,
+  "worst": 4.62,
   "need": 4.5,
   "ok": true
  },
@@ -259,7 +299,7 @@
   "theme": "dark",
   "dev": "phone",
   "name": "filter label",
-  "worst": 4.8,
+  "worst": 6.8,
   "need": 4.5,
   "ok": true
  },
@@ -267,7 +307,7 @@
   "theme": "dark",
   "dev": "phone",
   "name": "chip",
-  "worst": 7.86,
+  "worst": 7.16,
   "need": 4.5,
   "ok": true
  },
@@ -307,7 +347,7 @@
   "theme": "dark",
   "dev": "phone",
   "name": "partner title",
-  "worst": 12.87,
+  "worst": 12.05,
   "need": 3,
   "ok": true
  },
@@ -315,7 +355,7 @@
   "theme": "dark",
   "dev": "phone",
   "name": "partner lead (muted)",
-  "worst": 8.28,
+  "worst": 7.74,
   "need": 4.5,
   "ok": true
  },
@@ -323,7 +363,7 @@
   "theme": "dark",
   "dev": "phone",
   "name": "paths title",
-  "worst": 11.59,
+  "worst": 10.17,
   "need": 3,
   "ok": true
  },
@@ -331,7 +371,7 @@
   "theme": "dark",
   "dev": "phone",
   "name": "paths lead (muted)",
-  "worst": 8.13,
+  "worst": 7.23,
   "need": 4.5,
   "ok": true
  },
@@ -339,41 +379,57 @@
   "theme": "dark",
   "dev": "phone",
   "name": "path card text (muted)",
-  "worst": 8.75,
+  "worst": 6.26,
   "need": 4.5,
   "ok": true
  },
  {
   "theme": "dark",
   "dev": "phone",
-  "name": "about title",
-  "worst": 12.43,
-  "need": 3,
+  "name": "empty shortcut",
+  "worst": 5.89,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "dark",
+  "dev": "phone",
+  "name": "join primary button",
+  "worst": 1.15,
+  "need": 4.5,
+  "ok": false
+ },
+ {
+  "theme": "dark",
+  "dev": "phone",
+  "name": "join other link",
+  "worst": 10.08,
+  "need": 4.5,
   "ok": true
  },
  {
   "theme": "dark",
   "dev": "phone",
   "name": "about text",
-  "worst": 5.82,
+  "worst": 6.17,
   "need": 4.5,
-  "ok": true
- },
- {
-  "theme": "dark",
-  "dev": "phone",
-  "name": "member title",
-  "worst": 6.33,
-  "need": 3,
   "ok": true
  },
  {
   "theme": "dark",
   "dev": "phone",
   "name": "member text (muted)",
-  "worst": 6.25,
+  "worst": 6.84,
   "need": 4.5,
   "ok": true
+ },
+ {
+  "theme": "dark",
+  "dev": "phone",
+  "name": "member button",
+  "worst": 1.14,
+  "need": 4.5,
+  "ok": false
  },
  {
   "theme": "light",
@@ -394,16 +450,8 @@
  {
   "theme": "light",
   "dev": "desktop",
-  "name": "hero kicker",
-  "worst": 6.4,
-  "need": 4.5,
-  "ok": true
- },
- {
-  "theme": "light",
-  "dev": "desktop",
   "name": "hero purpose line",
-  "worst": 8.11,
+  "worst": 7.51,
   "need": 4.5,
   "ok": true
  },
@@ -419,7 +467,7 @@
   "theme": "light",
   "dev": "desktop",
   "name": "hero quick pill",
-  "worst": 10.46,
+  "worst": 10.56,
   "need": 4.5,
   "ok": true
  },
@@ -427,7 +475,7 @@
   "theme": "light",
   "dev": "desktop",
   "name": "hero title",
-  "worst": 14.92,
+  "worst": 14.58,
   "need": 3,
   "ok": true
  },
@@ -562,6 +610,62 @@
  {
   "theme": "light",
   "dev": "desktop",
+  "name": "showcase count",
+  "worst": 15.41,
+  "need": 3,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "dev": "desktop",
+  "name": "showcase price",
+  "worst": 13.38,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "dev": "desktop",
+  "name": "showcase name",
+  "worst": 12.26,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "dev": "desktop",
+  "name": "showcase area (muted)",
+  "worst": 7.91,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "dev": "desktop",
+  "name": "showcase chip",
+  "worst": 12.35,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "dev": "desktop",
+  "name": "join primary button",
+  "worst": 6.67,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "dev": "desktop",
+  "name": "join other link",
+  "worst": 6.66,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "dev": "desktop",
   "name": "about title",
   "worst": 10.34,
   "need": 3,
@@ -594,16 +698,8 @@
  {
   "theme": "light",
   "dev": "phone",
-  "name": "hero kicker",
-  "worst": 4.8,
-  "need": 4.5,
-  "ok": true
- },
- {
-  "theme": "light",
-  "dev": "phone",
   "name": "hero title",
-  "worst": 11.07,
+  "worst": 11.17,
   "need": 3,
   "ok": true
  },
@@ -619,7 +715,7 @@
   "theme": "light",
   "dev": "phone",
   "name": "section title",
-  "worst": 12.39,
+  "worst": 11.93,
   "need": 3,
   "ok": true
  },
@@ -627,7 +723,7 @@
   "theme": "light",
   "dev": "phone",
   "name": "switch selected",
-  "worst": 15.18,
+  "worst": 15.15,
   "need": 4.5,
   "ok": true
  },
@@ -635,7 +731,7 @@
   "theme": "light",
   "dev": "phone",
   "name": "filter label",
-  "worst": 13.69,
+  "worst": 14.35,
   "need": 4.5,
   "ok": true
  },
@@ -643,7 +739,7 @@
   "theme": "light",
   "dev": "phone",
   "name": "chip",
-  "worst": 10.7,
+  "worst": 10.38,
   "need": 4.5,
   "ok": true
  },
@@ -683,7 +779,7 @@
   "theme": "light",
   "dev": "phone",
   "name": "partner title",
-  "worst": 11.18,
+  "worst": 10.78,
   "need": 3,
   "ok": true
  },
@@ -691,7 +787,7 @@
   "theme": "light",
   "dev": "phone",
   "name": "partner lead (muted)",
-  "worst": 6.55,
+  "worst": 6.44,
   "need": 4.5,
   "ok": true
  },
@@ -699,7 +795,7 @@
   "theme": "light",
   "dev": "phone",
   "name": "paths title",
-  "worst": 11.73,
+  "worst": 11.19,
   "need": 3,
   "ok": true
  },
@@ -707,7 +803,7 @@
   "theme": "light",
   "dev": "phone",
   "name": "paths lead (muted)",
-  "worst": 7.1,
+  "worst": 6.89,
   "need": 4.5,
   "ok": true
  },
@@ -715,39 +811,55 @@
   "theme": "light",
   "dev": "phone",
   "name": "path card text (muted)",
-  "worst": 10.41,
+  "worst": 10,
   "need": 4.5,
   "ok": true
  },
  {
   "theme": "light",
   "dev": "phone",
-  "name": "about title",
-  "worst": 12.5,
-  "need": 3,
+  "name": "empty shortcut",
+  "worst": 8.82,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "dev": "phone",
+  "name": "join primary button",
+  "worst": 14.81,
+  "need": 4.5,
+  "ok": true
+ },
+ {
+  "theme": "light",
+  "dev": "phone",
+  "name": "join other link",
+  "worst": 6.85,
+  "need": 4.5,
   "ok": true
  },
  {
   "theme": "light",
   "dev": "phone",
   "name": "about text",
-  "worst": 14.34,
+  "worst": 15.5,
   "need": 4.5,
   "ok": true
  },
  {
   "theme": "light",
   "dev": "phone",
-  "name": "member title",
-  "worst": 15.17,
-  "need": 3,
+  "name": "member text (muted)",
+  "worst": 9.61,
+  "need": 4.5,
   "ok": true
  },
  {
   "theme": "light",
   "dev": "phone",
-  "name": "member text (muted)",
-  "worst": 9.87,
+  "name": "member button",
+  "worst": 17.94,
   "need": 4.5,
   "ok": true
  }

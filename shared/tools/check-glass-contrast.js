@@ -19,6 +19,8 @@ const TARGETS = [
   ['card meta (muted)', '.dba-property .dba-property-meta'], ['card facts (muted)', '.dba-property .dba-facts'], ['card payment', '.dba-property .dba-payment'],
   ['partner title', '.dba-opportunities h2'], ['partner lead (muted)', '.dba-opportunities .dba-section-title p'], ['empty text', '.dba-empty'],
   ['paths title', '.dba-partners h2'], ['paths lead (muted)', '.dba-partners .dba-section-title p'], ['path card title', '.dba-paths a h3'], ['path card text (muted)', '.dba-paths a p'],
+  ['showcase count', '.ui-hshow-head'], ['showcase price', '.ui-hshow-tx strong'], ['showcase name', '.ui-hshow-nm'], ['showcase area (muted)', '.ui-hshow-ar'], ['showcase chip', '.ui-hshow-chips span'],
+  ['empty shortcut', '.ui-empty-cta'], ['join primary button', '.dba-paths a:first-child strong'], ['join other link', '.dba-paths a:not(:first-child) strong'],
   ['about title', '.dba-about h2'], ['about text', '.dba-about p'], ['member title', '.dba-member h2'], ['member text (muted)', '.dba-member p'], ['member button', '.dba-member .dba-button'],
 ];
 const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
