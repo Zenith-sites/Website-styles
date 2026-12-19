@@ -69,12 +69,12 @@
     '.ui-halo.on{opacity:1}' +
     '.ui-halo .d,.ui-halo .r{position:absolute;left:0;top:0;will-change:transform}' +
     '.ui-halo .d i{display:block;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:99px;background:var(--ui-fg,#fff);transition:transform .25s cubic-bezier(.7,0,.2,1)}' +
-    '.ui-halo .r i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:99px;border:1.5px solid var(--ui-fg,#fff);' +
-    'transition:transform .45s cubic-bezier(.2,.9,.2,1),background-color .3s,border-color .3s,width .3s,height .3s,margin .3s}' +
+    '.ui-halo .r i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:99px;border:1px solid var(--ui-fg,#fff);opacity:.5;' +
+    'transition:transform .45s cubic-bezier(.2,.9,.2,1),background-color .3s,border-color .3s,width .3s,height .3s,margin .3s,opacity .3s}' +
     '.ui-halo .r b{font:600 12px/1 system-ui,sans-serif;letter-spacing:.06em;color:var(--ui-label-fg,#fff);opacity:0;transform:scale(.6);transition:opacity .2s,transform .35s cubic-bezier(.2,.9,.2,1)}' +
-    '.ui-halo.link .r i{transform:scale(1.45);background:rgba(255,255,255,.14);border-width:1px}' +
+    '.ui-halo.link .r i{transform:scale(1.3);background:rgba(255,255,255,.07);border-width:1px;opacity:.65}' +
     '.ui-halo.link .d i{transform:scale(.8)}' +                                   /* the centre dot stays (4px) while the ring blooms around it */
-    '.ui-halo.label .r i{width:76px;height:76px;margin:-38px 0 0 -38px;transform:none;background:var(--ui-label-bg,#0b2434);border-color:transparent}' +
+    '.ui-halo.label .r i{width:76px;height:76px;margin:-38px 0 0 -38px;transform:none;background:var(--ui-label-bg,#0b2434);border-color:transparent;opacity:1}' +
     '.ui-halo.label{mix-blend-mode:normal}' +
     '.ui-halo.label .d i{transform:scale(0)}' +
     '.ui-halo.label .r b{opacity:1;transform:none}' +
@@ -285,7 +285,7 @@
       html.classList.toggle('ui-cursor-on', started && !off);
     }
     function tick() {
-      rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;
+      rx += (mx - rx) * 0.26; ry += (my - ry) * 0.26;
       dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
       ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
       loop = (Math.abs(mx - rx) > 0.1 || Math.abs(my - ry) > 0.1) ? requestAnimationFrame(tick) : 0;
