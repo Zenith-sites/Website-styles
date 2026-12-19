@@ -1100,7 +1100,7 @@ html.ui-menu-lock { overflow: hidden; }
   }
   .dba-home .dba-market.ui-view-on .dba-card-body > .dba-card-base > * , .dba-home .dba-market.ui-view-on .dba-card-body > .dba-card-base::before, .dba-home .dba-market.ui-view-on .dba-card-body > .dba-card-base::after { display: none; }
   .dba-home .dba-market.ui-view-on .dba-property:has(.dba-card-base:focus-visible) { outline: 2px solid var(--dba-gold-deep, #a8802d); outline-offset: 2px; }
-  .dba-home .dba-market.ui-view-on .dba-photo :is(.dba-gallery-controls, .ui-gal-bar, .dba-publisher), .dba-home .dba-market.ui-view-on .ui-pin { display: none; }
+  .dba-home .dba-market.ui-view-on .dba-cards .dba-photo :is(.dba-gallery-controls, .ui-gal-bar, .dba-publisher), .dba-home .dba-market.ui-view-on .ui-pin { display: none; }
   .dba-home .dba-market.ui-view-on .dba-property-meta a { text-decoration: none; }
   html .dba-home .dba-market.ui-view-on .dba-photo > .dba-importance { display: none; }      /* the 4 rank plaques stay in the listing dialog (they need ~30px of row; tiles/rows are too small) */
   html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market.ui-view-on .dba-property .dba-photo { overflow: hidden; }
@@ -1267,4 +1267,20 @@ html .dba-home :is(.dba-dialog .dba-close, .ui-x, .ui-fs-x, .dba-pages button[ar
   html .dba-home .dba-market.ui-fs-on .dba-sort { column-gap: 6px; }
   html .dba-home .dba-market.ui-fs-on .dba-sort > .ui-view button { width: 34px; }
   html .dba-home .dba-market.ui-fs-on .dba-chips button { font-size: 13px; padding: 0 4px; }
+}
+
+/* ---- 27. Listing dialog: photo wrapper (round 20 fix) ----------------------------------------------------------------------------------
+   Why: the live site now puts the dialog photo inside `span.dba-photo` (with the gallery arrows) instead of a bare `article > img`, so blocks 20/21 (which
+   target `article > img`) no longer matched, and the card rules `.dba-market .dba-photo {...}` (and the phone Grid view: `position:absolute; inset:0; height:100%`)
+   leaked into the dialog: desktop = a 360x212 strip with the portrait photo letterboxed (`contain`) and an empty column below; phone = the photo covered
+   the whole dialog and hid the details. Fix = the same layout, aimed at the wrapper, with enough specificity to beat the card rules. ------------------ */
+html .dba-home .dba-market .dba-dialog article > .dba-photo {
+  position: relative; inset: auto; display: block; width: 100%; max-width: none; min-width: 0; height: min(24svh, 190px); min-height: 0; aspect-ratio: auto; flex: none; align-self: auto;
+  contain: none; border-radius: 0; overflow: hidden; margin: 0;
+}
+html .dba-home .dba-market .dba-dialog article > .dba-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1; }
+html .dba-home .dba-market .dba-dialog article > div { position: relative; z-index: 1; height: auto; }
+@media (min-width: 760px) and (min-height: 600px) {
+  html .dba-home .dba-market .dba-dialog article > .dba-photo { grid-column: 1; grid-row: 1; height: 100%; }
+  html .dba-home .dba-market .dba-dialog article > div { height: 100%; }
 }
