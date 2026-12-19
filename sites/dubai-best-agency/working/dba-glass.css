@@ -618,7 +618,7 @@ html.gl-lite .dba-home dialog.ui-role { -webkit-backdrop-filter: none; backdrop-
        Needs room: shown from 1180px wide and 760px tall; below that the hero keeps its approved calm look. One blur layer only.
    (b) phones: every section gets a small numbered label  above a bigger heading, so the eye can tell where a section starts
        (CSS counter + ::before, no markup); the empty "Partner offers" state is a slim row with a shortcut; the first "Join" path is the primary one. */
-.dba-home .ui-hshow, .dba-home .ui-empty-cta { display: none; }
+.dba-home .ui-hshow, .dba-home .ui-hchip, .dba-home .ui-empty-cta { display: none; }
 @media (min-width: 921px) { html .dba-home :is(.zen-hero-copy, .ui-hsearch) { grid-column: 1; } }   /* the showcase shares row 1: pin the other items to column 1 so auto-placement never opens a second column */
 @media (min-width: 1180px) and (min-height: 760px) {
   .dba-home .ui-hshow {
@@ -628,6 +628,7 @@ html.gl-lite .dba-home dialog.ui-role { -webkit-backdrop-filter: none; backdrop-
     background-color: var(--ui-hs-bg); background-image: var(--gl-under), var(--gl-spec); -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet); box-shadow: var(--gl-rim);
   }
   :root[data-theme="light"] .dba-home .ui-hshow { --ui-hs-bg: rgba(255, 255, 255, .72); --ui-hs-muted: var(--gl-muted); }
+  .dba-home .ui-hshow-list { display: flex; flex-direction: column; gap: 4px; }
   .dba-home .ui-hshow-head { display: flex; align-items: center; gap: 6px; padding: 4px 8px 8px; font: 600 13px/1 var(--dba-font-sans); color: var(--ui-hs-muted); }
   .dba-home .ui-hshow-head b { font: 700 22px/1 var(--dba-font-sans); color: var(--gl-text); letter-spacing: -.02em; }
   .dba-home .ui-hshow-dot { width: 8px; height: 8px; margin-right: 2px; border-radius: 50%; background: #34d27b; box-shadow: 0 0 0 0 rgba(52, 210, 123, .6); }
@@ -692,5 +693,49 @@ html.gl-lite .dba-home .ui-hshow { -webkit-backdrop-filter: none; backdrop-filte
   }
   .dba-home .dba-paths a:first-child strong svg { color: var(--gl-accent-ink); }
   .dba-home .dba-paths a:not(:first-child) p { font-size: 14px; }
+}
+
+/* ---- 23. Showcase on tablets and phones (round 26) --------------------------------------------------------------------------------------
+   Phones (<= 700px): the approved calm hero stays; only a one-line live chip ("* 11 properties live") sits at the top of the title sheet.
+   Tablets: the same listings as a horizontal row of three small cards under the title sheet (one glass panel, one blur layer):
+     - portrait / narrow (701-920px wide) when the window is at least 700px tall;
+     - 921-1179px wide only when it is at least 920px tall (e.g. iPad Pro portrait); on a 1024x768 screen there is no room, so it stays hidden.
+   Shared look with the desktop panel: --ui-hs-bg / --ui-hs-muted per theme. */
+@media (max-width: 700px) {
+  .dba-home .ui-hchip { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 6px 12px 6px 10px; border-radius: 99px; font: 600 12.5px/1 var(--dba-font-sans); color: var(--gl-text); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+  .dba-home .ui-hchip b { font: 700 14px/1 var(--dba-font-sans); }
+  :root[data-theme="dark"] .dba-home .ui-hchip { background: rgba(8, 14, 30, .62); color: #fff; }
+  :root[data-theme="light"] .dba-home .ui-hchip { background: rgba(255, 255, 255, .78); color: #0c1a2a; }
+}
+@media (min-width: 701px) and (max-width: 920px) and (min-height: 700px), (min-width: 921px) and (max-width: 1179px) and (min-height: 920px) {
+  .dba-home .ui-hshow {
+    --ui-hs-bg: rgba(14, 20, 36, .7); --ui-hs-muted: #d5dcea;
+    display: block; position: relative; z-index: 1; grid-column: 1; grid-row: 2; width: 100%; margin: 16px 0 clamp(16px, 3svh, 32px); padding: 12px; border-radius: 26px; box-sizing: border-box; color: var(--gl-text);
+    background-color: var(--ui-hs-bg); background-image: var(--gl-under), var(--gl-spec); -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet); box-shadow: var(--gl-rim);
+  }
+  .dba-home .zen-hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }   /* row 1: title sheet, row 2: the strip */
+  .dba-home .zen-hero-copy { grid-column: 1; grid-row: 1; align-self: center; }
+  :root[data-theme="light"] .dba-home .ui-hshow { --ui-hs-bg: rgba(255, 255, 255, .72); --ui-hs-muted: var(--gl-muted); }
+  .dba-home .ui-hshow-head { display: flex; align-items: center; gap: 6px; padding: 2px 8px 10px; font: 600 13px/1 var(--dba-font-sans); color: var(--ui-hs-muted); }
+  .dba-home .ui-hshow-head b { font: 700 20px/1 var(--dba-font-sans); color: var(--gl-text); }
+  .dba-home .ui-hshow-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d27b; }
+  .dba-home .ui-hshow-list { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -4px; padding: 0 4px 2px; }
+  .dba-home .ui-hshow-list::-webkit-scrollbar { display: none; }
+  .dba-home .ui-hshow-row { flex: 1 0 min(210px, 62%); max-width: 300px; display: grid; gap: 10px; padding: 8px; border: 0; border-radius: 18px; text-align: left; cursor: pointer; scroll-snap-align: start; background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); color: inherit; font: inherit; }
+  .dba-home .ui-hshow-row:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 1px; }
+  .dba-home .ui-hshow-ph { position: relative; display: block; height: 112px; border-radius: 12px; overflow: hidden; background: var(--gl-fill); }
+  .dba-home .ui-hshow-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .dba-home .ui-hshow-ph i { position: absolute; left: 6px; top: 6px; max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 7px; border-radius: 6px; font: 600 10.5px/1 var(--dba-font-sans); font-style: normal; background: rgba(255, 255, 255, .92); color: #10243a; }
+  .dba-home .ui-hshow-tx { display: grid; gap: 3px; min-width: 0; padding: 0 4px 4px; }
+  .dba-home .ui-hshow-tx strong { font: 700 15px/1.2 var(--dba-font-sans); color: var(--gl-text); }
+  .dba-home .ui-hshow-nm { font: 600 13px/1.25 var(--dba-font-sans); color: var(--gl-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dba-home .ui-hshow-ar { font: 400 12px/1.25 var(--dba-font-sans); color: var(--ui-hs-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dba-home .ui-hshow-chips { display: none; }
+}
+html.gl-lite .dba-home .ui-hshow { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (min-width: 921px) and (max-width: 1179px) and (min-height: 920px) {
+  .dba-home .zen-hero { grid-template-rows: minmax(0, 1fr) auto auto; }                  /* title sheet | strip | search row */
+  .dba-home .ui-hshow { margin-bottom: 0; }
+  .dba-home .ui-hsearch { grid-row: 3; }
 }
 

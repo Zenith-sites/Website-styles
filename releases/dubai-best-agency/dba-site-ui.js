@@ -1627,7 +1627,7 @@
   }
 
   /* ---- 18. Hero showcase: live property cards + a live count (desktop) ----------------------------------------------------------
-     config: showcase: { section, title, card, photo, area, project, name, price, stage, open, max, status, live, chips: [text...] }
+     config: showcase: { section, copy, title, card, photo, area, project, name, price, stage, open, max, status, live, chips: [text...] }
      Reads the first <max> real cards of the list (the default "Featured" order) ONCE and draws compact glass rows in the hero, so the first
      screen shows what the site sells without reading. A row opens the real property dialog (it clicks the real card's photo button); if the
      list has changed by then, it scrolls to the list instead. The headline number ("11 properties live") comes from the list's own status line
@@ -1656,6 +1656,7 @@
       if (m && C.live) { head.appendChild(el('span', 'ui-hshow-dot')); head.appendChild(el('b', '', m[1])); head.appendChild(el('span', '', ' ' + C.live)); }
       else head.appendChild(el('span', '', C.title || 'Featured now'));
       box.appendChild(head);
+      var list = el('div', 'ui-hshow-list'); box.appendChild(list);
       rows.forEach(function (r) {
         var b = el('button', 'ui-hshow-row'); b.type = 'button';
         b.setAttribute('aria-label', 'View ' + (r.name || r.project) + ', ' + r.price + (r.area ? ', ' + r.area : ''));
@@ -1669,10 +1670,15 @@
           var real = find(r.project + '|' + r.name), btn = real && real.querySelector(C.open || '.dba-open-photo');
           if (btn) btn.click(); else { var t = document.querySelector('#properties'); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }
         });
-        box.appendChild(b);
+        list.appendChild(b);
       });
       if (C.chips && C.chips.length) { var ch = el('div', 'ui-hshow-chips'); C.chips.forEach(function (t) { ch.appendChild(el('span', '', t)); }); box.appendChild(ch); }
       hero.appendChild(box);
+      var copy = hero.querySelector(C.copy || '.zen-hero-copy');            // phones: only a one-line live chip inside the title sheet (CSS shows it <= 700px)
+      if (copy && m && C.live && !copy.querySelector('.ui-hchip')) {
+        var chip = el('div', 'ui-hchip'); chip.appendChild(el('span', 'ui-hshow-dot')); chip.appendChild(el('b', '', m[1])); chip.appendChild(el('span', '', ' ' + C.live));
+        copy.insertBefore(chip, copy.firstChild);
+      }
       return true;
     }
     if (!build()) { var tries = 0, iv = setInterval(function () { if (build() || ++tries > 20) clearInterval(iv); }, 400); }
