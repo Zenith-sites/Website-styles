@@ -23,6 +23,7 @@
  * 10. Phone menu (only when configured) header = brand + menu button; the site's own nav becomes a panel under the header.
  * 11. Phone view toggle (only when configured) Grid (image tiles) / List (thumbnail rows) switch for the property list; the choice is remembered.
  * 12. Phone tab bar (only when configured) floating bottom bar that jumps to the page sections, with scroll-spy.
+ * 17. Dialog actions (only when configured) listings without a map link get a "Find on map" search button so every dialog has the same actions.
  * 15. Hero (only when configured) purpose line + floating search that drives the real filter bar.
  * 16. Role chooser (only when configured) a CTA opens a themed dialog: "who are you?" -> one card per audience.
  * 14. Photo backdrop (only when configured) a blurred copy of a photo behind a letter-boxed (object-fit: contain) photo: sets --ui-photo on the
@@ -1596,7 +1597,36 @@
     });
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); }
+  /* ---- 17. Dialog actions: every listing gets the same two buttons -------------------------------------------------------------
+     config: dialogActions: { dialog: '.dba-dialog', info: 'article > div', title: 'h2', area: '.dba-area', button: 'a.dba-button', mapRe: 'map|location',
+                              fallbackMap: { label: 'Find on map', hint: '...', city: 'Dubai' } }
+     Some listings carry a "View location map" link and some do not (the site only renders it when the project has one). When it is missing, a
+     "Find on map" button is ADDED in the same place: a Google Maps SEARCH for "<title> <area> <city>" (not a verified pin - the label and tooltip say so).
+     It is added next to the existing buttons (nothing is moved or removed, so React's own nodes stay untouched). Delete fallbackMap to turn it off. */
+  function dialogActionsFeature() {
+    var D = cfg.dialogActions; if (!D || !D.fallbackMap || !window.MutationObserver) return;
+    var F = D.fallbackMap, mapRe = new RegExp(D.mapRe || 'map|location', 'i'), queued = false;
+    function fix(dlg) {
+      var info = dlg.querySelector(D.info || 'article > div'); if (!info || info.getAttribute('data-ui-actions')) return;
+      var btns = info.querySelectorAll(D.button || 'a.dba-button'); if (!btns.length) return;      // not rendered yet
+      info.setAttribute('data-ui-actions', '1');
+      var i, has = false; for (i = 0; i < btns.length; i++) if (mapRe.test(btns[i].textContent)) has = true;
+      if (has) return;
+      var h = dlg.querySelector(D.title || 'h2'), a = dlg.querySelector(D.area || '.dba-area');
+      var at = a ? a.textContent.trim() : '', city = F.city && at.toLowerCase().indexOf(F.city.toLowerCase()) < 0 ? F.city : '';
+      var q = [h && h.textContent.trim(), at, city].filter(Boolean).join(', '); if (!q) return;
+      var n = btns[0].cloneNode(true); n.classList.add('ui-derived');
+      n.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); n.target = '_blank'; n.rel = 'noopener';
+      n.title = F.hint || 'Searches the project name on Google Maps'; n.removeAttribute('data-ui-hover');
+      var sp = n.querySelector('span'); if (sp) sp.textContent = F.label || 'Find on map'; else { var tn = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), t; while ((t = tn.nextNode())) { if (t.nodeValue.trim()) { t.nodeValue = F.label || 'Find on map'; break; } } }
+      btns[0].parentNode.insertBefore(n, btns[0]);
+    }
+    function scan() { queued = false; var ds = document.querySelectorAll(D.dialog || '.dba-dialog'), i; for (i = 0; i < ds.length; i++) fix(ds[i]); }
+    new MutationObserver(function () { if (!queued) { queued = true; requestAnimationFrame(scan); } }).observe(document.body, { childList: true, subtree: true });
+    scan();
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();

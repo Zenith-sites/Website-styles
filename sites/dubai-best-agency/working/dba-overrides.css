@@ -1342,3 +1342,31 @@ html .dba-home .dba-market .dba-dialog article > div { position: relative; z-ind
   .dba-home .ui-role-card strong { margin-top: 2px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .dba-home dialog.ui-role[open], .dba-home dialog.ui-role::backdrop { animation: none; } .dba-home .ui-role-card { transition: none; } }
+
+/* ---- 30. Listing dialog: one predictable action row (round 23) -------------------------------------------------------------------------------
+   Why: the buttons ("View location map", "View project presentation") each had `margin-top:auto` (block 20), so the gap above/between them depended on how much
+   text the listing had: 13px, 23px, 90px, 118px - or 0 (glued together) when the details were long. And listings without a map link showed a single button.
+   Now: everything else in the details column is full-width, the buttons form ONE row (they wrap onto a second row only if the column is too narrow) with a fixed
+   18px gap above and 10px between, always at the end of the content. A missing location button is replaced by "Find on map" (site-ui.js feature 17). */
+html .dba-home .dba-market .dba-dialog article > div { display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; column-gap: 10px; row-gap: 0; }
+html .dba-home .dba-market .dba-dialog article > div > :not(.dba-button) { flex: 0 0 100%; min-width: 0; }
+html .dba-home .dba-market .dba-dialog article > div > .dba-button { flex: 0 0 auto; align-self: flex-start; margin: 18px 0 0; min-height: 44px; }
+html .dba-home .dba-market .dba-dialog article > div > .dba-button + .dba-button { margin-top: 18px; }
+html .dba-home .dba-market .dba-dialog article > div { padding-bottom: 24px; }
+@media (max-width: 759px), (max-height: 599px) {
+  html .dba-home .dba-market .dba-dialog article > div > .dba-button { margin-top: 14px; }
+  html .dba-home .dba-market .dba-dialog article > div > .dba-button + .dba-button { margin-top: 14px; }
+}
+
+/* the close (X) is a bare icon over the details column: once the text scrolls under it, fade the top 56px of the column (Chromium: scroll-driven, nothing happens
+   at rest; other browsers simply keep the plain scroll) */
+@property --ui-topfade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes ui-topfade { from { --ui-topfade: 0px; } to { --ui-topfade: 56px; } }
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 760px) and (min-height: 600px) {
+    html .dba-home .dba-market .dba-dialog article > div {
+      animation: ui-topfade linear both; animation-timeline: scroll(self); animation-range: 0 40px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--ui-topfade)); mask-image: linear-gradient(to bottom, transparent 0, #000 var(--ui-topfade));
+    }
+  }
+}
