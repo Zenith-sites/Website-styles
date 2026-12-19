@@ -1370,3 +1370,12 @@ html .dba-home .dba-market .dba-dialog article > div { padding-bottom: 24px; }
     }
   }
 }
+
+/* ---- 31. Desktop hero: the title size follows the viewport HEIGHT as well as the width (round 24) ------------------------------------------
+   Why: the title was 5vw wide-only (80px at 1600px). On a wide-but-short window (1600x685, laptops with browser toolbars, 125% scaling) the
+   600px sheet wrapped it into 4 lines, the sheet grew past the screen, the title slid under the header and the search row was pushed away.
+   Now the size is the smaller of 5vw and 9.4% of the screen height, so the first screen always holds title + purpose line + search. */
+@media (min-width: 921px) {
+  html .dba-home .zen-hero h1 { font-size: clamp(38px, min(5vw, 9.4svh), 82px); }
+}
+
