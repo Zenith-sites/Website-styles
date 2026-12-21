@@ -620,11 +620,11 @@ html.gl-lite .dba-home dialog.ui-role { -webkit-backdrop-filter: none; backdrop-
        (CSS counter + ::before, no markup); the empty "Partner offers" state is a slim row with a shortcut; the first "Join" path is the primary one. */
 .dba-home .ui-hshow, .dba-home .ui-hchip, .dba-home .ui-empty-cta { display: none; }
 @media (min-width: 921px) { html .dba-home :is(.zen-hero-copy, .ui-hsearch) { grid-column: 1; } }   /* the showcase shares row 1: pin the other items to column 1 so auto-placement never opens a second column */
-@media (min-width: 1180px) and (min-height: 760px) {
+@media (min-width: 1180px) and (min-height: 620px), (min-width: 921px) and (max-width: 1179px) and (min-height: 620px) and (max-height: 919px) {   /* round 28: also laptops / tablet landscape (1024x768) and short desktops */
   .dba-home .ui-hshow {
     --ui-hs-bg: rgba(14, 20, 36, .7); --ui-hs-muted: #d5dcea;
     display: flex; flex-direction: column; gap: 4px; grid-row: 1; grid-column: 1; justify-self: end; align-self: center; position: relative; z-index: 1;
-    width: clamp(300px, 24vw, 360px); padding: 12px; border-radius: 26px; color: var(--gl-text);
+    width: clamp(268px, 24vw, 360px); padding: 12px; border-radius: 26px; color: var(--gl-text);
     background-color: var(--ui-hs-bg); background-image: var(--gl-under), var(--gl-spec); -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet); box-shadow: var(--gl-rim);
   }
   :root[data-theme="light"] .dba-home .ui-hshow { --ui-hs-bg: rgba(255, 255, 255, .72); --ui-hs-muted: var(--gl-muted); }
@@ -801,3 +801,11 @@ html.gl-lite .dba-home .ui-hshow { -webkit-backdrop-filter: none; backdrop-filte
 /* same for tablets/desktops without hover (touch) and reduced motion, where the text-roll colour trick is off */
 @media (min-width: 701px) { .dba-home.dba-home .zen-hero .zen-explore:not(.ui-hcta) span { color: inherit; } }
 @media (min-width: 701px) and (hover: none), (min-width: 701px) and (prefers-reduced-motion: reduce) { .dba-home.dba-home .zen-hero .zen-explore:not(.ui-hcta) { color: var(--gl-text) !important; } }
+
+/* the showcase panel on short screens (round 28): fewer extras so it never grows taller than the title sheet's row */
+@media (min-width: 921px) and (max-height: 779px) {
+  .dba-home .ui-hshow-chips { display: none; }
+  .dba-home .ui-hshow-ph { width: 78px; height: 56px; }
+  .dba-home .ui-hshow-head { padding-bottom: 4px; }
+}
+@media (min-width: 921px) and (max-height: 679px) { .dba-home .ui-hshow-row:nth-of-type(n+3) { display: none; } }
