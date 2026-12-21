@@ -60,6 +60,7 @@
     '.ui-dots a{position:relative;display:flex;align-items:center;justify-content:flex-end;width:28px;height:22px;text-decoration:none;color:inherit}' +
     '.ui-dots a::before{content:"";width:6px;height:6px;border-radius:99px;background:currentColor;opacity:.45;transition:width .35s cubic-bezier(.7,0,.2,1),opacity .25s,height .35s}' +
     '.ui-dots a[aria-current="true"]::before{width:6px;height:22px;opacity:1}' +
+    'html.ui-scan .ui-ghost{display:none!important}' +
     '.ui-dots a:hover::before,.ui-dots a:focus-visible::before{opacity:1}' +
     '.ui-dots a span{position:absolute;right:20px;white-space:nowrap;font:600 12px/1 system-ui,sans-serif;letter-spacing:.04em;opacity:0;transform:translateX(6px);transition:opacity .25s,transform .35s cubic-bezier(.7,0,.2,1);pointer-events:none}' +
     '.ui-dots a:hover span,.ui-dots a:focus-visible span{opacity:1;transform:none}' +
@@ -800,32 +801,46 @@
     function bringIn(card) {
       if (cardCol(card) !== colInfo.sc) { arrange(cardCol(card)); setTimeout(function () { showCard(card); }, 700); } else showCard(card);
     }
+    var pageOf = {};                                    // project id -> list page where its card was last seen
     function focusCard(p) {
       if (!opened || mode !== 'column' || !colInfo) return;
       var card = cardFor(p);
       if (card) return bringIn(card);
-      /* the card is on another page of the list: step through the pages until it shows up (the list re-renders, the map stays open) */
+      /* the card is on another page of the list. The visitor must see ONE move, not a flip through every page: the list is hidden while
+         we look, pages are tried without waiting for animations (a React click re-renders synchronously; if the list has not changed yet we poll
+         for a short moment), the page of every project seen on the way is remembered (pageOf), and only the page that holds the card is shown. */
       var PS = (cfg.list && cfg.list.pager) || '.dba-pages button', first = document.querySelector(PS), nav = first && first.closest('nav');
       if (!nav) return;
       var nums = Array.prototype.map.call(nav.querySelectorAll('button'), function (b) { return /^\d+$/.test(b.textContent.trim()) ? +b.textContent.trim() : 0; }).filter(Boolean);
       var curB = nav.querySelector('button[aria-current]'), cur = curB ? +curB.textContent.trim() : 1;
-      var order = nums.filter(function (n) { return n !== cur; }).sort(function (a, b) { return Math.abs(a - cur) - Math.abs(b - cur) || a - b; });
+      noteCurrent(cur);
+      var known = pageOf[p.id], order = nums.filter(function (n) { return n !== cur && n !== known; }).sort(function (a, b) { return Math.abs(a - cur) - Math.abs(b - cur) || a - b; });
+      if (known && known !== cur && nums.indexOf(known) >= 0) order.unshift(known);
       if (sel) sel.removeAttribute('data-ui-selected'); sel = null; revealing = true;
+      var list = box(), pageNow = cur;
+      var hide = [list, document.querySelector((cfg.list && cfg.list.anchor) || '.dba-toolbar')].filter(Boolean);   // the cards AND the toolbar (status line + page buttons) stay hidden while we look
+      hide.forEach(function (e) { e.style.transition = 'none'; e.style.opacity = '0'; }); document.documentElement.classList.add('ui-scan');
+      function show() { document.documentElement.classList.remove('ui-scan'); hide.forEach(function (e) { e.style.transition = 'opacity .28s'; e.style.opacity = ''; }); setTimeout(function () { hide.forEach(function (e) { e.style.transition = ''; }); }, 320); }
+      function sig() { var c = box(), s = document.querySelector((cfg.list && cfg.list.status) || '.dba-sort [role="status"]'); return (s ? s.textContent.trim() : '') + '#' + (c ? itemsOf(c).map(function (it) { return it.textContent.slice(0, 40); }).join('|') : ''); }   // the status line ("7-12 of 34") changes first, ~100 ms after the click
       function go(n) {
         var nv = document.querySelector(PS), nn = nv && nv.closest('nav'), tgt = nn && Array.prototype.filter.call(nn.querySelectorAll('button'), function (b) { return b.textContent.trim() === String(n) && !b.disabled; })[0];
-        if (tgt) tgt.click(); return !!tgt;
+        if (tgt) { pageNow = n; tgt.click(); } return !!tgt;
       }
+      function finish(c) { setTimeout(function () { revealing = false; setProject(p); arrange(colInfo.sc); var cc = cardFor(p) || c; bringIn(cc); show(); }, 220); }
       (function next(i) {
-        if (!opened) { revealing = false; return; }
-        if (i >= order.length) { go(cur); setTimeout(function () { revealing = false; arrange(colInfo.sc); }, 800); return; }
+        if (!opened) { revealing = false; show(); return; }
+        if (i >= order.length) { var back = pageNow !== cur && go(cur); setTimeout(function () { noteCurrent(cur); revealing = false; arrange(colInfo.sc); show(); }, back ? 260 : 0); return; }
+        var before = sig();
         if (!go(order[i])) return next(i + 1);
-        setTimeout(function () {
-          var c = cardFor(p);
-          if (!c) return next(i + 1);
-          setTimeout(function () { revealing = false; setProject(p); arrange(colInfo.sc); var cc = cardFor(p) || c; bringIn(cc); }, 900);
-        }, 450);
+        var tries = 0;
+        (function look() {
+          var c = cardFor(p), changed = sig() !== before;
+          if (changed || tries >= 20) { if (changed) setTimeout(function () { var c2 = cardFor(p); noteCurrent(order[i]); if (c2) finish(c2); else next(i + 1); }, 30); else next(i + 1); return; }
+          tries++; setTimeout(look, 25);
+        })();
       })(0);
     }
+    function noteCurrent(n) { var c = box(); if (!c) return; itemsOf(c).forEach(function (it) { var l = locate(it); if (l) pageOf[l.id] = n; }); }
     function cleanup() {
       anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = [];
       faded.forEach(function (it) { it.removeAttribute('inert'); }); faded = [];
