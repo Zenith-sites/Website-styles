@@ -1767,6 +1767,7 @@
     hero.classList.add('ui-intro-on'); hero.setAttribute('data-intro', 'wait');
     var box = el('div', 'ui-intro'), lead = el('p', 'ui-lead'), roles = el('div', 'ui-roles'), tabs = el('div', 'ui-rtabs'), panel = el('div', 'ui-panel'), chip = el('button', 'ui-langchip');
     roles.setAttribute('role', 'group'); tabs.setAttribute('role', 'tablist'); panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-live', 'polite'); chip.type = 'button';
+    var ind = el('i', 'ui-ind'); ind.setAttribute('aria-hidden', 'true');
     box.appendChild(lead); box.appendChild(roles); box.appendChild(tabs); box.appendChild(panel); hero.appendChild(box); hero.appendChild(chip);
     box.setAttribute('data-s', 'wait'); tabs.hidden = true; panel.hidden = true;
 
@@ -1776,7 +1777,7 @@
       hero.setAttribute('lang', cur); hero.setAttribute('dir', rtl ? 'rtl' : 'ltr'); document.documentElement.setAttribute('data-ui-lang', cur);
       h1.innerHTML = tr('title'); lead.textContent = tr('lead');
       chip.innerHTML = svg('globe') + '<span>' + esc(L.name || cur) + '</span>'; chip.setAttribute('aria-label', tr('language'));
-      roles.innerHTML = ''; tabs.innerHTML = '';
+      roles.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
       (I.roles || []).forEach(function (r, i) {
         var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
         b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', function () { pick(r.key); }); roles.appendChild(b);
@@ -1784,6 +1785,17 @@
         t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
       });
       if (role) renderPanel();
+      fitTitle(); placeInd(true);
+    }
+    function placeInd(now) {                          // the gold pill slides under the selected tab
+      var t = tabs.querySelector('.ui-rtab[aria-selected="true"]'); if (!t || tabs.hidden) return;
+      if (now) ind.style.transition = 'none'; ind.style.width = t.offsetWidth + 'px'; ind.style.height = t.offsetHeight + 'px'; ind.style.transform = 'translate(' + t.offsetLeft + 'px,' + t.offsetTop + 'px)';
+      if (now) { void ind.offsetWidth; ind.style.transition = ''; }
+    }
+    function fitTitle() {                             // the big title always keeps its two lines: shrink it if a language is too wide for the screen
+      hero.style.removeProperty('--ui-fit'); var st = hero.getAttribute('data-intro'); if (st !== 'wait' && st !== 'title') return;
+      var cs = getComputedStyle(hero), avail = hero.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), need; h1.style.whiteSpace = 'nowrap'; need = h1.scrollWidth; h1.style.whiteSpace = '';
+      if (need > avail && avail > 0) hero.style.setProperty('--ui-fit', Math.max(.5, avail / need * .98).toFixed(3));
     }
 
     /* ---- panels ---- */
@@ -1864,24 +1876,33 @@
     }
 
     /* ---- flow ---- */
+    function setTabs(key) { var t = tabs.querySelectorAll('.ui-rtab'), j; for (j = 0; j < t.length; j++) t[j].setAttribute('aria-selected', String(t[j].getAttribute('data-role') === key)); }
     function pick(key) {
-      role = key; sub = 'buy'; var cards = roles.querySelectorAll('.ui-rcard'), i;
-      for (i = 0; i < cards.length; i++) cards[i].classList.add(cards[i].getAttribute('data-role') === key ? 'is-sel' : 'is-out');
-      box.setAttribute('data-s', 'role'); box.setAttribute('data-role', key);
-      setTimeout(function () {
-        roles.hidden = true; lead.hidden = true; tabs.hidden = false; panel.hidden = false;
-        var t = tabs.querySelectorAll('.ui-rtab'), j; for (j = 0; j < t.length; j++) t[j].setAttribute('aria-selected', String(t[j].getAttribute('data-role') === key));
-        renderPanel();
-      }, reduce.matches ? 0 : 340);
+      if (role) return; role = key; sub = 'buy'; box.setAttribute('data-s', 'role'); box.setAttribute('data-role', key);
+      var cards = roles.querySelectorAll('.ui-rcard'), sel = null, i, rtl = hero.getAttribute('dir') === 'rtl', n = 0;
+      for (i = 0; i < cards.length; i++) if (cards[i].getAttribute('data-role') === key) sel = cards[i];
+      function show() {                                    // tabs + panel take the place of the cards
+        var from = sel ? sel.getBoundingClientRect() : null;
+        roles.hidden = true; lead.hidden = true; tabs.hidden = false; panel.hidden = false; setTabs(key); renderPanel(); placeInd(true);
+        if (!reduce.matches && from && tabs.animate) {     // the chosen card melts into the tab bar: it grows from the card's box to the bar's box
+          var to = tabs.getBoundingClientRect(), r = getComputedStyle(tabs).borderRadius;
+          tabs.animate([{ clipPath: 'inset(' + Math.max(0, from.top - to.top) + 'px ' + Math.max(0, to.right - from.right) + 'px ' + Math.max(0, to.bottom - from.bottom) + 'px ' + Math.max(0, from.left - to.left) + 'px round 24px)', opacity: .2 }, { clipPath: 'inset(0 round ' + r + ')', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        }
+      }
+      if (reduce.matches) { show(); return; }
+      for (i = 0; i < cards.length; i++) if (cards[i] !== sel) { cards[i].style.setProperty('--o', n++); cards[i].classList.add('is-out'); }
+      if (sel) { sel.classList.add('is-sel'); var top = roles.getBoundingClientRect().top - sel.getBoundingClientRect().top; sel.animate([{ transform: 'none' }, { transform: 'translateY(' + top + 'px)' }], { duration: 480, delay: 140, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' }); }
+      lead.classList.add('is-out'); setTimeout(show, 560);
     }
     function swap(key) {
-      role = key; sub = 'buy'; box.setAttribute('data-role', key);
-      var t = tabs.querySelectorAll('.ui-rtab'), j; for (j = 0; j < t.length; j++) t[j].setAttribute('aria-selected', String(t[j].getAttribute('data-role') === key));
-      panel.classList.add('is-swap'); setTimeout(function () { renderPanel(); panel.classList.remove('is-swap'); }, reduce.matches ? 0 : 170);
+      var keys = (I.roles || []).map(function (r) { return r.key; }), dir = keys.indexOf(key) > keys.indexOf(role) ? 1 : -1, back = hero.getAttribute('dir') === 'rtl' ? -1 : 1;
+      role = key; sub = 'buy'; box.setAttribute('data-role', key); setTabs(key); placeInd();
+      panel.style.setProperty('--sx', (dir * -back * 18) + 'px'); panel.classList.add('is-swap');
+      setTimeout(function () { renderPanel(); panel.classList.add('is-jump'); panel.style.setProperty('--sx', (dir * back * 18) + 'px'); void panel.offsetWidth; panel.classList.remove('is-jump'); panel.classList.remove('is-swap'); }, reduce.matches ? 0 : 190);
     }
     function moveTitle() {
       if (moved) return; moved = true;
-      var first = h1.getBoundingClientRect(); hero.setAttribute('data-intro', 'pick'); var last = h1.getBoundingClientRect();
+      var first = h1.getBoundingClientRect(); hero.setAttribute('data-intro', 'pick'); hero.style.removeProperty('--ui-fit'); var last = h1.getBoundingClientRect();
       if (!reduce.matches && last.width && h1.animate) {
         var s = first.width / last.width;
         h1.style.transformOrigin = '0 0'; if (hero.getAttribute('dir') === 'rtl') h1.style.transformOrigin = '100% 0';
