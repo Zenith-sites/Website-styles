@@ -13,13 +13,17 @@ window.SITE_UI = {
   reveal: { items: '.dba-market > .dba-section-title, .dba-market > .dba-markets, .dba-market > .dba-filters, .dba-market > .dba-rank-filters, .dba-market > .dba-toolbar, .dba-market .dba-property, .dba-opportunities > *, .dba-partners .dba-section-title, .dba-partners .dba-paths a, .dba-about > *, .dba-member > *' },
   list: { container: '.dba-cards', item: '.dba-property', pager: '.dba-pages button', anchor: '.dba-toolbar', section: '.dba-market', header: '.zen-nav' },   /* anchor/section/header: keep the filters in view after a page change (the site scrolls the toolbar to the top) */
   filters: { mq: '(max-width:700px)', section: '.dba-market', bar: '.dba-filters', fields: ':scope > label:not(.dba-location)', extra: ['.dba-rank-filters'], count: '.dba-sort [role="status"]', countRoot: '.dba-toolbar' },   /* phones: search bar + "Filters" button + bottom sheet */
+  /* round 32: the site is moving to a new domain (b2b4c.com) and will no longer be called "Dubai Best Agency". WORKING NAME = the domain's name; change `to` when the real brand name is decided.
+     This replaces the old name everywhere it is shown (header, splash, dialogs, page title) without touching the source. Remove the key once the source itself is renamed. */
+  rename: { from: 'Dubai Best Agency', to: 'B2B4C' },
+  homeLink: { nav: '.zen-nav nav', label: 'Home', href: '#home' },   /* desktop header: a Home link that scrolls back to the hero (phones: the tab bar already has Home) */
   menu: { mq: '(max-width:700px)', header: '.zen-nav', nav: '.zen-nav nav' },   /* phones: header = brand + menu button, the links go into a panel */
   view: { mq: '(max-width:700px)', section: '.dba-market', host: '.dba-toolbar .dba-sort' },   /* phones: Grid / List switch for the property list */
   tabbar: { mq: '(max-width:700px)', header: '.zen-nav', items: [{ label: 'Home', href: '#home', icon: 'home' }, { label: 'Properties', href: '#properties', icon: 'grid' }, { label: 'Offers', href: '#partner-offers', icon: 'tag' }, { label: 'Join', href: '#pathways', icon: 'users' }, { label: 'About', href: '#about', icon: 'info' }] },   /* phones: floating bottom tab bar (jumps to these section ids) */
   /* round 29: the hero is now an intro flow (language -> big title -> "who are you?" -> a panel). DRAFT copy: the English text is the base; AR / FA / RU / ZH are
      machine-assisted drafts that a native speaker must review before they go live. Only these strings change language - the rest of the page stays English. */
   intro: {
-    storeKey: 'ui-lang', hold: 1300,
+    storeKey: 'ui-lang', hold: 1300, menuLabel: 'Language',     /* phones: the language switch is a row in the menu panel (the corner chip is desktop/tablet only) */
     langs: [
       { code: 'en', name: 'English', dir: 'ltr', hint: 'Choose your language' },
       { code: 'ar', name: 'العربية', dir: 'rtl', hint: 'اختر لغتك' },

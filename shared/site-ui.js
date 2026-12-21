@@ -1770,6 +1770,8 @@
     var ind = el('i', 'ui-ind'); ind.setAttribute('aria-hidden', 'true');
     box.appendChild(lead); box.appendChild(roles); box.appendChild(tabs); box.appendChild(panel); hero.appendChild(box); hero.appendChild(chip);
     box.setAttribute('data-s', 'wait'); tabs.hidden = true; panel.hidden = true;
+    var mnav = document.querySelector(((cfg.menu || {}).nav) || '.zen-nav nav'), mlang = null;       // phones: the language switch lives in the menu panel (the corner chip is hidden there)
+    if (mnav) { mlang = el('button', 'ui-menu-lang'); mlang.type = 'button'; mnav.appendChild(mlang); mlang.addEventListener('click', function () { var sc = document.querySelector('.ui-menu-scrim'); if (sc) sc.click(); openLang(false); }); }
 
     /* ---- texts / direction ---- */
     function applyLang() {
@@ -1777,6 +1779,7 @@
       hero.setAttribute('lang', cur); hero.setAttribute('dir', rtl ? 'rtl' : 'ltr'); document.documentElement.setAttribute('data-ui-lang', cur);
       h1.innerHTML = tr('title'); lead.textContent = tr('lead');
       chip.innerHTML = svg('globe') + '<span>' + esc(L.name || cur) + '</span>'; chip.setAttribute('aria-label', tr('language'));
+      if (mlang) { mlang.innerHTML = '<span>' + esc(I.menuLabel || 'Language') + '</span><b>' + svg('globe') + esc(L.name || cur) + '</b>'; mlang.setAttribute('aria-label', (I.menuLabel || 'Language') + ': ' + (L.name || cur)); }
       roles.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
       (I.roles || []).forEach(function (r, i) {
         var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
@@ -1937,7 +1940,47 @@
     if (saved && langOf(saved)) { cur = saved; begin(); } else { applyLang(); openLang(true); }
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); introFeature(); }
+  /* ---- 21. Rename: the site's name changes (new domain / brand) --------------------------------------------------------------
+     Config: rename: { from: 'Dubai Best Agency', to: 'NEW NAME' }. Replaces the name in every visible text node, in aria-label / alt / title
+     attributes and in document.title, now and for anything the page renders later (dialogs, route changes). ALL-CAPS matches stay ALL-CAPS.
+     This is a stopgap that works without touching the site's source; the proper fix is the brand constant in the source (see CHANGES.md). */
+  function renameFeature() {
+    var R = cfg.rename; if (!R || !R.from || !R.to) return;
+    var re = new RegExp(R.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ATTR = ['aria-label', 'alt', 'title'];
+    function sub(s) { return s.replace(re, function (m) { return m === m.toUpperCase() && m !== m.toLowerCase() ? R.to.toUpperCase() : R.to; }); }
+    function text(n) { var v = n.nodeValue; if (v && re.test(v)) { re.lastIndex = 0; n.nodeValue = sub(v); } re.lastIndex = 0; }
+    function walk(root) {
+      if (root.nodeType === 3) { text(root); return; }
+      if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(root.tagName)) return;
+      var w = document.createTreeWalker(root, 4 | 1, { acceptNode: function (n) { return n.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(n.tagName) ? 2 : 1; } }), n, els = [root];
+      while ((n = w.nextNode())) { if (n.nodeType === 3) text(n); else els.push(n); }
+      els.forEach(function (e) { ATTR.forEach(function (a) { var v = e.getAttribute && e.getAttribute(a); if (v && re.test(v)) { e.setAttribute(a, sub(v)); } re.lastIndex = 0; }); });
+    }
+    function all() { walk(document.body); if (re.test(document.title)) document.title = sub(document.title); re.lastIndex = 0; }
+    all();
+    if (window.MutationObserver) {
+      var q = [], raf = 0;
+      new MutationObserver(function (ms) {
+        ms.forEach(function (m) { if (m.type === 'characterData') q.push(m.target); else if (m.type === 'childList') Array.prototype.forEach.call(m.addedNodes, function (n) { q.push(n); }); else if (m.type === 'attributes') q.push(m.target); });
+        if (!raf) raf = requestAnimationFrame(function () { raf = 0; var l = q; q = []; l.forEach(function (n) { if (n.isConnected) walk(n); }); if (re.test(document.title)) document.title = sub(document.title); re.lastIndex = 0; });
+      }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
+    }
+  }
+
+  /* ---- 22. Home link in the desktop header: smooth scroll back to the top (the hero). Config: homeLink: { nav, label, href }.
+     The link has href="#home" (the first section's id), so the scroll-spy marks it while the hero is on screen. Phones have it in the tab bar instead (CSS hides it there). */
+  function homeFeature() {
+    var H = cfg.homeLink; if (!H) return;
+    var nav = document.querySelector(H.nav || '.zen-nav nav'); if (!nav || nav.querySelector('.ui-home')) return;
+    var a = document.createElement('a'); a.className = 'ui-home'; a.href = H.href || '#home'; a.setAttribute('aria-label', H.label || 'Home');
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg><span>' + (H.label || 'Home') + '</span>';
+    a.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' }); });
+    nav.insertBefore(a, nav.firstChild);
+    if (cfg.spy !== false) links.push(a);                  // the spy collected its links before this one existed
+    update();
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); introFeature(); renameFeature(); homeFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();
