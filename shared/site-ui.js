@@ -1885,13 +1885,13 @@
         var from = sel ? sel.getBoundingClientRect() : null;
         roles.hidden = true; lead.hidden = true; tabs.hidden = false; panel.hidden = false; setTabs(key); renderPanel(); placeInd(true);
         if (!reduce.matches && from && tabs.animate) {     // the chosen card melts into the tab bar: it grows from the card's box to the bar's box
-          var to = tabs.getBoundingClientRect(), r = getComputedStyle(tabs).borderRadius;
-          tabs.animate([{ clipPath: 'inset(' + Math.max(0, from.top - to.top) + 'px ' + Math.max(0, to.right - from.right) + 'px ' + Math.max(0, to.bottom - from.bottom) + 'px ' + Math.max(0, from.left - to.left) + 'px round 24px)', opacity: .2 }, { clipPath: 'inset(0 round ' + r + ')', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+          var to = tabs.getBoundingClientRect(), r = getComputedStyle(tabs).borderRadius, cut = Math.max(0, to.width - from.width);
+          tabs.animate([{ clipPath: 'inset(0 ' + (rtl ? 0 : cut) + 'px 0 ' + (rtl ? cut : 0) + 'px round 24px)', opacity: .2 }, { clipPath: 'inset(0 round ' + r + ')', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
         }
       }
       if (reduce.matches) { show(); return; }
       for (i = 0; i < cards.length; i++) if (cards[i] !== sel) { cards[i].style.setProperty('--o', n++); cards[i].classList.add('is-out'); }
-      if (sel) { sel.classList.add('is-sel'); var top = roles.getBoundingClientRect().top - sel.getBoundingClientRect().top; sel.animate([{ transform: 'none' }, { transform: 'translateY(' + top + 'px)' }], { duration: 480, delay: 140, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' }); }
+      if (sel) { sel.classList.add('is-sel'); var rr = roles.getBoundingClientRect(), sr = sel.getBoundingClientRect(), top = rr.top - sr.top, left = rtl ? rr.right - sr.right : rr.left - sr.left; sel.animate([{ transform: 'none' }, { transform: 'translate(' + left + 'px,' + top + 'px)' }], { duration: 480, delay: 140, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' }); }
       lead.classList.add('is-out'); setTimeout(show, 560);
     }
     function swap(key) {
