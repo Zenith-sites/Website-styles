@@ -1753,6 +1753,122 @@
      3. three cards: Developer / Real estate agency / Buyer or seller. A pick turns them into tabs and opens a panel:
         buyer = search + the first real listings, seller = a call to action, developer / agency = their next steps.
      The search drives the page's REAL filters (same as the old hero search); listing cards are read from the real cards. Reduced motion: no animation. */
+  /* ---- 23. Role art: a small parametric particle sculpture inside each square role card (intro hero, ≥921px) ----
+     Canvas 2D, ~450–700 points per card, depth-scaled, no libraries. Idle: slow sway (±~22°) + float.
+     Hover/focus: one quick full turn (≈0.9s, easeInOut) that ends exactly where it began, the cloud "breathes" out while it spins.
+     Shapes are generated from a few parameters (kind: 'towers' | 'globe' | 'house'), so new roles only need a new generator.
+     Off for prefers-reduced-motion (one still frame), hidden below 921px / forced-colors by CSS, paused while off screen.
+     Config: intro.art = { kinds: { <roleKey>: 'towers'|'globe'|'house' } }  (delete the key to switch off). */
+  var RoleArt = (function () {
+    var TAU = Math.PI * 2, items = [], raf = 0, io = null, lastT = 0;
+    function rnd(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+    function line(o, a, b, n, hi) { for (var i = 0; i <= n; i++) { var t = i / n; o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, hi || 0]); } }
+    function box(o, cx, cz, w, d, y0, y1, floors, R) {                 // wire box: 4 vertical edges, floor rings, a few "lit windows"
+      var x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, i, f, n = Math.round((y1 - y0) * 14);
+      [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].forEach(function (c) { line(o, [c[0], y0, c[1]], [c[0], y1, c[1]], n); });
+      for (f = 0; f <= floors; f++) { var y = y0 + (y1 - y0) * f / floors; line(o, [x0, y, z0], [x1, y, z0], 6); line(o, [x1, y, z0], [x1, y, z1], 5); line(o, [x1, y, z1], [x0, y, z1], 6); line(o, [x0, y, z1], [x0, y, z0], 5); }
+      for (i = 0; i < Math.max(3, floors); i++) o.push([x0 + w * R(), y0 + (y1 - y0) * (0.1 + 0.85 * R()), R() < .5 ? z0 : z1, 1]);
+    }
+    function ground(o, half, y, n) { for (var i = 0; i <= n; i++) for (var j = 0; j <= n; j++) o.push([-half + 2 * half * i / n, y, -half + 2 * half * j / n, 0, 1]); }   // 5th slot = ground dot (fainter, smaller)
+    var GEN = {
+      towers: function (R) {
+        var o = [];
+        box(o, -0.62, 0.05, 0.42, 0.42, -1, 0.15, 6, R); box(o, 0, -0.05, 0.5, 0.5, -1, 1.15, 10, R); box(o, 0.64, 0.1, 0.38, 0.38, -1, -0.2, 5, R);
+        line(o, [0, 1.15, -0.05], [0, 1.5, -0.05], 8, 1);                // antenna, lit
+        ground(o, 1.05, -1, 8); return o;
+      },
+      globe: function (R) {
+        var o = [], i, j, lat, a, r, nodes = [];
+        for (i = 1; i < 7; i++) { lat = -Math.PI / 2 + Math.PI * i / 7; r = Math.cos(lat); for (j = 0; j < 34; j++) { a = TAU * j / 34; o.push([r * Math.cos(a), Math.sin(lat), r * Math.sin(a), 0]); } }
+        for (i = 0; i < 6; i++) { a = Math.PI * i / 6; for (j = 0; j < 40; j++) { lat = TAU * j / 40; o.push([Math.cos(lat) * Math.cos(a), Math.sin(lat), Math.cos(lat) * Math.sin(a), 0]); } }
+        for (j = 0; j < 70; j++) { a = TAU * j / 70; o.push([1.3 * Math.cos(a), 0.3 * Math.sin(a), 1.3 * Math.sin(a), 1]); }   // an orbit ring
+        for (i = 0; i < 7; i++) { var u = R() * TAU, v = Math.asin(R() * 1.6 - 0.8), p = [Math.cos(v) * Math.cos(u), Math.sin(v), Math.cos(v) * Math.sin(u), 2]; nodes.push(p); for (j = 0; j < 3; j++) o.push([p[0] * 1.0 + (R() - .5) * .04, p[1] + (R() - .5) * .04, p[2] + (R() - .5) * .04, 2]); }
+        o.nodes = nodes; return o;
+      },
+      house: function (R) {
+        var o = [], w = 0.62, d = 0.5, y0 = -0.55, y1 = 0.15, i;
+        box(o, 0, 0, w * 2, d * 2, y0, y1, 4, R);
+        line(o, [-w, y1, -d], [0, 0.78, -d], 14); line(o, [w, y1, -d], [0, 0.78, -d], 14); line(o, [-w, y1, d], [0, 0.78, d], 14); line(o, [w, y1, d], [0, 0.78, d], 14); line(o, [0, 0.78, -d], [0, 0.78, d], 12, 1);
+        for (i = 1; i < 6; i++) { var t = i / 6; line(o, [-w + w * t, y1 + (0.78 - y1) * t, -d], [-w + w * t, y1 + (0.78 - y1) * t, d], 10); line(o, [w - w * t, y1 + (0.78 - y1) * t, -d], [w - w * t, y1 + (0.78 - y1) * t, d], 10); }
+        line(o, [-0.16, y0, d], [-0.16, -0.2, d], 8, 1); line(o, [0.16, y0, d], [0.16, -0.2, d], 8, 1); line(o, [-0.16, -0.2, d], [0.16, -0.2, d], 6, 1);   // door, lit
+        box(o, 0.62, -0.1, 0.16, 0.16, 0.2, 0.62, 3, R);                  // chimney
+        ground(o, 1.1, y0, 8); return o;
+      }
+    };
+    function norm(o) {                                                // centre on the box, scale so every shape fills the same area
+      var i, a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9], q, c, s, n = o.nodes;
+      for (i = 0; i < o.length; i++) for (c = 0; c < 3; c++) { a[c] = Math.min(a[c], o[i][c]); b[c] = Math.max(b[c], o[i][c]); }
+      var m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; s = 1 / Math.max((b[1] - a[1]) / 2, (b[0] - a[0]) / 3);
+      for (i = 0; i < o.length; i++) { q = o[i]; q[0] = (q[0] - m[0]) * s; q[1] = (q[1] - m[1]) * s; q[2] = (q[2] - m[2]) * s; }
+      return o;
+    }
+    function colors(card) { var cs = getComputedStyle(card); return { hi: (cs.getPropertyValue('--gl-accent-text') || '').trim() || '#e8b04a', lo: (cs.getPropertyValue('--gl-text') || '').trim() || '#ffffff', hot: (cs.getPropertyValue('--gl-accent') || '').trim() || '#ffd166' }; }
+    function build(card, kind, seed) {
+      var cv = document.createElement('canvas'); cv.className = 'ui-art'; cv.setAttribute('aria-hidden', 'true'); cv.setAttribute('role', 'presentation');
+      var R = rnd(seed * 7919 + 13), pts = norm((GEN[kind] || GEN.towers)(R)), it = { cv: cv, ctx: cv.getContext('2d'), card: card, pts: pts, nodes: pts.nodes || null, ph: pts.map(function () { return R() * TAU; }), w: 0, h: 0, dpr: 1, on: false, spin: -1, hov: 0, mx: 0, my: 0, tx: 0, ty: 0, col: null, cc: 0, kind: kind, t0: R() * 100 };
+      function enter() { if (reduce.matches || it.spin >= 0) return; it.spin = performance.now(); kick(); }
+      card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { it.over = true; enter(); } });
+      card.addEventListener('pointerleave', function () { it.over = false; it.tx = 0; it.ty = 0; kick(); });
+      card.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var r = card.getBoundingClientRect(); it.tx = ((e.clientX - r.left) / r.width - .5) * 2; it.ty = ((e.clientY - r.top) / r.height - .5) * 2; });
+      card.addEventListener('focus', function () { if (card.matches(':focus-visible')) { it.over = true; enter(); } }); card.addEventListener('blur', function () { it.over = false; });
+      if (!io && window.IntersectionObserver) io = new IntersectionObserver(function (es) { es.forEach(function (e) { for (var i = 0; i < items.length; i++) if (items[i].cv === e.target) items[i].on = e.isIntersecting; }); kick(); }, { threshold: 0.01 });
+      if (io) io.observe(cv); else it.on = true;
+      items.push(it); return cv;
+    }
+    function size(it) {
+      var w = it.cv.clientWidth, h = it.cv.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2);
+      if (!w || !h) return false;
+      if (w !== it.w || h !== it.h || d !== it.dpr) { it.w = w; it.h = h; it.dpr = d; it.cv.width = Math.round(w * d); it.cv.height = Math.round(h * d); }
+      return true;
+    }
+    function ease(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+    function draw(it, now) {
+      if (!size(it)) return false;
+      var ctx = it.ctx, W = it.w, H = it.h, d = it.dpr, t = (now / 1000) + it.t0, p = 0, spin = 0, burst = 0, i, j;
+      if (it.spin >= 0) { p = (now - it.spin) / 950; if (p >= 1) { it.spin = -1; p = 0; } else { spin = TAU * ease(p); burst = Math.sin(Math.PI * p); } }
+      it.hov += ((it.over ? 1 : 0) - it.hov) * .12; it.mx += (it.tx - it.mx) * .1; it.my += (it.ty - it.my) * .1;
+      if (!it.col || (it.cc++ % 90) === 0) it.col = colors(it.card);
+      var ang = (reduce.matches ? -0.35 : Math.sin(t * .55) * .38 - .1) + spin + it.mx * .25, pitch = -.3 + (reduce.matches ? 0 : Math.sin(t * .4) * .04) + it.my * .12;
+      var ca = Math.cos(ang), sa = Math.sin(ang), cp = Math.cos(pitch), sp = Math.sin(pitch), U = Math.min(W * .32, H * .26) * (1 + .1 * it.hov), cx = W / 2, cy = H * .4 + (reduce.matches ? 0 : Math.sin(t * .8) * H * .008), spread = 1 + burst * .22, F = 3.6, Q = [[], [], [], []], P = [];
+      ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
+      for (i = 0; i < it.pts.length; i++) {
+        var q = it.pts[i], x = q[0] * spread, y = q[1] * spread, z = q[2] * spread, jit = reduce.matches ? 0 : (burst * .03 + .004) * Math.sin(t * 2 + it.ph[i]);
+        x += jit; y += jit * .7;
+        var x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = F / (F + z2 + 1.4);
+        var tw = reduce.matches ? 1 : .75 + .25 * Math.sin(t * 1.6 + it.ph[i]), a = Math.max(.08, Math.min(1, (z2 + 1.8) / 3.2)), kind = q[3] | 0, gnd = q[4] === 1;
+        var r = (gnd ? .9 : kind ? 1.7 : 1.25) * k * (1 + .5 * it.hov + .6 * burst);
+        var al = (gnd ? .28 : kind ? .95 : .62) * tw * (.45 + .55 * a) * (1 + .25 * it.hov);
+        var b = al > .75 ? 3 : al > .5 ? 2 : al > .28 ? 1 : 0;
+        Q[b].push([cx + x1 * U * k, cy - y2 * U * k, r, kind]);
+        if (it.nodes && kind === 2) P.push([cx + x1 * U * k, cy - y2 * U * k]);
+      }
+      var al4 = [.22, .42, .66, .95];
+      for (j = 0; j < 4; j++) {
+        var lo = [], hi = [], e; ctx.globalAlpha = Math.min(1, al4[j]);
+        for (i = 0; i < Q[j].length; i++) (Q[j][i][3] ? hi : lo).push(Q[j][i]);
+        [[lo, it.col.lo], [hi, it.col.hi]].forEach(function (g) { if (!g[0].length) return; ctx.fillStyle = g[1]; ctx.beginPath(); for (e = 0; e < g[0].length; e++) { ctx.moveTo(g[0][e][0] + g[0][e][2], g[0][e][1]); ctx.arc(g[0][e][0], g[0][e][1], g[0][e][2], 0, TAU); } ctx.fill(); });
+      }
+      if (it.nodes && P.length > 1) {                                     // thin links between neighbouring nodes ("network")
+        ctx.globalAlpha = .28 + .25 * it.hov; ctx.strokeStyle = it.col.hot; ctx.lineWidth = .8; ctx.beginPath();
+        for (i = 0; i < P.length; i += 3) { var n2 = P[(i + 3) % P.length]; if (n2) { ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(n2[0], n2[1]); } }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1; return true;
+    }
+    function frame(now) {
+      raf = 0; var any = false, i, busy = false;
+      for (i = 0; i < items.length; i++) if (items[i].spin >= 0 || items[i].over || items[i].hov > .02) busy = true;
+      if (!busy && !reduce.matches && now - lastT < 30) { raf = requestAnimationFrame(frame); return; }   // idle sway at ~30fps, hover/spin at full rate
+      lastT = now;
+      for (i = items.length - 1; i >= 0; i--) { if (!items[i].card.isConnected) { if (io) io.unobserve(items[i].cv); items.splice(i, 1); continue; } if (items[i].on && draw(items[i], now)) any = true; }
+      if (any && !reduce.matches) raf = requestAnimationFrame(frame);
+      else if (any) { /* reduced motion: one still frame is enough */ }
+    }
+    function kick() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
+    document.addEventListener('visibilitychange', kick); window.addEventListener('resize', kick);
+    return { build: build, kick: kick };
+  })();
+
   function introFeature() {
     var I = cfg.intro; if (!I) return;
     var hero = document.querySelector(I.section || '.zen-hero'); if (!hero || hero.classList.contains('ui-intro-on')) return;
@@ -1798,12 +1914,13 @@
       roles.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
       (I.roles || []).forEach(function (r, i) {
         var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
+        if (I.art && b.offsetParent !== undefined) b.insertBefore(RoleArt.build(b, ((I.art.kinds || {})[r.key]) || 'towers', i + 1), b.firstChild);
         b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', function () { pick(r.key); }); roles.appendChild(b);
         var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(tr(r.key + '.t')) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
         t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
       });
       if (role) renderPanel();
-      fitTitle(); placeInd(true);
+      fitTitle(); placeInd(true); if (I.art) RoleArt.kick();
     }
     function placeInd(now) {                          // the gold pill slides under the selected tab
       var t = tabs.querySelector('.ui-rtab[aria-selected="true"]'); if (!t || tabs.hidden) return;

@@ -1102,3 +1102,14 @@ html.gl-lite .dba-home :is(.ui-rcard, .ui-isearch, .ui-ishow, .ui-sell, a.ui-act
 /* ---- Round 33: the site name is being decided, so the header (and the language splash) show the logo only for now.
    To bring the name back: delete this block (the text is still in the markup, just hidden). ---- */
 html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on .zenith-portal-name, html .ui-lang-brand .zenith-portal-name { display: none !important; }
+
+/* ===== 28. Role art: particle sculpture inside the square role cards (R35) =====
+   Why: the three desktop squares had a big empty middle. A small parametric 3D point cloud (towers / network globe / house)
+   fills it with meaning and gives the pick step some life; hover = one quick full turn that lands exactly where it began.
+   Only ≥921px (the squares); canvas never takes pointer events; hidden for forced-colors. Behaviour in shared site-ui.js §23. */
+.dba-home .ui-rcard > canvas.ui-art { display: none; }
+@media (min-width: 921px) {
+  .dba-home .ui-rcard { position: relative; isolation: isolate; }
+  .dba-home .ui-rcard > canvas.ui-art { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; border-radius: inherit; }
+}
+@media (forced-colors: active) { .dba-home .ui-rcard > canvas.ui-art { display: none !important; } }
