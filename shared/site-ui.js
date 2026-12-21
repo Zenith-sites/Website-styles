@@ -1730,7 +1730,193 @@
     add(); setTimeout(add, 1200);
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); }
+  /* ---- 20. Intro: language -> big title -> "who are you?" -> a panel for that visitor (round 29) -----------------------------------------
+     config: intro: { section, copy, storeKey, hold, langs: [{ code, name, dir }], text: { en: {...}, ar: {...} }, roles: [{ key, icon }],
+                      actions: { developer: [{ key, href, primary? }], agency: [...] }, sell: { href }, search: {...}, showcase: {...} }
+     1. a first-time visitor picks a language (remembered in localStorage; ?lang=xx skips it). Only the strings in `text` are translated - the rest of the page keeps its language.
+     2. the title is big and centred over the photo, then glides to the top-left corner (FLIP, one transform).
+     3. three cards: Developer / Real estate agency / Buyer or seller. A pick turns them into tabs and opens a panel:
+        buyer = search + the first real listings, seller = a call to action, developer / agency = their next steps.
+     The search drives the page's REAL filters (same as the old hero search); listing cards are read from the real cards. Reduced motion: no animation. */
+  function introFeature() {
+    var I = cfg.intro; if (!I) return;
+    var hero = document.querySelector(I.section || '.zen-hero'); if (!hero || hero.classList.contains('ui-intro-on')) return;
+    var copy = hero.querySelector(I.copy || '.zen-hero-copy'), h1 = copy && copy.querySelector('h1'); if (!h1) return;
+    var T = I.text || {}, LANGS = I.langs || [], KEY = I.storeKey || 'ui-lang', cur = 'en', role = null, sub = 'buy', moved = false, phone = window.matchMedia('(max-width:700px)');
+    var ICONS = {
+      building: '<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M14 9h5a1 1 0 0 1 1 1v11"/><path d="M8 8h2M8 12h2M8 16h2M17 13h0M17 17h0"/><path d="M3 21h18"/>',
+      key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8-8M16 7l3 3M14 9l2 2"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+      globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/>',
+      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>', door: '<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>', doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'
+    };
+    function svg(n) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function tr(k) { var d = T[cur]; return d && d[k] != null ? d[k] : ((T.en || {})[k] != null ? T.en[k] : k); }
+    function langOf(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === c) return LANGS[i]; return null; }
+    function jump(sel) { var t = document.querySelector(sel || '#properties'); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }
+    function realField(from) {
+      var S = I.search || {}, ls = document.querySelectorAll((S.scope || 'body') + ' label'), i, t;      // wide on purpose: on phones the filters feature moves some labels into its own sheet
+      for (i = 0; i < ls.length; i++) { if (ls[i].closest('.ui-intro')) continue; t = ls[i].querySelector('span'); if (t && t.textContent.trim().toLowerCase().indexOf(from.toLowerCase()) === 0) return ls[i].querySelector('select,input'); }
+      return null;
+    }
+    function setVal(e, v) { var proto = e.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(e, v); e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }
+    function total() { var st = document.querySelector(((I.search || {}).status) || '.dba-sort [role="status"]'), m = st && /\bof\s+([\d,]+)/i.exec(st.textContent); return m ? m[1] : ''; }
+
+    hero.classList.add('ui-intro-on'); hero.setAttribute('data-intro', 'wait');
+    var box = el('div', 'ui-intro'), lead = el('p', 'ui-lead'), roles = el('div', 'ui-roles'), tabs = el('div', 'ui-rtabs'), panel = el('div', 'ui-panel'), chip = el('button', 'ui-langchip');
+    roles.setAttribute('role', 'group'); tabs.setAttribute('role', 'tablist'); panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-live', 'polite'); chip.type = 'button';
+    box.appendChild(lead); box.appendChild(roles); box.appendChild(tabs); box.appendChild(panel); hero.appendChild(box); hero.appendChild(chip);
+    box.setAttribute('data-s', 'wait'); tabs.hidden = true; panel.hidden = true;
+
+    /* ---- texts / direction ---- */
+    function applyLang() {
+      var L = langOf(cur) || {}, rtl = L.dir === 'rtl';
+      hero.setAttribute('lang', cur); hero.setAttribute('dir', rtl ? 'rtl' : 'ltr'); document.documentElement.setAttribute('data-ui-lang', cur);
+      h1.innerHTML = tr('title'); lead.textContent = tr('lead');
+      chip.innerHTML = svg('globe') + '<span>' + esc(L.name || cur) + '</span>'; chip.setAttribute('aria-label', tr('language'));
+      roles.innerHTML = ''; tabs.innerHTML = '';
+      (I.roles || []).forEach(function (r, i) {
+        var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
+        b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', function () { pick(r.key); }); roles.appendChild(b);
+        var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(tr(r.key + '.t')) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
+        t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
+      });
+      if (role) renderPanel();
+    }
+
+    /* ---- panels ---- */
+    function actions(key) {
+      var list = (I.actions || {})[key] || [], p = el('div', 'ui-acts');
+      list.forEach(function (a) {
+        var x = el('a', 'ui-act' + (a.primary ? ' is-primary' : ''), '<i>' + svg(a.icon || 'arrow') + '</i><span class="ui-at">' + esc(tr(key + '.' + a.key + '.t')) + '</span><span class="ui-ad">' + esc(tr(key + '.' + a.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
+        x.href = a.href;
+        if (a.href.charAt(0) === '#') x.addEventListener('click', function (e) { e.preventDefault(); jump(a.href); });
+        p.appendChild(x);
+      });
+      return p;
+    }
+    function searchForm() {
+      var S = I.search || {}, real = (S.fields || []).map(function (f) { return realField(f.from); });
+      var f = el('form', 'ui-isearch'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', tr('buy.search')); f.noValidate = true;
+      if (!real.length || real.some(function (r) { return !r; })) { f.className += ' is-wait'; f.innerHTML = '<p>' + esc(tr('loading')) + '</p>'; return f; }
+      var h = '';
+      (S.fields || []).forEach(function (fd, i) {
+        var r = real[i], id = 'ui-is-' + i;
+        h += '<label class="ui-if' + (r.tagName === 'INPUT' ? ' ui-it' : '') + '" for="' + id + '"><span>' + esc(tr(fd.key)) + '</span>';
+        if (r.tagName === 'SELECT') { h += '<select id="' + id + '">'; Array.prototype.forEach.call(r.options, function (o) { h += '<option value="' + esc(o.value) + '"' + (o.value === r.value ? ' selected' : '') + '>' + esc(o.textContent) + '</option>'; }); h += '</select>'; }
+        else h += '<input id="' + id + '" type="search" autocomplete="off" placeholder="' + esc(tr(fd.key + '.ph')) + '" value="' + esc(r.value || '') + '">';
+        h += '</label>';
+      });
+      var n = total();
+      h += '<button type="submit" class="ui-igo">' + svg('search') + '<span>' + esc(n ? tr('buy.go').replace('{n}', n) : tr('buy.go0')) + '</span></button>';
+      h += '<div class="ui-iq"><span>' + esc(tr('buy.popular')) + '</span>' + (S.quick || []).map(function (q, i) { return '<button type="button" data-q="' + i + '">' + esc(tr(q.key)) + '</button>'; }).join('') + '</div>';
+      f.innerHTML = h;
+      f.addEventListener('submit', function (e) { e.preventDefault(); (S.fields || []).forEach(function (fd, i) { var v = f.elements[i]; if (real[i] && v) setVal(real[i], v.value); }); jump(S.section || '#properties'); });
+      f.addEventListener('click', function (e) {
+        var b = e.target instanceof Element ? e.target.closest('button[data-q]') : null; if (!b) return;
+        var q = S.quick[+b.getAttribute('data-q')], btns = document.querySelectorAll('.dba-chips button'), k;
+        for (k = 0; k < btns.length; k++) if (btns[k].textContent.trim() === q.chip) { btns[k].click(); break; }
+        jump(S.section || '#properties');
+      });
+      return f;
+    }
+    function listings() {
+      var C = I.showcase || {}, cards = document.querySelectorAll(C.card || '.dba-property'), rows = [], i, c, im;
+      function tx(root, sel) { var e = sel && root.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
+      for (i = 0; i < cards.length && rows.length < (C.max || 3); i++) {
+        c = cards[i]; im = c.querySelector(C.photo || 'img'); if (!im || !(im.currentSrc || im.getAttribute('src'))) continue;
+        rows.push({ card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage) });
+      }
+      var s = el('aside', 'ui-ishow'); s.setAttribute('aria-label', tr('buy.featured'));
+      var n = total(); s.appendChild(el('div', 'ui-ishow-h', n ? '<i></i><b>' + esc(n) + '</b> <span>' + esc(tr('buy.live')) + '</span>' : '<span>' + esc(tr('buy.featured')) + '</span>'));
+      var l = el('div', 'ui-ishow-l'); s.appendChild(l);
+      if (!rows.length) { l.appendChild(el('p', 'ui-wait', esc(tr('loading')))); return s; }
+      rows.forEach(function (r) {
+        var b = el('button', 'ui-irow', '<span class="ui-iph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + '</span><span class="ui-itx"><strong>' + esc(r.price) + '</strong><span class="ui-inm">' + esc(r.project || r.name) + '</span><span class="ui-iar">' + esc([r.name, r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>');
+        b.type = 'button'; b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price);
+        b.addEventListener('click', function () { var o = r.card.querySelector(C.open || '.dba-open-photo'); if (o) o.click(); else jump('#properties'); });
+        l.appendChild(b);
+      });
+      return s;
+    }
+    function renderPanel() {
+      panel.innerHTML = ''; var key = role; if (!key) return;
+      panel.setAttribute('data-p', key);
+      if (key === 'person') {
+        var st = el('div', 'ui-sub'); st.setAttribute('role', 'tablist');
+        ['buy', 'sell'].forEach(function (k) { var b = el('button', '', esc(tr('sub.' + k))); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sub)); b.addEventListener('click', function () { if (sub !== k) { sub = k; renderPanel(); } }); st.appendChild(b); });
+        panel.appendChild(st);
+        if (sub === 'buy') {
+          var g = el('div', 'ui-pgrid'), form = searchForm(), sh = listings(); g.appendChild(form); g.appendChild(sh); panel.appendChild(g);
+          if (form.classList.contains('is-wait') || sh.querySelector('.ui-wait')) {                   // the real filters / cards are not in the page yet: try again for a few seconds
+            var tries = 0, iv = setInterval(function () { if (!form.isConnected || role !== 'person' || sub !== 'buy') { clearInterval(iv); return; } if (++tries > 20) { clearInterval(iv); return; } var f2 = searchForm(), s2 = listings(); if (!f2.classList.contains('is-wait') && !s2.querySelector('.ui-wait')) { clearInterval(iv); form.replaceWith(f2); sh.replaceWith(s2); } }, 500);
+          }
+        } else {
+          var sl = el('div', 'ui-sell', '<i>' + svg('tag') + '</i><div><h3>' + esc(tr('sell.t')) + '</h3><p>' + esc(tr('sell.d')) + '</p></div>'), sa = el('a', 'ui-act is-primary', '<span class="ui-at">' + esc(tr('sell.a')) + '</span><b>' + svg('arrow') + '</b>');
+          sa.href = (I.sell && I.sell.href) || '/join'; sl.appendChild(sa); panel.appendChild(sl);
+        }
+      } else {
+        panel.appendChild(el('p', 'ui-plead', esc(tr(key + '.lead')))); panel.appendChild(actions(key));
+        var alt = (I.alt || {})[key]; if (alt) { var a = el('a', 'ui-alt', esc(tr(key + '.alt')) + ' ' + svg('arrow')); a.href = alt; panel.appendChild(a); }
+      }
+    }
+
+    /* ---- flow ---- */
+    function pick(key) {
+      role = key; sub = 'buy'; var cards = roles.querySelectorAll('.ui-rcard'), i;
+      for (i = 0; i < cards.length; i++) cards[i].classList.add(cards[i].getAttribute('data-role') === key ? 'is-sel' : 'is-out');
+      box.setAttribute('data-s', 'role'); box.setAttribute('data-role', key);
+      setTimeout(function () {
+        roles.hidden = true; lead.hidden = true; tabs.hidden = false; panel.hidden = false;
+        var t = tabs.querySelectorAll('.ui-rtab'), j; for (j = 0; j < t.length; j++) t[j].setAttribute('aria-selected', String(t[j].getAttribute('data-role') === key));
+        renderPanel();
+      }, reduce.matches ? 0 : 340);
+    }
+    function swap(key) {
+      role = key; sub = 'buy'; box.setAttribute('data-role', key);
+      var t = tabs.querySelectorAll('.ui-rtab'), j; for (j = 0; j < t.length; j++) t[j].setAttribute('aria-selected', String(t[j].getAttribute('data-role') === key));
+      panel.classList.add('is-swap'); setTimeout(function () { renderPanel(); panel.classList.remove('is-swap'); }, reduce.matches ? 0 : 170);
+    }
+    function moveTitle() {
+      if (moved) return; moved = true;
+      var first = h1.getBoundingClientRect(); hero.setAttribute('data-intro', 'pick'); var last = h1.getBoundingClientRect();
+      if (!reduce.matches && last.width && h1.animate) {
+        var s = first.width / last.width;
+        h1.style.transformOrigin = '0 0'; if (hero.getAttribute('dir') === 'rtl') h1.style.transformOrigin = '100% 0';
+        var dx = (hero.getAttribute('dir') === 'rtl' ? first.right - last.right : first.left - last.left), dy = first.top - last.top;
+        h1.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.65,0,.2,1)' });
+      }
+      setTimeout(function () { box.setAttribute('data-s', 'pick'); }, reduce.matches ? 0 : 520);
+    }
+    function begin(delay) { applyLang(); hero.setAttribute('data-intro', 'title'); setTimeout(moveTitle, reduce.matches ? 0 : (delay != null ? delay : (I.hold || 1300))); }
+
+    /* ---- language splash ---- */
+    function openLang(first) {
+      var L0 = el('div', 'ui-lang'), brand = document.querySelector('.zen-brand'), list = el('div', 'ui-lang-list');
+      L0.setAttribute('role', 'dialog'); L0.setAttribute('aria-modal', 'true'); L0.setAttribute('aria-label', 'Choose your language'); L0.setAttribute('data-glide', 'off');
+      if (brand) L0.appendChild(el('div', 'ui-lang-brand', brand.innerHTML));
+      L0.appendChild(el('h2', '', 'Choose your language'));
+      L0.appendChild(el('p', '', LANGS.filter(function (l) { return l.hint && l.code !== 'en'; }).map(function (l) { return esc(l.hint); }).join(' \u00b7 ')));
+      LANGS.forEach(function (l, i) {
+        var b = el('button', 'ui-lang-b' + (l.code === cur && !first ? ' is-cur' : ''), '<span>' + esc(l.name) + '</span><small>' + esc(l.code.toUpperCase()) + '</small>');
+        b.type = 'button'; b.setAttribute('lang', l.code); b.setAttribute('dir', l.dir || 'ltr'); b.style.setProperty('--i', i); b.addEventListener('click', function () { choose(l.code); }); list.appendChild(b);
+      });
+      L0.appendChild(list); document.body.appendChild(L0); document.documentElement.classList.add('ui-lang-open'); document.documentElement.classList.remove('ui-lang-pending');
+      var f = list.querySelector('.is-cur') || list.firstChild; if (f) f.focus({ preventScroll: true });
+      function close() { document.removeEventListener('keydown', esc2); L0.classList.add('is-out'); document.documentElement.classList.remove('ui-lang-open'); setTimeout(function () { L0.remove(); }, reduce.matches ? 0 : 520); }
+      function esc2(e) { if (e.key === 'Escape' && !first) close(); }
+      document.addEventListener('keydown', esc2);
+      function choose(code) { cur = code; try { localStorage.setItem(KEY, code); } catch (e) {} close(); if (first) begin(); else applyLang(); }
+    }
+    chip.addEventListener('click', function () { openLang(false); });
+
+    var qs = /[?&]lang=([a-z]{2})/.exec(location.search), saved = qs && qs[1]; try { saved = saved || localStorage.getItem(KEY); } catch (e) {}
+    if (saved && langOf(saved)) { cur = saved; begin(); } else { applyLang(); openLang(true); }
+  }
+
+  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); introFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();
