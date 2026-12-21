@@ -1087,3 +1087,18 @@ html.gl-lite .dba-home :is(.ui-rcard, .ui-isearch, .ui-ishow, .ui-sell, a.ui-act
   .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle { order: 99; }
   .dba-home .zen-nav.ui-menu-on > nav .ui-menu-lang:active { background: var(--ui-hover, var(--gl-fill)); }
 }
+
+/* ---- 27. Round 33: phone menu "Appearance" row looks like the "Language" row (label left; icon + current mode name on the right) ---- */
+@media (max-width: 700px) {
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle { gap: 8px; }
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle::before { margin-inline-end: auto; }
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle .gl-ti { display: none; position: static; inset: auto; margin: 0; width: 18px; height: 18px; flex: none; opacity: 1; transform: none; }
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle[data-pref="auto"] .gl-ti-auto, .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle[data-pref="light"] .gl-ti-light, .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle[data-pref="dark"] .gl-ti-dark { display: inline-block; }
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle::after { content: "System"; font: 600 16px/1 var(--dba-font-sans, inherit); color: inherit; }
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle[data-pref="light"]::after { content: "Light"; }
+  .dba-home .zen-nav.ui-menu-on > nav .gl-theme-toggle[data-pref="dark"]::after { content: "Dark"; }
+}
+
+/* ---- Round 33: the site name is being decided, so the header (and the language splash) show the logo only for now.
+   To bring the name back: delete this block (the text is still in the markup, just hidden). ---- */
+html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on .zenith-portal-name, html .ui-lang-brand .zenith-portal-name { display: none !important; }
