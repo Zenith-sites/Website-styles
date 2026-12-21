@@ -545,7 +545,7 @@ html.gl-lite .dba-home.dba-home .zen-nav { -webkit-backdrop-filter: none; backdr
 @media (min-width: 701px) {
   .dba-home .ui-hero-sub { display: block; margin: 16px 0 0; max-width: 44ch; font: 400 16.5px/1.55 var(--dba-font-sans); color: var(--gl-muted); }
 }
-@media (min-width: 921px) {
+@media (min-width: 921px), (min-width: 701px) and (min-height: 700px) {      /* the search card exists on tablets too (round 28); phones get their own one-pill version */
   .dba-home .zen-hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .dba-home .zen-hero-copy { grid-row: 1; align-self: center; justify-self: start; width: 100%; }
   .dba-home .ui-hsearch { display: block; grid-row: 2; position: relative; z-index: 2; margin: 0 0 clamp(20px, 4svh, 40px); }
@@ -583,7 +583,7 @@ html.gl-lite .dba-home.dba-home .zen-nav { -webkit-backdrop-filter: none; backdr
   .dba-home .ui-hs-quick :is(a, button):hover { background: var(--gl-accent); color: var(--gl-accent-ink); translate: 0 -1px; }
   .dba-home .ui-hs-quick :is(a, button):focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
 }
-@media (min-width: 921px) {
+@media (min-width: 701px) {
   :root[data-theme="dark"] .dba-home .ui-hsearch { --ui-hs-bg: rgba(14, 20, 36, .7); }
   :root[data-theme="light"] .dba-home .ui-hsearch { --ui-hs-bg: rgba(255, 255, 255, .72); }
 }
@@ -739,3 +739,65 @@ html.gl-lite .dba-home .ui-hshow { -webkit-backdrop-filter: none; backdrop-filte
   .dba-home .ui-hsearch { grid-row: 3; }
 }
 
+/* ---- 24. Hero that introduces the site on every screen (round 28) ----------------------------------------------------------------------
+   What a first-time visitor must get in 5 seconds: WHAT it is (title + sentence say "network"), WHO it is for (buyers browse, firms join),
+   WHAT to do (one gold main button, one quiet second button), and a bit of proof from real data ("Now listing in ..." + the live count).
+   - gold "Browse N properties" = the main action; the old CTA ("Join the network", opens the role chooser) becomes a quiet glass button;
+   - purpose sentence is bigger and no longer grey; the slogan is out of the hero title (copy is a DRAFT, see CHANGES);
+   - tablets get the search card (3 rows), phones get ONE search pill inside the title sheet (the full filters are one tap away in Properties). */
+@media (min-width: 701px) {
+  .dba-home .zen-hero-copy .zen-explore { margin-top: clamp(16px, 3.2svh, 30px); }
+  .dba-home .zen-hero-copy .ui-hcta { margin-right: 10px; }
+  .dba-home.dba-home .zen-hero .zen-explore:not(.ui-hcta) {
+    --roll-a: var(--gl-text); --roll-b: var(--gl-text); background-color: var(--gl-fill); background-image: none; color: var(--gl-text); font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--gl-line), inset 0 1.5px 1px rgba(255, 255, 255, .14);
+  }
+  .dba-home.dba-home .zen-hero .zen-explore:not(.ui-hcta):hover { background-color: var(--gl-fill-hover, var(--gl-fill)); box-shadow: var(--gl-rim-hover); }
+  .dba-home.dba-home .zen-hero .zen-explore:not(.ui-hcta) svg { color: var(--gl-text); }
+  .dba-home .ui-hero-sub { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; max-width: 54ch; color: var(--gl-text); opacity: .9; }
+  .dba-home .ui-hero-areas { margin: clamp(10px, 2svh, 18px) 0 0; font: 500 13.5px/1.5 var(--dba-font-sans); color: var(--gl-muted); }
+  .dba-home .ui-hero-areas b { font-weight: 600; color: var(--gl-text); }
+}
+@media (min-width: 701px) and (max-height: 800px) { .dba-home .ui-hero-areas { display: none; } }
+
+/* tablets (701-920px wide, tall enough): title sheet | search card | listing strip */
+@media (min-width: 701px) and (max-width: 920px) and (min-height: 700px) {
+  .dba-home .zen-hero { grid-template-rows: minmax(0, 1fr) auto auto; }
+  .dba-home .ui-hsearch { grid-row: 2; margin: 16px 0 0; }
+  .dba-home .ui-hshow { grid-row: 3; margin-top: 12px; }
+  .dba-home .ui-hs-row { grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 22px; }
+  .dba-home .ui-hs-f.ui-hs-text { grid-column: 1 / -1; }
+  .dba-home .ui-hs-f + .ui-hs-f::before { display: none; }
+  .dba-home .ui-hs-go { grid-column: 1 / -1; margin: 8px 0 0; min-height: 48px; border-radius: 16px; }
+  .dba-home .ui-hs-quick { display: none; }
+}
+
+/* phones: one search pill inside the sheet (JS moves the same form there) + the quiet "Join the network" button */
+@media (max-width: 700px) {
+  .dba-home.dba-home .zen-hero .ui-hcta, .dba-home .ui-hero-areas { display: none; }   /* on phones the search pill is the main action */
+  .dba-home .ui-hero-sub { display: block; margin: 10px 0 0; max-width: none; font: 400 15px/1.45 var(--dba-font-sans); color: var(--gl-text); opacity: .88; }
+  .dba-home .ui-hsearch { display: block; margin: 14px 0 0; }
+  .dba-home .ui-hs-row { display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 16px; border-radius: 99px; background-color: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line), inset 0 1.5px 1px rgba(255, 255, 255, .12); }
+  .dba-home .ui-hs-f:not(.ui-hs-text) { display: none; }
+  .dba-home .ui-hs-f.ui-hs-text { display: block; flex: 1; min-width: 0; padding: 0; }
+  .dba-home .ui-hs-f.ui-hs-text > span, .dba-home .ui-hs-go .ui-hs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dba-home .ui-hs-f.ui-hs-text input { appearance: none; -webkit-appearance: none; width: 100%; height: 46px; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--gl-text); font: 500 16px/1.2 var(--dba-font-sans); }
+  .dba-home .ui-hs-f.ui-hs-text input::placeholder { color: var(--gl-muted); opacity: 1; }
+  .dba-home .ui-hs-go {
+    flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: var(--gl-accent-ink);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1400' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat center / 22px, linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2));
+    box-shadow: var(--gl-rim-hover);
+  }
+  .dba-home .ui-hs-go:active { scale: .94; }
+  .dba-home .ui-hs-go:focus-visible, .dba-home .ui-hs-f.ui-hs-text input:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; border-radius: 12px; }
+  .dba-home .ui-hs-quick { display: none; }
+  .dba-home.dba-home .zen-hero .zen-explore:not(.ui-hcta) {
+    --roll-a: var(--gl-text); --roll-b: var(--gl-text); background-color: transparent; background-image: none; color: var(--gl-text) !important; font-weight: 600; margin-top: 10px;   /* !important: the site's .zen-explore sets its dark ink with !important */
+    box-shadow: inset 0 0 0 1px var(--gl-line);
+  }
+  .dba-home.dba-home .zen-hero .zen-explore:not(.ui-hcta) svg { color: var(--gl-text); }
+}
+@media (max-width: 700px) and (max-height: 700px) { .dba-home .ui-hero-sub { display: none; } }
+/* same for tablets/desktops without hover (touch) and reduced motion, where the text-roll colour trick is off */
+@media (min-width: 701px) { .dba-home.dba-home .zen-hero .zen-explore:not(.ui-hcta) span { color: inherit; } }
+@media (min-width: 701px) and (hover: none), (min-width: 701px) and (prefers-reduced-motion: reduce) { .dba-home.dba-home .zen-hero .zen-explore:not(.ui-hcta) { color: var(--gl-text) !important; } }

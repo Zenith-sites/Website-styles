@@ -1496,6 +1496,32 @@
       var p = document.createElement('p'); p.className = 'ui-hero-sub'; p.textContent = H.sub;
       var h1 = copy.querySelector(H.after || 'h1'); if (h1) h1.insertAdjacentElement('afterend', p); else copy.appendChild(p);
     }
+    /* round 28: what the site IS, who it is for, and one clear next step. Everything below is config-driven (title, primary, areas). */
+    function status() { var st = document.querySelector((H.search && H.search.status) || '.dba-sort [role="status"]'), m = st && /\bof\s+([\d,]+)/i.exec(st.textContent); return m ? m[1] : ''; }
+    function jump(sel) { var t = document.querySelector(sel || '#properties'); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }
+    if (copy && H.title) { var h1t = copy.querySelector(H.after || 'h1'); if (h1t && !h1t.__uiTitle) { h1t.__uiTitle = true; h1t.innerHTML = H.title; } }
+    var trig = copy && copy.querySelector(H.secondary || '.zen-explore');
+    if (trig && H.primary && !copy.querySelector('.ui-hcta')) {
+      var pa = document.createElement('a'); pa.className = 'zen-explore ui-hcta'; pa.href = H.primary.href || '#properties';
+      var psp = document.createElement('span'); psp.textContent = H.primary.fallback || 'Browse properties'; pa.appendChild(psp);
+      var parr = trig.querySelector('svg'); if (parr) pa.appendChild(parr.cloneNode(true));
+      trig.insertAdjacentElement('beforebegin', pa);
+      pa.addEventListener('click', function (e) { if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); jump(H.primary.href); });
+      var pn = 0, pt = setInterval(function () { var n = status(); if (n && H.primary.label) { psp.textContent = H.primary.label.replace('{n}', n); clearInterval(pt); } else if (++pn > 20) clearInterval(pt); }, 400);
+    }
+    if (trig && H.areas && !copy.querySelector('.ui-hero-areas')) {
+      var an = 0, at = setInterval(function () {
+        var seen = [], cs = document.querySelectorAll(H.areas.card || '.dba-property'), i, e, t;
+        for (i = 0; i < cs.length && seen.length < (H.areas.max || 3); i++) { e = cs[i].querySelector(H.areas.area || '.dba-area'); t = e && e.textContent.replace(/\s+/g, ' ').trim(); if (t && t === t.toUpperCase()) t = t.toLowerCase().replace(/(^|\s)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
+          if (t && t.toLowerCase() !== 'dubai' && t.length <= 26 && seen.indexOf(t) < 0) seen.push(t); }   /* a bare city name says nothing */
+        if (seen.length) {
+          clearInterval(at);
+          var ap = document.createElement('p'); ap.className = 'ui-hero-areas'; ap.appendChild(document.createTextNode((H.areas.label || 'Now listing in') + ' '));
+          seen.forEach(function (a, k) { if (k) ap.appendChild(document.createTextNode(' \u00b7 ')); var b = document.createElement('b'); b.textContent = a; ap.appendChild(b); });
+          trig.insertAdjacentElement('afterend', ap);
+        } else if (++an > 20) clearInterval(at);
+      }, 400);
+    }
     var S = H.search; if (!S) return;
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function realField(from) {
@@ -1532,6 +1558,13 @@
         html += '</div>';
       }
       f.innerHTML = html; hero.appendChild(f);
+      if (copy && S.mobile) {                                   // phones: the same form lives inside the title sheet (CSS reduces it to one search pill)
+        var mqm = window.matchMedia(S.mobile), place = function () {
+          var t = copy.querySelector(H.secondary || '.zen-explore:not(.ui-hcta)');
+          if (mqm.matches && t) copy.insertBefore(f, t); else if (f.parentNode !== hero) hero.appendChild(f);
+        };
+        place(); if (mqm.addEventListener) mqm.addEventListener('change', place); else if (mqm.addListener) mqm.addListener(place);
+      }
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         (S.fields || []).forEach(function (fd, i) { var v = f.elements[i]; if (real[i] && v) setVal(real[i], v.value); });

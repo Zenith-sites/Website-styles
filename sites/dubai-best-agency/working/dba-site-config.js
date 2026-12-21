@@ -11,14 +11,16 @@ window.SITE_UI = {
   menu: { mq: '(max-width:700px)', header: '.zen-nav', nav: '.zen-nav nav' },   /* phones: header = brand + menu button, the links go into a panel */
   view: { mq: '(max-width:700px)', section: '.dba-market', host: '.dba-toolbar .dba-sort' },   /* phones: Grid / List switch for the property list */
   tabbar: { mq: '(max-width:700px)', header: '.zen-nav', items: [{ label: 'Home', href: '#home', icon: 'home' }, { label: 'Properties', href: '#properties', icon: 'grid' }, { label: 'Offers', href: '#partner-offers', icon: 'tag' }, { label: 'Join', href: '#pathways', icon: 'users' }, { label: 'About', href: '#about', icon: 'info' }] },   /* phones: floating bottom tab bar (jumps to these section ids) */
-  hero: { copy: '.zen-hero-copy', after: 'h1',
-    sub: 'A Dubai real-estate network by Zenith Group: explore off-plan and ready properties, and connect agencies, developers and agents.',
-    search: { section: '#properties', filters: '.dba-filters', button: 'Search properties', countLabel: 'Search {n} properties', status: '.dba-sort [role="status"]', quickLabel: 'Popular', aria: 'Search properties',
+  hero: { copy: '.zen-hero-copy', after: 'h1', secondary: '.zen-explore',
+    title: 'The Dubai property <em>network.</em>',   /* DRAFT copy (owner approved the word "network"); replaces the slogan in the hero only */
+    sub: 'Browse off-plan and ready properties direct from agencies and developers, or join the network as an agency, developer or agent.',
+    primary: { label: 'Browse {n} properties', fallback: 'Browse properties', href: '#properties' },   /* the one main action: N is read from the list's own status line */
+    areas: { label: 'Now listing in', card: '.dba-property', area: '.dba-area', max: 3 },   /* proof from real data: the areas of the listed projects */
+    search: { mobile: '(max-width:700px)', section: '#properties', filters: '.dba-filters', button: 'Search properties', countLabel: 'Search {n} properties', status: '.dba-sort [role="status"]', quickLabel: 'Popular', aria: 'Search properties',
       fields: [{ label: 'Location or project', from: 'Location or project', placeholder: 'Community or project' }, { label: 'Property type', from: 'Property type' }, { label: 'Bedrooms', from: 'Bedrooms' }, { label: 'Max. price (AED)', from: 'Max. price' }],
       quick: [{ label: 'Off-plan', chip: 'Off-plan' }, { label: 'Ready', chip: 'Ready' }, { label: 'Pool investment', href: '/?market=dubai&opportunity=pool#properties' }, { label: 'Partnerships', href: '/?market=dubai&opportunity=partnership#properties' }, { label: 'Off-plan loans', href: '/?market=dubai&opportunity=off-plan-loan#properties' }] } },   /* hero: one-line purpose + a floating search that drives the real filter bar (desktop) */
-  roles: { trigger: '.zen-explore', label: 'Get started', title: 'How would you like to use Dubai Best Agency?', lead: 'Choose what fits you best and we will take you to the right place.',
+  roles: { trigger: '.zen-hero .zen-explore:not(.ui-hcta)', label: 'Join the network', title: 'Join the Dubai property network', lead: 'Which describes you?',
     items: [
-      { icon: 'search', title: 'I want to buy or invest', text: 'Browse off-plan and ready properties and investment offers.', action: 'Browse properties', href: '#properties' },
       { icon: 'key', title: 'I represent an agency', text: 'Bring your agency to the network and showcase the properties you represent.', action: 'Register an agency', href: '/firms/register?type=Real%20estate%20firm' },
       { icon: 'building', title: 'I am a property developer', text: 'Introduce your developments to buyers, investors and agency partners.', action: 'Register a developer', href: '/firms/register?type=Developer' },
       { icon: 'user', title: 'I am an independent agent', text: 'Work without a company? Apply for access as a Zenith outsourced agent.', action: 'Register as a freelancer', href: '/join/freelancer' }
