@@ -1243,3 +1243,11 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
 @media (min-width: 1921px) {
   .dba-home .dba-market { zoom: var(--ui-z, 1); --dba-screen: calc(100svh / var(--ui-z, 1) - var(--dba-header-h)); }   /* svh is not zoomed but lengths are: divide so the section still equals one screen */
 }
+
+/* ---- 31. No flash of the old hero while the package script loads (R44) ----
+   Why: the hero is rebuilt by dba-site-ui.js, which loads after the page hydrates, so for ~1 s the site's ORIGINAL title sheet showed and then the new hero replaced it.
+   This stylesheet is render-blocking, so the original hero content is hidden from the very first paint and stays hidden until the script marks the hero `.ui-intro-on`
+   (intro built) or `.ui-intro-off` (no intro: released at once). The hero box keeps its size, so nothing jumps. The photo (.dba-city) stays visible.
+   Safety: if the script never loads (network, blocked), the animation below flips visibility back after 4 s, so the old hero is shown instead of an empty one. */
+html .dba-home .zen-hero:not(.ui-intro-on):not(.ui-intro-off) > :not(.dba-city) { visibility: hidden; animation: ui-hero-failsafe 0s linear 4s forwards; }
+@keyframes ui-hero-failsafe { to { visibility: visible; } }

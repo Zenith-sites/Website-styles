@@ -2457,7 +2457,14 @@
     set(); window.addEventListener('resize', set);
   }
 
-  function start() { zoomFeature(); init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); introFeature(); renameFeature(); homeFeature(); }
+  /* ---- first-paint guard release: option-B CSS hides the ORIGINAL hero content until this script has built the intro (`.ui-intro-on`), so the old title never flashes before the new hero.
+     If the intro is not built (no config, no glass CSS, error) the hero is released here at once; if this script never loads, the CSS releases it by itself after 4 s. */
+  function heroReveal() {
+    var h = document.querySelector((cfg.intro && cfg.intro.section) || '.zen-hero');
+    if (h && !h.classList.contains('ui-intro-on')) h.classList.add('ui-intro-off');
+  }
+
+  function start() { zoomFeature(); init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); introFeature(); heroReveal(); renameFeature(); homeFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();
