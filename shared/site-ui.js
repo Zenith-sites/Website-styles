@@ -1780,6 +1780,66 @@
       var f = pick(r).k, u = r() - .5, v = r() - .5, cx = box.cx, cy = box.cy, cz = box.cz, w = box.w, h = box.h, d = box.d;
       switch (f) { case 'z': return [[cx + u * w, cy + v * h, cz + d / 2], [0, 0, 1]]; case '-z': return [[cx + u * w, cy + v * h, cz - d / 2], [0, 0, -1]]; case 'x': return [[cx + w / 2, cy + v * h, cz + u * d], [1, 0, 0]]; case '-x': return [[cx - w / 2, cy + v * h, cz + u * d], [-1, 0, 0]]; default: return [[cx + u * w, cy + h / 2, cz + v * d], [0, 1, 0]]; }
     }
+
+    /* ---- "constellation" sculptures (from the supplied reference study): a silver-white wire-frame core + a halo of slowly orbiting stars ----
+       developer = scaffold + crane, agency = city blocks, buy/sell = cottage ringed by two arrows, rent = key-ring with a key outline.
+       Built once as a finished point list (core points sit on lines/faces, like the study) -> geometry() uses every point, `mono` shader mode draws them silver. */
+    function constScene(idx) {
+      var SP = .072, pts = [], col = 0;
+      function seg(a, b) { var n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / SP)), i; for (i = 0; i < n; i++) pts.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, a[2] + (b[2] - a[2]) * i / n, col]); }
+      function line(a, b) { seg(a, b); }
+      function face(a, b, c) { var n = Math.ceil(Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) / .084), j, o; for (j = 0; j <= n; j++) { o = [(c[0] - a[0]) * j / n, (c[1] - a[1]) * j / n, (c[2] - a[2]) * j / n]; line([a[0] + o[0], a[1] + o[1], a[2] + o[2]], [b[0] + o[0], b[1] + o[1], b[2] + o[2]]); } }
+      function box(x, y, z, w, h, d) { var a = [x, y, z], b = [x + w, y, z], c = [x, y + h, z], e = [x, y, z + d]; face(a, b, c); face(e, [x + w, y, z + d], [x, y + h, z + d]); face(a, e, c); face(b, [x + w, y, z + d], [x + w, y + h, z]); face(c, [x + w, y + h, z], [x, y + h, z + d]); }
+      function building(x, y, z, w, h, d) { var lv, cl; col = 1; box(x, y, z, w, h, d); col = 0; for (lv = y + .10; lv < y + h - .03; lv += .20) { line([x, lv, z + d + .008], [x + w, lv, z + d + .008]); line([x, lv, z], [x, lv, z + d]); } for (cl = x + .13; cl < x + w - .05; cl += .21) line([cl, y, z + d + .012], [cl, y + h, z + d + .012]); }
+      function cottage(x, y, z, s) {
+        function at(a, b, c) { return [x + a * s, y + b * s, z + c * s]; } function ht(u) { return 1.09 - .65 * Math.abs(u); }
+        var us = [-.6, 0], i, dp, v, u, deps = [-.54, .54], sides = [-.6, .6];
+        for (i = 0; i < 2; i++) { u = us[i]; face(at(u, ht(u), -.57), at(u + .6, ht(u + .6), -.57), at(u, ht(u), .57)); }
+        for (i = 0; i < 2; i++) { dp = deps[i]; for (v = .025; v < 1.06; v += .076) for (u = -.58; u < .6; u += .068) { if (v > ht(u) || (dp > 0 && Math.abs(u) > .2 && Math.abs(u) < .46 && v > .29 && v < .52)) continue; pts.push(at(u, v, dp).concat([col])); } }
+        for (i = 0; i < 2; i++) { u = sides[i]; face(at(u, 0, -.54), at(u, 0, .54), at(u, ht(u), -.54)); }
+      }
+      if (idx === 0) {                                  // developer: stacked floor slabs on posts + lattice mast + crane (trolley at rest)
+        var m, base = -.82, i, z, x, y, xs, zs;
+        col = 1; for (i = 0; i < 4; i++) box(-.13, base + i * .31, -.51, 1.13, .067, .97);
+        xs = [-.1, .44, .96]; zs = [-.48, .43]; for (x = 0; x < 3; x++) for (z = 0; z < 2; z++) line([xs[x], base, zs[z]], [xs[x], .26, zs[z]]);
+        col = 0; box(-1.05, base - .05, -.28, .43, .08, .56);
+        [-.92, -.73].forEach(function (px) { var yy, q; [-.13, .13].forEach(function (pz) { line([px, base, pz], [px, .98, pz]); }); for (yy = base; yy < .76; yy += .25) { line([px, yy, -.13], [px, yy + .25, .13]); line([px, yy, .13], [px, yy + .25, -.13]); } });
+        [-.12, .12].forEach(function (pz) { var xx; line([-1.17, .78, pz], [1.10, .78, pz]); line([-1.17, .98, pz], [1.10, .98, pz]); for (xx = -1.17; xx < .88; xx += .23) line([xx, .78, pz], [xx + .23, .98, pz]); });
+        line([-.83, .98, 0], [-.83, 1.19, 0]); line([-.83, 1.19, 0], [.87, .98, 0]);
+        x = .64; line([x, .78, 0], [x, .40, 0]); line([x, .40, 0], [x + .08, .36, 0]); line([x + .08, .36, 0], [x + .13, .44, 0]);
+      } else if (idx === 1) {                           // agency: a plinth with five towers
+        col = 1; box(-1.08, -.89, -.66, 2.15, .065, 1.30);
+        building(-.94, -.825, -.48, .45, .86, .45); building(-.29, -.825, -.43, .52, 1.73, .50); building(.49, -.825, -.48, .45, 1.26, .46); building(-.76, -.825, .25, .43, .58, .30); building(.14, -.825, .23, .55, .73, .33);
+        col = 0; line([-.03, .905, -.18], [-.03, 1.09, -.18]);
+      } else if (idx === 2) {                           // buy / sell: a cottage inside two curved arrows
+        var R = 1.12, k, j, st, en, rr, tip;
+        function ar(a, r) { return [r * Math.cos(a), -.68, r * Math.sin(a)]; }
+        cottage(0, -.56, 0, 1.01);
+        for (k = 0; k < 2; k++) {
+          col = k; st = k * Math.PI; en = st + 2.50;
+          [R - .049, R + .049].forEach(function (r) { for (j = 0; j < 36; j++) line(ar(st + 2.50 * j / 36, r), ar(st + 2.50 * (j + 1) / 36, r)); });
+          tip = ar(en + .23); line(ar(en - .05, R - .20), tip); line(tip, ar(en - .05, R + .20)); line(ar(en - .05, R - .20), ar(en - .05, R - .049)); line(ar(en - .05, R + .20), ar(en - .05, R + .049));
+        }
+      } else {                                          // rent: a ringed bow and a key outline, laid diagonally
+        var L, rad, a2, b2, ol = [[-.14, .13], [1.03, .13], [1.14, .035], [1.14, -.29], [.91, -.29], [.91, -.12], [.73, -.12], [.73, -.32], [.50, -.32], [.50, -.13], [-.14, -.13]];
+        function at2(x, y, z) { return [x * .83 + y * .56, y * .83 - x * .56, z]; }
+        for (L = 0; L < 4; L++) {
+          var zz = -.135 + .09 * L; col = L < 2 ? 1 : 0;
+          [.29, .37, .45, .53].forEach(function (rd) { for (var j2 = 0; j2 < 48; j2++) { var aa = TAU * j2 / 48, bb = TAU * (j2 + 1) / 48; line(at2(-.62 + rd * Math.cos(aa), rd * Math.sin(aa), zz), at2(-.62 + rd * Math.cos(bb), rd * Math.sin(bb), zz)); } });
+          ol.forEach(function (q, n) { var nx = ol[(n + 1) % ol.length]; line(at2(q[0], q[1], zz), at2(nx[0], nx[1], zz)); });
+          line(at2(-.12, .035, zz), at2(1.03, .035, zz));
+        }
+      }
+      return pts;
+    }
+    function constellation(idx) {
+      return function (r) {
+        var core = constScene(idx), out = [], i, c, sp, n = 690, la, ra, sh, sf;
+        for (i = 0; i < core.length; i++) { c = core[i]; sp = r(); out.push([c[0] * .81, c[1] * .81, c[2] * .81, .35 + .62 * sp, sp, 0, c[3]]); }
+        for (i = 0; i < n; i++) { la = Math.asin(r() * 2 - 1); ra = 1.26 + Math.pow(r(), .65) * .6; sh = r(); sf = Math.cos(la) * ra; var an = r() * TAU; out.push([Math.cos(an) * sf, Math.sin(la) * ra, Math.sin(an) * sf, .07 + .45 * Math.pow(sh, 6), sh, 0, 3]); }
+        var f = function () { return out[0]; }; f.pts = out; f.fit = 3.72; return f;
+      };
+    }
     var GEN = {
       /* a slim twisting tower: square floor plates that taper and turn as they rise, on a low podium, with a lit spire */
       tower: function (r) {
@@ -1878,9 +1938,15 @@
       }
     };
     GEN.towers = GEN.tower; GEN.globe = GEN.rings;
+    GEN.cDev = constellation(0); GEN.cCity = constellation(1); GEN.cHome = constellation(2); GEN.cRent = constellation(3);
     function geometry(kind, count) {
       var key = kind + ':' + count; if (geo[key]) return geo[key];
-      var seed = { tower: 11, rings: 41, house: 59, pin: 73, key: 83 }[kind] || 11, r = mulberry(seed), sample = (GEN[kind] || GEN.tower)(r), rr = mulberry(7), S = [], i, j, s, minY = 1e9, maxY = -1e9;
+      var seed = { tower: 11, rings: 41, house: 59, pin: 73, key: 83, cDev: 101, cCity: 103, cHome: 107, cRent: 109 }[kind] || 11, r = mulberry(seed), sample = (GEN[kind] || GEN.tower)(r), rr = mulberry(7), S = [], i, j, s, minY = 1e9, maxY = -1e9;
+      if (sample.pts) {                                   // finished constellation: every point, centred on the halo sphere, normal.x = brightness, rand.y = size
+        S = sample.pts; var kk = 4.7 / sample.fit, np = S.length, ps = new Float32Array(np * 3), nr = new Float32Array(np * 3), rd = new Float32Array(np * 4), tg = new Float32Array(np);
+        for (i = 0; i < np; i++) { s = S[i]; ps[i * 3] = s[0] * kk; ps[i * 3 + 1] = s[1] * kk; ps[i * 3 + 2] = s[2] * kk; nr[i * 3] = s[3]; tg[i] = s[6]; for (j = 0; j < 4; j++) rd[i * 4 + j] = rr(); rd[i * 4 + 1] = s[4]; }
+        return (geo[key] = { pos: ps, nor: nr, rnd: rd, tag: tg, n: np, mono: true });
+      }
       for (i = 0; i < count; i++) { s = sample(); S.push(s); if (s[6] !== 2) { minY = Math.min(minY, s[1]); maxY = Math.max(maxY, s[1]); } }
       var k = 4.7 / (maxY - minY), cy = (maxY + minY) / 2, pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), rnd = new Float32Array(count * 4), tag = new Float32Array(count);
       for (i = 0; i < count; i++) {
@@ -1891,12 +1957,13 @@
       }
       return (geo[key] = { pos: pos, nor: nor, rnd: rnd, tag: tag, n: count });
     }
-    var VS = 'attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aRand;attribute float aTag;uniform mat4 uMV;uniform mat4 uProj;uniform mat3 uNM;uniform float uTime,uAsm,uBurst,uPull,uSize,uDpr,uLight,uHover,uMotion,uRadius,uPush;uniform vec2 uCursor;uniform vec3 uWarm,uCool;varying vec3 vColor;varying float vAlpha;' +
+    var VS = 'attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aRand;attribute float aTag;uniform mat4 uMV;uniform mat4 uProj;uniform mat3 uNM;uniform float uTime,uAsm,uBurst,uPull,uSize,uDpr,uLight,uHover,uMotion,uRadius,uPush,uMono;uniform vec2 uCursor;uniform vec3 uWarm,uCool;varying vec3 vColor;varying float vAlpha;' +
       'float hash(float x){return fract(sin(x*127.1)*43758.5453);}float h3(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}' +
       'float vnoise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
       'void main(){float fp=smoothstep(aRand.x*0.35,0.65+aRand.x*0.35,uAsm);' +
       'vec3 rv=vec3(hash(aRand.w*91.3+aRand.x*17.0),hash(aRand.w*53.7+aRand.y*29.0+1.3),hash(aRand.w*37.1+aRand.z*41.0+2.1))-0.5;' +
-      'vec3 p=aPos*(1.0+uBurst*(0.05+0.18*aRand.y))+rv*uBurst*0.9;p=mix(rv*vec3(9.0,6.5,5.0),p,fp);' +
+      'vec3 p=aPos*(1.0+uBurst*(0.05+0.18*aRand.y))+rv*uBurst*0.9;' +
+      'if(uMono>0.5){if(aTag>2.5){float oa=uTime*(0.11+aRand.z*0.24)*uMotion;float oc=cos(oa),os=sin(oa);p=vec3(p.x*oc+p.z*os,p.y,p.z*oc-p.x*os);}else{float w=uTime*1.14+aRand.w*6.28;p+=uMotion*(0.022+0.1*pow(aRand.x,7.0))*vec3(cos(w),sin(w*1.1),sin(w));}}p=mix(rv*vec3(9.0,6.5,5.0),p,fp);' +
       'p+=0.012*uMotion*vec3(sin(uTime*0.7+aRand.w*6.28),cos(uTime*0.6+aRand.w*17.0),sin(uTime*0.5+aRand.w*9.0));' +
       'vec4 mv=uMV*vec4(p,1.0);vec2 diff=mv.xy-uCursor;float near=(1.0-smoothstep(0.0,uRadius,length(diff)))*uPull;' +
       'mv.xyz+=normalize(vec3(diff,uRadius*0.25))*near*uPush*(0.55+0.9*aRand.z);' +
@@ -1904,12 +1971,13 @@
       'float ex=clamp(length(aNor),0.0,1.0);vec3 N=normalize(uNM*(aNor/max(ex,0.001)));' +
       'float key=max(dot(N,normalize(vec3(-0.55,0.65,0.55))),0.0);float rim=max(dot(N,normalize(vec3(0.75,-0.45,0.25))),0.0);float facing=smoothstep(-0.35,0.45,N.z);' +
       'vec3 col=hue*(0.5+0.75*key+0.35*rim)+vec3(1.0,0.93,0.8)*pow(key,12.0)*0.5;col*=1.6*(0.45+0.55*facing)*ex*(0.7+0.6*aRand.z);' +
-      'if(aTag>0.5&&aTag<1.5){col=mix(col,uWarm*1.7,0.8);col*=1.15;}if(aTag>1.5){col*=0.55;}' +
+      'if(aTag>0.5&&aTag<1.5){col=mix(col,uWarm*1.7,0.8);col*=1.15;}if(aTag>1.5&&aTag<2.5){col*=0.55;}' +
+      'if(uMono>0.5){vec3 mc=(aTag>0.5&&aTag<1.5)?vec3(0.86,0.92,1.0):vec3(1.0,0.98,0.98);mc=mix(mc,(aTag>0.5&&aTag<1.5)?vec3(0.04,0.1,0.32):vec3(0.07,0.1,0.22),uLight);col=mc*(0.5+1.0*aNor.x);}' +
       'col=mix(col,col*0.72,uLight);' +
-      'gl_Position=uProj*mv;float glow=clamp(length(col),0.0,1.5);' +
-      'gl_PointSize=(uSize*uDpr*(0.55+aRand.y*0.7+glow*0.45)*(1.0+0.12*uHover)*(1.0+0.35*uLight)+near*uDpr*3.2)*(7.6/-mv.z)*(aTag>1.5?0.7:1.0);' +
+      'gl_Position=uProj*mv;float glow=uMono>0.5?clamp(0.45+aNor.x,0.0,1.5)*1.15:clamp(length(col),0.0,1.5);' +
+      'gl_PointSize=(uSize*uDpr*(0.55+aRand.y*0.7+glow*0.45)*(1.0+0.12*uHover)*(1.0+0.35*uLight)+near*uDpr*3.2)*(7.6/-mv.z)*((aTag>1.5&&aTag<2.5)?0.7:1.0)*(uMono>0.5?0.64:1.0);' +
       'float tw=0.8+0.2*sin(uTime*1.7+aRand.w*60.0);' +
-      'vAlpha=clamp(0.38+glow*0.8,0.0,1.0)*mix(1.0,tw,uMotion)*fp*(aTag>1.5?0.6:1.0)*mix(1.0,1.5,uLight)*(1.0+0.08*uHover);vColor=col;}';
+      'vAlpha=clamp(0.38+glow*0.8,0.0,1.0)*mix(1.0,tw,uMotion)*fp*((aTag>1.5&&aTag<2.5)?0.6:1.0)*mix(1.0,1.5,uLight)*(1.0+0.08*uHover);vColor=col;}';
     var FS = 'precision mediump float;varying vec3 vColor;varying float vAlpha;void main(){float d=length(gl_PointCoord-0.5);if(d>0.5)discard;float s=smoothstep(0.5,0.0,d);gl_FragColor=vec4(vColor,s*s*1.6*vAlpha);}';
     function mul(a, b) { var o = new Array(16), c, r; for (c = 0; c < 4; c++) for (r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
     function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; }
@@ -1922,11 +1990,11 @@
       var vs = shader(gl, gl.VERTEX_SHADER, VS), fs = shader(gl, gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return false;
       var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
       gl.useProgram(pr); it.pr = pr; it.U = {};
-      ['uMV', 'uProj', 'uNM', 'uTime', 'uAsm', 'uBurst', 'uPull', 'uSize', 'uDpr', 'uLight', 'uHover', 'uMotion', 'uRadius', 'uPush', 'uCursor', 'uWarm', 'uCool'].forEach(function (n) { it.U[n] = gl.getUniformLocation(pr, n); });
+      ['uMV', 'uProj', 'uNM', 'uTime', 'uAsm', 'uBurst', 'uPull', 'uSize', 'uDpr', 'uLight', 'uHover', 'uMotion', 'uRadius', 'uPush', 'uMono', 'uCursor', 'uWarm', 'uCool'].forEach(function (n) { it.U[n] = gl.getUniformLocation(pr, n); });
       var g = it.g; [['aPos', g.pos, 3], ['aNor', g.nor, 3], ['aRand', g.rnd, 4], ['aTag', g.tag, 1]].forEach(function (a) { var b = gl.createBuffer(), loc = gl.getAttribLocation(pr, a[0]); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a[1], gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[2], gl.FLOAT, false, 0, 0); });
       gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); return true;
     }
-    var REST = { tower: -.5, rings: -.35, house: -.2, pin: -.3, key: -.4 };
+    var REST = { tower: -.5, rings: -.35, house: -.2, pin: -.3, key: -.4, cDev: -.58, cCity: -.58, cHome: -.58, cRent: -.58 };
     function build(card, kind, seed, pillar) {
       var cv = document.createElement('canvas'); cv.className = 'ui-art'; cv.setAttribute('aria-hidden', 'true'); cv.setAttribute('role', 'presentation');
       var low = document.documentElement.classList.contains('gl-lite') || (navigator.hardwareConcurrency || 8) <= 4,
@@ -1964,20 +2032,20 @@
       var t = it.time, light = it.theme.light, W = it.w, H = it.h, asp = W / H, tilx = it.mx, tily = it.my, f = 1, dim = 1, ox = 0, oy = (.5 - .365) * VIS, sc0 = .47;
       if (it.pillar) {                                    // a tall pillar: the sculpture sits inside it, grows when the pillar is hot and moves aside when the pillar opens
         var cl = it.card.classList, open = cl.contains('is-open'), hot = it.over || cl.contains('is-hot'), tcx, tcy, ths, gap = open ? it.card.querySelector('.ui-p-gap') : null, snap = it.cx == null || still;
-        if (open) { var gr = gap ? gap.getBoundingClientRect() : null, cr = it.cv.getBoundingClientRect(); tcx = gr && gr.width ? gr.left + gr.width / 2 - cr.left : W * .47; tcy = H * .5; ths = Math.min(H * .62, (gr && gr.width ? gr.width : W * .27) * .9); dim = 1; }
-        else { tcx = W / 2; tcy = H * .43; ths = Math.min(W * .9, H * .44) * (hot ? 1.08 : 1); dim = hot ? 1 : .62; }
+        if (open) { var gr = gap ? gap.getBoundingClientRect() : null, cr = it.cv.getBoundingClientRect(); tcx = gr && gr.width ? gr.left + gr.width / 2 - cr.left : W * .47; tcy = H * .5; ths = it.g.mono ? Math.min(H * .78, (gr && gr.width ? gr.width : W * .27) * 1.45) : Math.min(H * .62, (gr && gr.width ? gr.width : W * .27) * .9); dim = 1; }
+        else { tcx = W / 2; tcy = H * .43; ths = (it.g.mono ? Math.min(W * 1.12, H * .64) : Math.min(W * .9, H * .44)) * (hot ? 1.08 : 1); dim = hot ? 1 : (it.g.mono ? .9 : .62); }
         var k2 = snap ? 1 : 1 - Math.exp(-dt * 5);
         if (it.cx == null) { it.cx = tcx; it.cy = tcy; it.hs = ths; it.dim = dim; } else { it.cx += (tcx - it.cx) * k2; it.cy += (tcy - it.cy) * k2; it.hs += (ths - it.hs) * k2; it.dim += (dim - it.dim) * k2; }
         dim = it.dim; sc0 = it.hs / H * VIS / 4.7; f = (it.hs / H) / .42; ox = (it.cx / W - .5) * VIS * asp; oy = (.5 - it.cy / H) * VIS;
         tilx = Math.max(-1, Math.min(1, (it.mxp - it.cx) / (it.hs / 2))); tily = Math.max(-1, Math.min(1, (it.myp - it.cy) / (it.hs / 2)));
         it.px += ((it.mxp - W / 2) * VIS / H - it.px) * k; it.py += (-(it.myp - H / 2) * VIS / H - it.py) * k;
       }
-      var ang = it.rest + (still ? 0 : Math.sin(t * .52) * .4 + Math.sin(t * .21) * .15) + spin + (over(it) ? tilx * .32 : 0), pit = .22 + (still ? 0 : Math.sin(t * .37 + 1.2) * .05) + (over(it) ? tily * .2 : 0);
+      var mono = it.g.mono, ang = it.rest + (still ? 0 : (mono ? t * .12 : Math.sin(t * .52) * .4 + Math.sin(t * .21) * .15)) + spin + (over(it) ? tilx * .32 : 0), pit = (mono ? .3 : .22) + (still ? 0 : Math.sin(t * .37 + 1.2) * .05) + (over(it) ? tily * .2 : 0);
       var sc = sc0 * (1 + .06 * it.hov), R = mul(rotX(pit), rotY(ang)), mv = [R[0] * sc, R[1] * sc, R[2] * sc, 0, R[4] * sc, R[5] * sc, R[6] * sc, 0, R[8] * sc, R[9] * sc, R[10] * sc, 0, ox, oy, -ZCAM, 1];
       gl.viewport(0, 0, it.cv.width, it.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (light) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE);
       gl.uniformMatrix4fv(U.uMV, false, mv); gl.uniformMatrix4fv(U.uProj, false, persp(it.w / it.h)); gl.uniformMatrix3fv(U.uNM, false, [R[0], R[1], R[2], R[4], R[5], R[6], R[8], R[9], R[10]]);
-      gl.uniform1f(U.uTime, t); gl.uniform1f(U.uAsm, asm); gl.uniform1f(U.uBurst, burst); gl.uniform1f(U.uPull, it.pull); gl.uniform1f(U.uSize, 1.3 * (.55 + .45 * dim)); gl.uniform1f(U.uDpr, it.pillar ? Math.max(.5, it.dpr * it.hs / 214) : it.dpr); gl.uniform1f(U.uLight, light ? 1 : 0); gl.uniform1f(U.uHover, it.hov * (.5 + .5 * dim)); gl.uniform1f(U.uMotion, still ? 0 : 1);
+      gl.uniform1f(U.uMono, it.g.mono ? 1 : 0); gl.uniform1f(U.uTime, t); gl.uniform1f(U.uAsm, asm); gl.uniform1f(U.uBurst, burst); gl.uniform1f(U.uPull, it.pull); gl.uniform1f(U.uSize, 1.3 * (.55 + .45 * dim)); gl.uniform1f(U.uDpr, it.pillar ? Math.max(.5, it.dpr * it.hs / 214) : it.dpr); gl.uniform1f(U.uLight, light ? 1 : 0); gl.uniform1f(U.uHover, it.hov * (.5 + .5 * dim)); gl.uniform1f(U.uMotion, still ? 0 : 1);
       gl.uniform1f(U.uRadius, VIS * .29 * f); gl.uniform1f(U.uPush, VIS * .028 * f); if (it.pillar) gl.uniform2f(U.uCursor, it.px, it.py); else gl.uniform2f(U.uCursor, it.px * VIS * .5 * (it.w / it.h), -it.py * VIS * .5);
       if (light) { gl.uniform3f(U.uWarm, .66, .36, .0); gl.uniform3f(U.uCool, .08, .17, .46); } else { gl.uniform3f(U.uWarm, 1, .7, .2); gl.uniform3f(U.uCool, .5, .66, .98); }
       gl.drawArrays(gl.POINTS, 0, it.g.n);

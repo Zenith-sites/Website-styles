@@ -29,7 +29,7 @@ window.SITE_UI = {
     ],
     roles: [{ key: 'developer', icon: 'building' }, { key: 'agency', icon: 'key' }, { key: 'person', icon: 'user' }, { key: 'rent', icon: 'home', badge: true }],
     pillars: true,                                              /* ≥921px: four full-height pillars with particle sculptures (concept A); delete to go back to the role cards */
-    art: { kinds: { developer: 'tower', agency: 'rings', person: 'pin', rent: 'key' } },   /* particle sculpture inside each role pillar (≥921px); 'tower' | 'rings' | 'pin' | 'key' | 'house'; delete to switch off */
+    art: { kinds: { developer: 'cDev', agency: 'cCity', person: 'cHome', rent: 'cRent' } },   /* particle sculpture inside each role pillar (≥921px): constellation set 'cDev' | 'cCity' | 'cHome' | 'cRent'; earlier set 'tower' | 'rings' | 'pin' | 'key' | 'house'; delete to switch off */
     actions: {
       developer: [{ key: 'register', href: '/firms/register?type=Developer', primary: true, icon: 'building' }, { key: 'offers', href: '#partner-offers', icon: 'doc' }, { key: 'portal', href: '/visit', icon: 'door' }],
       agency: [{ key: 'register', href: '/firms/register?type=Real%20estate%20firm', primary: true, icon: 'key' }, { key: 'offers', href: '#partner-offers', icon: 'doc' }, { key: 'portal', href: '/visit', icon: 'door' }],
