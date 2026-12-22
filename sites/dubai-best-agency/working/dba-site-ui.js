@@ -2001,6 +2001,7 @@
   function introFeature() {
     var I = cfg.intro; if (!I) return;
     var hero = document.querySelector(I.section || '.zen-hero'); if (!hero || hero.classList.contains('ui-intro-on')) return;
+    if (getComputedStyle(hero).getPropertyValue('--ui-intro-css').trim() !== '1' && I.needsCss !== false) return;   // the intro is styled by the option-B glass CSS (it sets --ui-intro-css); without it leave the original hero alone
     var copy = hero.querySelector(I.copy || '.zen-hero-copy'), h1 = copy && copy.querySelector('h1'); if (!h1) return;
     var T = I.text || {}, LANGS = I.langs || [], KEY = I.storeKey || 'ui-lang', cur = 'en', role = null, sub = 'buy', moved = false, phone = window.matchMedia('(max-width:700px)');
     var ICONS = {
@@ -2027,9 +2028,14 @@
 
     hero.classList.add('ui-intro-on'); hero.setAttribute('data-intro', 'wait');
     var box = el('div', 'ui-intro'), lead = el('p', 'ui-lead'), roles = el('div', 'ui-roles'), tabs = el('div', 'ui-rtabs'), panel = el('div', 'ui-panel'), chip = el('button', 'ui-langchip');
-    var pillarsOn = !!I.pillars, wideMQ = window.matchMedia('(min-width:921px)'), pills = el('div', 'ui-pillars'), pback = el('button', 'ui-pback');   // desktop: four full-height pillars instead of the role cards
+    var pillarsOn = !!I.pillars, pillarsChecked = false, wideMQ = window.matchMedia('(min-width:921px)'), pills = el('div', 'ui-pillars'), pback = el('button', 'ui-pback');   // desktop: four full-height pillars instead of the role cards
     pback.type = 'button'; pills.setAttribute('role', 'group');
-    function usePillars() { return pillarsOn && wideMQ.matches; }
+    function pillarsReady() {                           // the pillars need their CSS (option B glass file sets --ui-pillars-css); without it keep the old cards
+      if (pillarsChecked || !pillarsOn) return pillarsOn; pillarsChecked = true;
+      if (getComputedStyle(pills).getPropertyValue('--ui-pillars-css').trim() !== '1') { pillarsOn = false; pills.remove(); pback.remove(); box.classList.remove('has-pillars'); }
+      return pillarsOn;
+    }
+    function usePillars() { return pillarsReady() && wideMQ.matches; }
     roles.setAttribute('role', 'group'); tabs.setAttribute('role', 'tablist'); panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-live', 'polite'); chip.type = 'button';
     var ind = el('i', 'ui-ind'); ind.setAttribute('aria-hidden', 'true');
     box.appendChild(lead); box.appendChild(roles); if (pillarsOn) { box.appendChild(pills); box.classList.add('has-pillars'); hero.appendChild(pback); } box.appendChild(tabs); box.appendChild(panel); hero.appendChild(box); hero.appendChild(chip);
@@ -2047,12 +2053,12 @@
       roles.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
       (I.roles || []).forEach(function (r, i) {
         var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
-        if (I.art && !pillarsOn) { var artCv = RoleArt.build(b, ((I.art.kinds || {})[r.key]) || 'tower', i + 1); if (artCv) b.insertBefore(artCv, b.firstChild); }
+        if (I.art && !pillarsReady()) { var artCv = RoleArt.build(b, ((I.art.kinds || {})[r.key]) || 'tower', i + 1); if (artCv) b.insertBefore(artCv, b.firstChild); }
         b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', function () { pick(r.key); }); roles.appendChild(b);
         var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(tr(r.key + '.t')) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
         t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
       });
-      if (pillarsOn) { buildPillars(); pback.innerHTML = svg('back') + '<span>' + esc(tr('back')) + '</span>'; }
+      if (pillarsReady()) { buildPillars(); pback.innerHTML = svg('back') + '<span>' + esc(tr('back')) + '</span>'; }
       if (role && !usePillars()) renderPanel();
       fitTitle(); placeInd(true); placeTop(); if (I.art) RoleArt.kick();
     }

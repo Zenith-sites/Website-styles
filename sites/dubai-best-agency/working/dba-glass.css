@@ -1114,6 +1114,7 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
 }
 @media (forced-colors: active) { .dba-home .ui-rcard > canvas.ui-art { display: none !important; } }
 
+.dba-home { --ui-intro-css: 1; }   /* marker read by site-ui.js: the intro hero is only built when this CSS is present */
 /* ===== 29. Role pillars (R38, concept A): four full-height columns, a particle sculpture in each =====
    Why: three small squares left the hero's first decision cramped and the sculptures floated in a smaller square inside the card.
    Now each role is a full-height column of the hero (Developer / Agency / Buyer or seller / Rent): the sculpture lives in the whole column (the canvas IS the pillar, nothing clips it),
@@ -1121,7 +1122,7 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
    Flow: language -> big title (centre) -> glides to the corner -> the four pillars rise in and their particles assemble. No sub-titles.
    Sizes use --ui-u (set by site-ui.js: 1 = a 1920x1080 screen, grows on 4K/8K, floor .8) so a client on a 4K/8K monitor sees the 1080p composition.
    No backdrop blur here (blur budget). Structure: .ui-intro.has-pillars > .ui-pillars > .ui-pillar (.ui-p-shade, canvas.ui-art, .ui-p-top, .ui-p-bot, .ui-p-detail, .ui-p-hit). ≥921px only; below that the role cards stay. */
-.dba-home .ui-pillars, .dba-home .ui-pback { display: none; }
+.dba-home .ui-pillars, .dba-home .ui-pback { display: none; --ui-pillars-css: 1; }
 @media (min-width: 921px) {
   .dba-home .ui-intro.has-pillars { position: static; margin: 0; }
   .dba-home .ui-intro.has-pillars :is(.ui-roles, .ui-lead) { display: none !important; }
