@@ -48,7 +48,8 @@ window.DBA_NIGHT_IMG = 'assets/marina-night.webp';   /* preview only: the night 
 
   var state = { chip: 0, page: 1 };
 
-  function pageSize() { return 6; }   // always 6 per page (the live site switches to 9 when a filter is active; that is a source-level setting, see CHANGES 19)
+  var WIDE = window.matchMedia('(min-width: 2100px) and (min-height: 1100px)');
+  function pageSize() { return WIDE.matches ? 9 : 6; }   // 6 per page; 9 on screens taller than 1080p (3 x 3 grid, CHANGES 56); the live site's own page size is a source-level setting (CHANGES 19)
 
   function isActive() {
     return !!(search.value.trim() || state.chip || selects.some(function (s) { return s.value; }) ||
@@ -181,5 +182,6 @@ window.DBA_NIGHT_IMG = 'assets/marina-night.webp';   /* preview only: the night 
   });
 
   render();
+  if (WIDE.addEventListener) WIDE.addEventListener("change", function () { state.page = 1; render(); });
   document.documentElement.setAttribute('data-preview-app', 'on');
 })();

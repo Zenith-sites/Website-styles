@@ -435,7 +435,7 @@
     var btn = null;
     var panel = null, scrim = null, pins = [], anims = [], faded = [], sel = null, opened = false, mode = '', busy = false, hideTimer = 0, lastW = window.innerWidth, openPin = null;
     var rafPlace = 0, view = 'one', curProj = null, mm = null, mmPins = [];
-    var colInfo = null, revealing = false;   // column layout bookkeeping: {x2: slide distance, sc: column that is shown next to the map}
+    var colInfo = null, revealing = false;   // column layout bookkeeping: {offs: x offset of every grid column, n: number of columns, sc: the ONE card column that stays next to the map}
 
     function norm(o) { var r = {}; for (var k in (o || {})) r[k.toLowerCase().trim()] = o[k]; return r; }
     var LOC = norm(M.locations), AREAS = norm(M.areas);
@@ -727,24 +727,24 @@
       var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(function (n) { return !isNaN(n); }), gap = parseFloat(cs.columnGap) || 0, h = c.clientHeight;
       var P = build(); opened = true; busy = true; anims = []; faded = [];
       openPin = rec ? rec.btn : null; view = rec ? 'one' : 'all';
-      var column = tracks.length === 2 && window.innerWidth > 700, item = rec ? rec.item : null;
+      var column = (tracks.length === 2 || tracks.length === 3) && window.innerWidth > 700, item = rec ? rec.item : null;   // 2 columns: map takes the right one; 3 columns (large screens): map takes the right TWO
       mode = column ? 'column' : 'sheet';
       if (column) {
         layer.appendChild(P); P.classList.remove('sheet');
-        var x2 = tracks[0] + gap;
-        P.style.cssText = 'left:' + x2 + 'px;top:0;width:' + tracks[1] + 'px;height:' + h + 'px';
+        var offs = [], acc = 0; tracks.forEach(function (w) { offs.push(acc); acc += w + gap; });
+        var x2 = offs[1], mapW = acc - gap - x2;
+        P.style.cssText = 'left:' + x2 + 'px;top:0;width:' + mapW + 'px;height:' + h + 'px';
         var cr = c.getBoundingClientRect();
-        var col = function (it) { return (it.getBoundingClientRect().left - cr.left) > tracks[0] / 2 ? 1 : 0; };
+        var col = function (it) { var r = it.getBoundingClientRect(), mid = r.left + r.width / 2 - cr.left, k = 0; offs.forEach(function (o, j) { if (o <= mid) k = j; }); return k; };
         var sc = item ? col(item) : 0;
-        var right = items.filter(function (it) { return col(it) === 1; }), left = items.filter(function (it) { return col(it) === 0; });
-        items.forEach(function (it) { it.__uiCol = col(it); it.__uiShown = col(it) === sc; });
-        colInfo = { x2: x2, sc: sc };
-        var out = sc === 0 ? right : left, outDir = sc === 0 ? 1 : -1;
+        items.forEach(function (it) { it.__uiCol = col(it); it.__uiShown = it.__uiCol === sc; });
+        colInfo = { offs: offs, n: tracks.length, sc: sc };
+        var out = items.filter(function (it) { return it.__uiCol !== sc; });
         out.forEach(function (it, i) {
-          A(it, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (outDir * 56) + 'px) scale(.97)' }], { delay: i * 55 });
+          A(it, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (it.__uiCol > sc ? 56 : -56) + 'px) scale(.97)' }], { delay: i * 55 });
           it.setAttribute('inert', ''); faded.push(it);
         });
-        if (sc === 1) right.forEach(function (it, i) { A(it, [{ transform: 'none' }, { transform: 'translateX(' + (-x2) + 'px)' }], { duration: 680, delay: 120 + i * 40 }); });
+        if (sc > 0) items.filter(function (it) { return it.__uiCol === sc; }).forEach(function (it, i) { A(it, [{ transform: 'none' }, { transform: 'translateX(' + (-offs[sc]) + 'px)' }], { duration: 680, delay: 120 + i * 40 }); });
         A(P, [{ opacity: 0, transform: 'translateX(70px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 160 });
       } else {
         root.appendChild(P); P.classList.add('sheet'); P.style.cssText = '';
@@ -766,8 +766,8 @@
        then the page scrolls just enough to show it. */
     function stKF(it, shown) {
       var c = it.__uiCol | 0;
-      if (shown) return c === 1 ? { opacity: 1, transform: 'translateX(' + (-colInfo.x2) + 'px)' } : { opacity: 1, transform: 'none' };
-      return { opacity: 0, transform: 'translateX(' + (c === 1 ? 56 : -56) + 'px) scale(.97)' };
+      if (shown) return c > 0 ? { opacity: 1, transform: 'translateX(' + (-colInfo.offs[c]) + 'px)' } : { opacity: 1, transform: 'none' };
+      return { opacity: 0, transform: 'translateX(' + (c > 0 ? 56 : -56) + 'px) scale(.97)' };
     }
     function arrange(sc2) {
       if (mode !== 'column' || !colInfo) return;
@@ -775,7 +775,7 @@
       var its = itemsOf(c), n = 0, run = []; colInfo.sc = sc2;
       faded = faded.filter(function (it) { return it.isConnected; });
       its.forEach(function (it, i) {
-        if (it.__uiCol == null) it.__uiCol = i % 2;
+        if (it.__uiCol == null) it.__uiCol = i % colInfo.n;
         var want = it.__uiCol === sc2, had = it.__uiShown;
         if (had === want) return;
         var fresh = had === undefined, from = fresh ? { opacity: 1, transform: 'none' } : stKF(it, had);
@@ -797,7 +797,7 @@
       if (r.top < top) d = r.top - top; else if (r.bottom > window.innerHeight - 10) d = Math.min(r.bottom - window.innerHeight + 10, r.top - top);
       if (Math.abs(d) > 2) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     }
-    function cardCol(card) { if (card.__uiCol == null) card.__uiCol = Math.max(0, itemsOf(box()).indexOf(card)) % 2; return card.__uiCol; }
+    function cardCol(card) { if (card.__uiCol == null) card.__uiCol = Math.max(0, itemsOf(box()).indexOf(card)) % (colInfo ? colInfo.n : 2); return card.__uiCol; }
     function bringIn(card) {
       if (cardCol(card) !== colInfo.sc) { arrange(cardCol(card)); setTimeout(function () { showCard(card); }, 700); } else showCard(card);
     }
