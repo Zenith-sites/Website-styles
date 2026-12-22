@@ -1236,3 +1236,10 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
 @media (forced-colors: active) { .dba-home .ui-pillar > canvas.ui-art { display: none !important; } }
 /* the role tabs (phones / tablets) now hold four roles */
 .dba-home .ui-rtabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+
+/* ---- 30. Properties on 4K / 8K windows: scale the section like a full-HD page (R43) ----
+   Why: at 7680x4320 the section kept its 2400px column and fixed-px card internals (a thin photo strip and a huge empty card body in a sea of background).
+   site-ui.js sets --ui-z on <html> (= how many 1920x1080 screens fit the window, 1 below that); zoom makes the whole section behave as if the window were 1920x1080-ish. */
+@media (min-width: 1921px) {
+  .dba-home .dba-market { zoom: var(--ui-z, 1); --dba-screen: calc(100svh / var(--ui-z, 1) - var(--dba-header-h)); }   /* svh is not zoomed but lengths are: divide so the section still equals one screen */
+}

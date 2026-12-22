@@ -1385,13 +1385,13 @@ html .dba-home .dba-market .dba-dialog article > div { padding-bottom: 24px; }
 html .dba-home .zen-hero .zen-kicker { display: none; }
 
 /* --------------------------------------------------------------------------
-   29. Large screens (taller than 1080p, i.e. 1440p / 4K and up): 3 x 3 cards instead of 2 x 3 (round 37, user request)
+   29. Full-HD and larger (a 1920x1080 screen's browser window is ~1920x940; 1440p / 4K / 8K): 3 x 3 cards instead of 2 x 3 (round 37; threshold lowered to full-HD in round 43, user request)
        Why: on a 2560x1440+ screen two wide cards per row leave long empty bars; three per row use the width and show 9 projects
        per page. CSS cannot change how many projects a page holds (that is a source setting: 9 per page on these screens, 6 elsewhere),
        so until the source does it the grid falls back gracefully: with <= 6 cards it uses 3 x 2 (taller cards), with 7-9 cards 3 x 3.
        The map (site-ui.js, 3 grid columns) takes the right TWO columns and leaves ONE column of cards on the left.
    -------------------------------------------------------------------------- */
-@media (min-width: 2100px) and (min-height: 1100px) {
+@media (min-width: 1800px) and (min-height: 880px) {
   .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(150px, 1fr)); gap: 18px 22px; }
   .dba-home .dba-market > .dba-cards:has(> :nth-child(7)) { grid-template-rows: repeat(3, minmax(130px, 1fr)); }
   .dba-home .dba-market.dba-wrap { width: min(100% - 192px, 2400px); }          /* the site's 1240px column would make 3 cards ~400px wide each */

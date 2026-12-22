@@ -2450,7 +2450,14 @@
     update();
   }
 
-  function start() { init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); introFeature(); renameFeature(); homeFeature(); }
+  /* ---- big screens: --ui-z = how many "1920x1080 screens" fit the window (1 below that). A CSS file can scale a block with `zoom: var(--ui-z)` so a 4K/8K window at 100% looks like a full-HD page, not a small column in a sea of space. */
+  function zoomFeature() {
+    if (cfg.bigScreenZoom === false) return;
+    function set() { var z = Math.min(Math.max(Math.min(window.innerWidth / 1920, window.innerHeight / 1080), 1), 4.5); document.documentElement.style.setProperty('--ui-z', z.toFixed(3)); }
+    set(); window.addEventListener('resize', set);
+  }
+
+  function start() { zoomFeature(); init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); introFeature(); renameFeature(); homeFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();
