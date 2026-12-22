@@ -1930,7 +1930,7 @@
     function build(card, kind, seed, pillar) {
       var cv = document.createElement('canvas'); cv.className = 'ui-art'; cv.setAttribute('aria-hidden', 'true'); cv.setAttribute('role', 'presentation');
       var low = document.documentElement.classList.contains('gl-lite') || (navigator.hardwareConcurrency || 8) <= 4,
-        it = { cv: cv, card: card, g: geometry(GEN[kind] ? kind : 'tower', low ? 5500 : 11000), w: 0, h: 0, dpr: 1, on: false, spin: -1, hov: 0, pull: 0, mx: 0, my: 0, tx: 0, ty: 0, px: 0, py: 0, time: seed * 13, asmT: -1, asm: 0, over: false, dead: false, rest: REST[GEN[kind] ? kind : 'tower'] || -.4, theme: null, tc: 0, pillar: !!pillar, kind: kind, cx: null, cy: 0, hs: 0, dim: .6, mxp: 0, myp: 0, delay: (seed - 1) * 140 };
+        it = { cv: cv, card: card, g: geometry(GEN[kind] ? kind : 'tower', pillar ? (low ? 4200 : 7600) : (low ? 5500 : 11000)), w: 0, h: 0, dpr: 1, on: false, spin: -1, hov: 0, pull: 0, mx: 0, my: 0, tx: 0, ty: 0, px: 0, py: 0, time: seed * 13, asmT: -1, asm: 0, over: false, dead: false, rest: REST[GEN[kind] ? kind : 'tower'] || -.4, theme: null, tc: 0, pillar: !!pillar, kind: kind, cx: null, cy: 0, hs: 0, dim: .6, mxp: 0, myp: 0, delay: (seed - 1) * 140 };
       if (!setup(it)) return null;
       function enter() { if (reduce.matches || it.spin >= 0) return; it.spin = performance.now(); kick(); }
       card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { it.over = true; if (!pillar) { it.px = it.tx; it.py = it.ty; } enter(); } });
@@ -1984,11 +1984,16 @@
       return it.asm < 1 || burst > 0 || !still;
     }
     function over(it) { return it.over || it.hov > .02; }
+    var fno = 0;
     function frame(now) {
-      raf = 0; var any = false, i, dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now;
+      raf = 0; var any = false, i, dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now; fno++;
       for (i = items.length - 1; i >= 0; i--) {
         if (!items[i].card.isConnected) { var gl = items[i].gl, ext = gl && gl.getExtension('WEBGL_lose_context'); if (io) io.unobserve(items[i].cv); if (ext) ext.loseContext(); items.splice(i, 1); continue; }
-        if (items[i].on && draw(items[i], now, dt) !== false) any = true;
+        var itm = items[i];
+        if (!itm.on) continue;
+        if (itm.pillar && !itm.hov && !itm.over && itm.asm >= 1 && ((fno + i) & 1)) { any = true; continue; }   // idle pillars draw every other frame (4 canvases at once are the heaviest thing on the page)
+        var dti = itm.pillar ? Math.min(.05, (now - (itm.lt || now - 16)) / 1000) : dt; itm.lt = now;
+        if (draw(itm, now, dti) !== false) any = true;
       }
       if (any && !reduce.matches) raf = requestAnimationFrame(frame);
       else if (any) { for (i = 0; i < items.length; i++) if (items[i].on && items[i].asm < 1) { raf = requestAnimationFrame(frame); break; } }
