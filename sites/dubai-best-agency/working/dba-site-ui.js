@@ -1820,6 +1820,30 @@
           [R - .049, R + .049].forEach(function (r) { for (j = 0; j < 36; j++) line(ar(st + 2.50 * j / 36, r), ar(st + 2.50 * (j + 1) / 36, r)); });
           tip = ar(en + .23); line(ar(en - .05, R - .20), tip); line(tip, ar(en - .05, R + .20)); line(ar(en - .05, R - .20), ar(en - .05, R - .049)); line(ar(en - .05, R + .20), ar(en - .05, R + .049));
         }
+      } else if (idx === 4) {                           // real estate: ONE tall twisting tower (square floor plates that taper and turn) on a podium with a lit spire
+        SP = .052; var N = 34, base = -1.12, top = 1.12, pod = .12, W0 = .92, tt, ww, aa, cs, sn, hh, cx4 = [], ypl, k4, q;
+        function corner(tq, sx, sz) { var w2 = W0 * (1 - .24 * tq) / 2, a3 = tq * 1.35, c3 = Math.cos(a3), s3 = Math.sin(a3), x3 = sx * w2, z3 = sz * w2; return [x3 * c3 + z3 * s3, base + pod + tq * (top - base - pod), -x3 * s3 + z3 * c3]; }
+        col = 1; box(-.62, base - .02, -.62, 1.24, pod + .02, 1.24);
+        for (tt = 0; tt <= N; tt += 2) {
+          var tq = tt / N; col = tt % 6 === 0 ? 1 : 0;
+          var cs4 = [corner(tq, 1, 1), corner(tq, 1, -1), corner(tq, -1, -1), corner(tq, -1, 1)];
+          for (k4 = 0; k4 < 4; k4++) line(cs4[k4], cs4[(k4 + 1) % 4]);
+        }
+        col = 1; [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(function (sg) { for (tt = 0; tt < N; tt++) line(corner(tt / N, sg[0], sg[1]), corner((tt + 1) / N, sg[0], sg[1])); });
+        col = 1; line([0, top, 0], [0, top + .42, 0]); line([0, top + .42, 0], [0, top + .5, 0]);
+      } else if (idx === 5) {                           // buy / sell: a map pin made of stacked rings, a small house inside it, ripples under its tip
+        var tipY = -.95, cyH = .36, RH = .6, dd = cyH - tipY, ytg = cyH - RH * RH / dd, rtg = RH * Math.sqrt(1 - (RH / dd) * (RH / dd)), prof = [], yy, rr2, az, kk, j5;
+        for (yy = tipY + .02; yy <= cyH + RH - .01; yy += .045) { rr2 = yy >= ytg ? Math.sqrt(Math.max(0, RH * RH - (yy - cyH) * (yy - cyH))) : rtg * (yy - tipY) / (ytg - tipY); prof.push([yy, rr2]); }
+        col = 0;
+        prof.forEach(function (pr, i) { if (i % 2) return; var n5 = Math.max(6, Math.round(TAU * pr[1] / SP)); for (j5 = 0; j5 < n5; j5++) { az = TAU * j5 / n5; pts.push([pr[1] * Math.cos(az), pr[0], pr[1] * Math.sin(az), col]); } });
+        col = 1; for (kk = 0; kk < 8; kk++) { az = TAU * kk / 8 + .2; for (j5 = 0; j5 < prof.length; j5 += 1) { if (j5 % 2) continue; pts.push([prof[j5][1] * Math.cos(az), prof[j5][0], prof[j5][1] * Math.sin(az), col]); } }
+        SP = .04; col = 1;
+        function hp(x, y, z) { return [x, cyH - .02 + y, z]; }
+        [.12, -.12].forEach(function (z) { var o = [[-.3, -.2], [.3, -.2], [.3, .06], [0, .3], [-.3, .06]], i; for (i = 0; i < 5; i++) line(hp(o[i][0], o[i][1], z), hp(o[(i + 1) % 5][0], o[(i + 1) % 5][1], z)); });
+        [[-.3, -.2], [.3, -.2], [.3, .06], [-.3, .06], [0, .3]].forEach(function (c) { line(hp(c[0], c[1], .12), hp(c[0], c[1], -.12)); });
+        col = 0; line(hp(-.07, -.2, .125), hp(-.07, -.02, .125)); line(hp(.07, -.2, .125), hp(.07, -.02, .125)); line(hp(-.07, -.02, .125), hp(.07, -.02, .125));
+        SP = .072; col = 1;
+        [.5, .86].forEach(function (rad, i) { col = i; var n6 = Math.round(TAU * rad / SP), j6; for (j6 = 0; j6 < n6; j6++) pts.push([rad * Math.cos(TAU * j6 / n6), tipY, rad * Math.sin(TAU * j6 / n6), col]); });
       } else {                                          // rent: a ringed bow and a key outline, laid diagonally
         var L, rad, a2, b2, ol = [[-.14, .13], [1.03, .13], [1.14, .035], [1.14, -.29], [.91, -.29], [.91, -.12], [.73, -.12], [.73, -.32], [.50, -.32], [.50, -.13], [-.14, -.13]];
         function at2(x, y, z) { return [x * .83 + y * .56, y * .83 - x * .56, z]; }
@@ -1834,8 +1858,8 @@
     }
     function constellation(idx) {
       return function (r) {
-        var core = constScene(idx), out = [], i, c, sp, n = 690, la, ra, sh, sf;
-        for (i = 0; i < core.length; i++) { c = core[i]; sp = r(); out.push([c[0] * .81, c[1] * .81, c[2] * .81, .35 + .62 * sp, sp, 0, c[3]]); }
+        var core = constScene(idx), out = [], i, c, sp, n = 690, la, ra, sh, sf, sc = idx >= 4 ? 1.12 : .81;
+        for (i = 0; i < core.length; i++) { c = core[i]; sp = r(); out.push([c[0] * sc, c[1] * sc, c[2] * sc, .35 + .62 * sp, sp, 0, c[3]]); }
         for (i = 0; i < n; i++) { la = Math.asin(r() * 2 - 1); ra = 1.26 + Math.pow(r(), .65) * .6; sh = r(); sf = Math.cos(la) * ra; var an = r() * TAU; out.push([Math.cos(an) * sf, Math.sin(la) * ra, Math.sin(an) * sf, .07 + .45 * Math.pow(sh, 6), sh, 0, 3]); }
         var f = function () { return out[0]; }; f.pts = out; f.fit = 3.72; return f;
       };
@@ -1938,10 +1962,10 @@
       }
     };
     GEN.towers = GEN.tower; GEN.globe = GEN.rings;
-    GEN.cDev = constellation(0); GEN.cCity = constellation(1); GEN.cHome = constellation(2); GEN.cRent = constellation(3);
+    GEN.cDev = constellation(0); GEN.cCity = constellation(1); GEN.cHome = constellation(2); GEN.cRent = constellation(3); GEN.cTower = constellation(4); GEN.cPin = constellation(5);
     function geometry(kind, count) {
       var key = kind + ':' + count; if (geo[key]) return geo[key];
-      var seed = { tower: 11, rings: 41, house: 59, pin: 73, key: 83, cDev: 101, cCity: 103, cHome: 107, cRent: 109 }[kind] || 11, r = mulberry(seed), sample = (GEN[kind] || GEN.tower)(r), rr = mulberry(7), S = [], i, j, s, minY = 1e9, maxY = -1e9;
+      var seed = { tower: 11, rings: 41, house: 59, pin: 73, key: 83, cDev: 101, cCity: 103, cHome: 107, cRent: 109, cTower: 113, cPin: 127 }[kind] || 11, r = mulberry(seed), sample = (GEN[kind] || GEN.tower)(r), rr = mulberry(7), S = [], i, j, s, minY = 1e9, maxY = -1e9;
       if (sample.pts) {                                   // finished constellation: every point, centred on the halo sphere, normal.x = brightness, rand.y = size
         S = sample.pts; var kk = 4.7 / sample.fit, np = S.length, ps = new Float32Array(np * 3), nr = new Float32Array(np * 3), rd = new Float32Array(np * 4), tg = new Float32Array(np);
         for (i = 0; i < np; i++) { s = S[i]; ps[i * 3] = s[0] * kk; ps[i * 3 + 1] = s[1] * kk; ps[i * 3 + 2] = s[2] * kk; nr[i * 3] = s[3]; tg[i] = s[6]; for (j = 0; j < 4; j++) rd[i * 4 + j] = rr(); rd[i * 4 + 1] = s[4]; }
@@ -1975,7 +1999,7 @@
       'if(uMono>0.5){vec3 mc=(aTag>0.5&&aTag<1.5)?vec3(0.86,0.92,1.0):vec3(1.0,0.98,0.98);mc=mix(mc,(aTag>0.5&&aTag<1.5)?vec3(0.04,0.1,0.32):vec3(0.07,0.1,0.22),uLight);col=mc*(0.5+1.0*aNor.x);}' +
       'col=mix(col,col*0.72,uLight);' +
       'gl_Position=uProj*mv;float glow=uMono>0.5?clamp(0.45+aNor.x,0.0,1.5)*1.15:clamp(length(col),0.0,1.5);' +
-      'gl_PointSize=(uSize*uDpr*(0.55+aRand.y*0.7+glow*0.45)*(1.0+0.12*uHover)*(1.0+0.35*uLight)+near*uDpr*3.2)*(7.6/-mv.z)*((aTag>1.5&&aTag<2.5)?0.7:1.0)*(uMono>0.5?0.64:1.0);' +
+      'gl_PointSize=(uSize*uDpr*(0.55+aRand.y*0.7+glow*0.45)*(1.0+0.12*uHover)*(1.0+0.35*uLight)+near*uDpr*3.2)*(7.6/-mv.z)*((aTag>1.5&&aTag<2.5)?0.7:1.0)*(uMono>0.5?0.78:1.0);' +
       'float tw=0.8+0.2*sin(uTime*1.7+aRand.w*60.0);' +
       'vAlpha=clamp(0.38+glow*0.8,0.0,1.0)*mix(1.0,tw,uMotion)*fp*((aTag>1.5&&aTag<2.5)?0.6:1.0)*mix(1.0,1.5,uLight)*(1.0+0.08*uHover);vColor=col;}';
     var FS = 'precision mediump float;varying vec3 vColor;varying float vAlpha;void main(){float d=length(gl_PointCoord-0.5);if(d>0.5)discard;float s=smoothstep(0.5,0.0,d);gl_FragColor=vec4(vColor,s*s*1.6*vAlpha);}';
@@ -1994,7 +2018,7 @@
       var g = it.g; [['aPos', g.pos, 3], ['aNor', g.nor, 3], ['aRand', g.rnd, 4], ['aTag', g.tag, 1]].forEach(function (a) { var b = gl.createBuffer(), loc = gl.getAttribLocation(pr, a[0]); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a[1], gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[2], gl.FLOAT, false, 0, 0); });
       gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); return true;
     }
-    var REST = { tower: -.5, rings: -.35, house: -.2, pin: -.3, key: -.4, cDev: -.58, cCity: -.58, cHome: -.58, cRent: -.58 };
+    var REST = { tower: -.5, rings: -.35, house: -.2, pin: -.3, key: -.4, cDev: -.58, cCity: -.58, cHome: -.58, cRent: -.58, cTower: -.3, cPin: -.4 };
     function build(card, kind, seed, pillar) {
       var cv = document.createElement('canvas'); cv.className = 'ui-art'; cv.setAttribute('aria-hidden', 'true'); cv.setAttribute('role', 'presentation');
       var low = document.documentElement.classList.contains('gl-lite') || (navigator.hardwareConcurrency || 8) <= 4,
@@ -2033,7 +2057,7 @@
       if (it.pillar) {                                    // a tall pillar: the sculpture sits inside it, grows when the pillar is hot and moves aside when the pillar opens
         var cl = it.card.classList, open = cl.contains('is-open'), hot = it.over || cl.contains('is-hot'), tcx, tcy, ths, gap = open ? it.card.querySelector('.ui-p-gap') : null, snap = it.cx == null || still;
         if (open) { var gr = gap ? gap.getBoundingClientRect() : null, cr = it.cv.getBoundingClientRect(); tcx = gr && gr.width ? gr.left + gr.width / 2 - cr.left : W * .47; tcy = H * .5; ths = it.g.mono ? Math.min(H * .78, (gr && gr.width ? gr.width : W * .27) * 1.45) : Math.min(H * .62, (gr && gr.width ? gr.width : W * .27) * .9); dim = 1; }
-        else { tcx = W / 2; tcy = H * .43; ths = (it.g.mono ? Math.min(W * 1.12, H * .64) : Math.min(W * .9, H * .44)) * (hot ? 1.08 : 1); dim = hot ? 1 : (it.g.mono ? .9 : .62); }
+        else { tcx = W / 2; tcy = H * .5; ths = (it.g.mono ? Math.min(W * 1.12, H * .72) : Math.min(W * .9, H * .44)) * (hot ? 1.08 : 1); dim = hot ? 1 : (it.g.mono ? .9 : .62); }
         var k2 = snap ? 1 : 1 - Math.exp(-dt * 5);
         if (it.cx == null) { it.cx = tcx; it.cy = tcy; it.hs = ths; it.dim = dim; } else { it.cx += (tcx - it.cx) * k2; it.cy += (tcy - it.cy) * k2; it.hs += (ths - it.hs) * k2; it.dim += (dim - it.dim) * k2; }
         dim = it.dim; sc0 = it.hs / H * VIS / 4.7; f = (it.hs / H) / .42; ox = (it.cx / W - .5) * VIS * asp; oy = (.5 - it.cy / H) * VIS;
@@ -2170,8 +2194,8 @@
         var acts = (I.actions || {})[r.key] || [], p = el('div', 'ui-pillar'), n = '0' + (i + 1);
         p.setAttribute('data-role', r.key); p.style.setProperty('--i', i);
         p.innerHTML = '<span class="ui-p-shade"></span><span class="ui-p-spot"></span>' +
-          '<div class="ui-p-top"><span class="ui-p-arrow">' + svg('arrow') + '</span></div>' +
-          '<div class="ui-p-bot"><div class="ui-p-lab"><span>' + n + '</span>' + esc(tr(r.key + '.t')) + (r.badge ? '<em class="ui-p-badge">' + esc(tr('new')) + '</em>' : '') + '</div><p class="ui-p-ask">' + esc(tr(r.key + '.d')) + '</p>' +
+          '<div class="ui-p-top"><div class="ui-p-lab"><span>' + n + '</span><b>' + esc(tr(r.key + '.t')) + '</b>' + (r.badge ? '<em class="ui-p-badge">' + esc(tr('new')) + '</em>' : '') + '</div><span class="ui-p-arrow">' + svg('arrow') + '</span></div>' +
+          '<div class="ui-p-bot"><p class="ui-p-ask">' + esc(tr(r.key + '.d')) + '</p>' +
           '<div class="ui-p-more"><div class="ui-p-chips">' + acts.map(function (a) { return '<span>' + esc(tr(r.key + '.' + a.key + '.t')) + '</span>'; }).join('') + '</div></div></div>' +
           '<div class="ui-p-detail" inert><div class="ui-p-intro"><h2 class="ui-p-title">' + esc(tr(r.key + '.t')) + '</h2><p class="ui-p-lead">' + esc(tr(r.key + '.lead')) + '</p></div><span class="ui-p-gap"></span><div class="ui-p-svc"></div></div>' +
           '<button type="button" class="ui-p-hit" aria-label="' + esc(tr(r.key + '.t') + '. ' + tr(r.key + '.d')) + '"></button>';
