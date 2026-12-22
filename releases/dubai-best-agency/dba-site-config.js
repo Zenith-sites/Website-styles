@@ -33,7 +33,7 @@ window.SITE_UI = {
       { code: 'zh', name: '中文', dir: 'ltr', hint: '选择语言' }
     ],
     roles: [{ key: 'developer', icon: 'building' }, { key: 'agency', icon: 'key' }, { key: 'person', icon: 'user' }],
-    art: { kinds: { developer: 'towers', agency: 'globe', person: 'house' } },   /* particle sculpture inside the square role cards (≥921px); delete to switch off */
+    art: { kinds: { developer: 'tower', agency: 'rings', person: 'house' } },   /* particle sculpture inside the square role cards (≥921px); delete to switch off */
     actions: {
       developer: [{ key: 'register', href: '/firms/register?type=Developer', primary: true, icon: 'building' }, { key: 'offers', href: '#partner-offers', icon: 'doc' }, { key: 'portal', href: '/visit', icon: 'door' }],
       agency: [{ key: 'register', href: '/firms/register?type=Real%20estate%20firm', primary: true, icon: 'key' }, { key: 'offers', href: '#partner-offers', icon: 'doc' }, { key: 'portal', href: '/visit', icon: 'door' }]

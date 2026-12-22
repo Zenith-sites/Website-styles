@@ -1753,64 +1753,158 @@
      3. three cards: Developer / Real estate agency / Buyer or seller. A pick turns them into tabs and opens a panel:
         buyer = search + the first real listings, seller = a call to action, developer / agency = their next steps.
      The search drives the page's REAL filters (same as the old hero search); listing cards are read from the real cards. Reduced motion: no animation. */
-  /* ---- 23. Role art: a small parametric particle sculpture inside each square role card (intro hero, ≥921px) ----
-     Canvas 2D, ~450–700 points per card, depth-scaled, no libraries. Idle: slow sway (±~22°) + float.
-     Hover/focus: one quick full turn (≈0.9s, easeInOut) that ends exactly where it began, the cloud "breathes" out while it spins.
-     Shapes are generated from a few parameters (kind: 'towers' | 'globe' | 'house'), so new roles only need a new generator.
-     Off for prefers-reduced-motion (one still frame), hidden below 921px / forced-colors by CSS, paused while off screen.
-     Config: intro.art = { kinds: { <roleKey>: 'towers'|'globe'|'house' } }  (delete the key to switch off). */
+  /* ---- 23. Role art: a small particle sculpture inside each square role card (intro hero, ≥921px) ----
+     Raw WebGL (no library), ~7000 soft additive points per card. What makes it read as a *volume* and not as dots:
+       - every sample carries a normal whose LENGTH is its exposure (1 on the skin, less deeper in), so a key light + rim light + "facing" term
+         shade the form and the inside glows dimly through the shell;
+       - surfaces are thin shells (points pushed a little under the surface), edges and columns are soft tubes (fuzz);
+       - sprites are round with a squared falloff and add light where they overlap (additive blending; normal blending in light theme);
+       - colour is not fixed: a slow noise field drifts blue → gold through the volume;
+       - particles assemble out of dust with a random delay each, and the cloud "breathes" (spreads, swells) during the hover turn;
+       - near the pointer points are pushed off the surface and swell.
+     Idle: slow sway + float. Hover/focus: ONE quick full turn (~1.1 s, easeInOut) that lands exactly where it began.
+     Shapes (all generated from a few parameters): 'tower' = twisting tower, 'rings' = two interlocked rings (partnership), 'house'.
+     prefers-reduced-motion: one still frame. CSS hides the canvas below 921px / forced-colors. No WebGL: no art, nothing else changes.
+     Config: intro.art = { kinds: { <roleKey>: 'tower' | 'rings' | 'house' } }  (delete the key to switch off). */
   var RoleArt = (function () {
-    var TAU = Math.PI * 2, items = [], raf = 0, io = null, lastT = 0;
-    function rnd(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
-    function line(o, a, b, n, hi) { for (var i = 0; i <= n; i++) { var t = i / n; o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, hi || 0]); } }
-    function box(o, cx, cz, w, d, y0, y1, floors, R) {                 // wire box: 4 vertical edges, floor rings, a few "lit windows"
-      var x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, i, f, n = Math.round((y1 - y0) * 14);
-      [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].forEach(function (c) { line(o, [c[0], y0, c[1]], [c[0], y1, c[1]], n); });
-      for (f = 0; f <= floors; f++) { var y = y0 + (y1 - y0) * f / floors; line(o, [x0, y, z0], [x1, y, z0], 6); line(o, [x1, y, z0], [x1, y, z1], 5); line(o, [x1, y, z1], [x0, y, z1], 6); line(o, [x0, y, z1], [x0, y, z0], 5); }
-      for (i = 0; i < Math.max(3, floors); i++) o.push([x0 + w * R(), y0 + (y1 - y0) * (0.1 + 0.85 * R()), R() < .5 ? z0 : z1, 1]);
+    var TAU = Math.PI * 2, items = [], raf = 0, io = null, prev = 0, geo = {}, FOV = 38 * Math.PI / 180, ZCAM = 7.6, VIS = 2 * Math.tan(FOV / 2) * ZCAM;
+    function mulberry(seed) { return function () { seed = (seed + 0x6d2b79f5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    function gauss(r) { return (r() + r() + r() + r() - 2) / 2; }
+    function unitV(r) { var u = r() * 2 - 1, a = r() * TAU, s = Math.sqrt(1 - u * u); return [Math.cos(a) * s, u, Math.sin(a) * s]; }
+    function fuzz(r, p, rad, tag) { var d = unitV(r), k = .35 + .65 * Math.cbrt(r()), ex = .45 + .55 * k; return [p[0] + d[0] * rad * k, p[1] + d[1] * rad * k, p[2] + d[2] * rad * k, d[0] * ex, d[1] * ex, d[2] * ex, tag || 0]; }
+    function shell(r, p, n, th, tag) { var depth = Math.min(th * 3, -Math.log(1 - r() * .97) * th), ex = Math.max(.24, Math.exp(-depth / (th * 1.6))); return [p[0] - n[0] * depth, p[1] - n[1] * depth, p[2] - n[2] * depth, n[0] * ex, n[1] * ex, n[2] * ex, tag || 0]; }
+    function halo(r, a, b, y) { var ang = r() * TAU, rad = a + Math.sqrt(r()) * (b - a); return [Math.cos(ang) * rad, y, Math.sin(ang) * rad, 0, .55, 0, 2]; }
+    function weighted(items, w) { var cum = [], tot = 0; items.forEach(function (it) { cum.push(tot += w(it)); }); return function (r) { var g = r() * tot, lo = 0, hi = cum.length - 1; while (lo < hi) { var m = (lo + hi) >> 1; if (cum[m] < g) lo = m + 1; else hi = m; } return items[lo]; }; }
+    function boxPick(box) { var w = box.w, h = box.h, d = box.d; return weighted([{ k: 'z', a: w * h * (box.front || 1) }, { k: '-z', a: w * h * .6 }, { k: 'x', a: h * d }, { k: '-x', a: h * d }, { k: 'y', a: w * d * (box.top == null ? .7 : box.top) }], function (f) { return f.a; }); }
+    function onBox(r, box, pick) {
+      var f = pick(r).k, u = r() - .5, v = r() - .5, cx = box.cx, cy = box.cy, cz = box.cz, w = box.w, h = box.h, d = box.d;
+      switch (f) { case 'z': return [[cx + u * w, cy + v * h, cz + d / 2], [0, 0, 1]]; case '-z': return [[cx + u * w, cy + v * h, cz - d / 2], [0, 0, -1]]; case 'x': return [[cx + w / 2, cy + v * h, cz + u * d], [1, 0, 0]]; case '-x': return [[cx - w / 2, cy + v * h, cz + u * d], [-1, 0, 0]]; default: return [[cx + u * w, cy + h / 2, cz + v * d], [0, 1, 0]]; }
     }
-    function ground(o, half, y, n) { for (var i = 0; i <= n; i++) for (var j = 0; j <= n; j++) o.push([-half + 2 * half * i / n, y, -half + 2 * half * j / n, 0, 1]); }   // 5th slot = ground dot (fainter, smaller)
     var GEN = {
-      towers: function (R) {
-        var o = [];
-        box(o, -0.62, 0.05, 0.42, 0.42, -1, 0.15, 6, R); box(o, 0, -0.05, 0.5, 0.5, -1, 1.15, 10, R); box(o, 0.64, 0.1, 0.38, 0.38, -1, -0.2, 5, R);
-        line(o, [0, 1.15, -0.05], [0, 1.5, -0.05], 8, 1);                // antenna, lit
-        ground(o, 1.05, -1, 8); return o;
+      /* a slim twisting tower: square floor plates that taper and turn as they rise, on a low podium, with a lit spire */
+      tower: function (r) {
+        var base = -2.4, pod = .4, top = 2.1, N = 30, box = { cx: 0, cy: base + pod / 2, cz: 0, w: 3.5, h: pod, d: 3.5, top: .8 }, bp = boxPick(box);
+        function W(t) { return 2.1 * (1 - .22 * t); }
+        function plate(t, side, u) {
+          var w = W(t), a = t * 1.3, hh = w / 2, x, z, nx, nz;
+          if (side === 0) { x = u * w; z = hh; nx = 0; nz = 1; } else if (side === 1) { x = hh; z = -u * w; nx = 1; nz = 0; } else if (side === 2) { x = -u * w; z = -hh; nx = 0; nz = -1; } else { x = -hh; z = u * w; nx = -1; nz = 0; }
+          var c = Math.cos(a), s = Math.sin(a); return [[x * c + z * s, base + pod + t * (top - base - pod), -x * s + z * c], [nx * c + nz * s, 0, -nx * s + nz * c]];
+        }
+        return function () {
+          var roll = r(), t, pn, side = Math.floor(r() * 4), u = r() - .5, k;
+          if (roll < .38) { t = r(); if (r() < .55) t = Math.min(1, Math.max(0, (Math.round(t * N) + (r() - .5) * .3) / N)); pn = plate(t, side, u); return shell(r, pn[0], pn[1], .05); }
+          if (roll < .60) { t = Math.floor(r() * (N + 1)) / N; pn = plate(t, side, u); return fuzz(r, pn[0], .028); }
+          if (roll < .74) { t = r(); var w = W(t), a = t * 1.3, sx = r() < .5 ? -1 : 1, sz = r() < .5 ? -1 : 1, c = Math.cos(a), s = Math.sin(a), x = sx * w / 2, z = sz * w / 2; return fuzz(r, [x * c + z * s, base + pod + t * (top - base - pod), -x * s + z * c], .034); }
+          if (roll < .80) { t = .06 + r() * .9; pn = plate(t, side, (r() - .5) * .8); return [pn[0][0] + pn[1][0] * .01, pn[0][1], pn[0][2] + pn[1][2] * .01, pn[1][0], 0, pn[1][2], 1]; }
+          if (roll < .86) { k = r(); return fuzz(r, [0, top + k * 1.05, 0], .02 * (1 - k * .5), k > .8 ? 1 : 0); }
+          if (roll < .94) { var q = onBox(r, box, bp); return shell(r, q[0], q[1], .06); }
+          return halo(r, 1.8, 3.0, base);
+        };
       },
-      globe: function (R) {
-        var o = [], i, j, lat, a, r, nodes = [];
-        for (i = 1; i < 7; i++) { lat = -Math.PI / 2 + Math.PI * i / 7; r = Math.cos(lat); for (j = 0; j < 34; j++) { a = TAU * j / 34; o.push([r * Math.cos(a), Math.sin(lat), r * Math.sin(a), 0]); } }
-        for (i = 0; i < 6; i++) { a = Math.PI * i / 6; for (j = 0; j < 40; j++) { lat = TAU * j / 40; o.push([Math.cos(lat) * Math.cos(a), Math.sin(lat), Math.cos(lat) * Math.sin(a), 0]); } }
-        for (j = 0; j < 70; j++) { a = TAU * j / 70; o.push([1.3 * Math.cos(a), 0.3 * Math.sin(a), 1.3 * Math.sin(a), 1]); }   // an orbit ring
-        for (i = 0; i < 7; i++) { var u = R() * TAU, v = Math.asin(R() * 1.6 - 0.8), p = [Math.cos(v) * Math.cos(u), Math.sin(v), Math.cos(v) * Math.sin(u), 2]; nodes.push(p); for (j = 0; j < 3; j++) o.push([p[0] * 1.0 + (R() - .5) * .04, p[1] + (R() - .5) * .04, p[2] + (R() - .5) * .04, 2]); }
-        o.nodes = nodes; return o;
+      /* two rings, each passing through the other: partnership. Gold hubs sit on the rings, one "deal" bead where they meet. */
+      rings: function (r) {
+        var R = 2.0, tube = .19, off = .72, tilt = .4, ct = Math.cos(tilt), st = Math.sin(tilt), tx = .62, cx = Math.cos(tx), sx = Math.sin(tx), hubs = [];
+        for (var i = 0; i < 5; i++) { hubs.push([0, i / 5 * TAU + .3]); hubs.push([1, i / 5 * TAU + .9]); }
+        function onRing(which, a) { var ca = Math.cos(a), sa = Math.sin(a); return which ? { c: [off + R * ca, 0, R * sa], rad: [ca, 0, sa], ax: [0, 1, 0] } : { c: [-off + R * ca, R * sa, 0], rad: [ca, sa, 0], ax: [0, 0, 1] }; }
+        function tiltP(p) { var y = p[1] * cx - p[2] * sx, z = p[1] * sx + p[2] * cx; return [p[0] * ct - y * st, p[0] * st + y * ct, z]; }
+        function out(s) { var p = tiltP(s), n = tiltP([s[3], s[4], s[5]]); return [p[0], p[1], p[2], n[0], n[1], n[2], s[6]]; }
+        return function () {
+          var roll = r(), which = r() < .5 ? 0 : 1, a = r() * TAU, rg = onRing(which, a), th = r() * TAU, dir, p, h, k;
+          if (roll < .62) { dir = [rg.rad[0] * Math.cos(th) + rg.ax[0] * Math.sin(th), rg.rad[1] * Math.cos(th) + rg.ax[1] * Math.sin(th), rg.rad[2] * Math.cos(th) + rg.ax[2] * Math.sin(th)]; p = [rg.c[0] + dir[0] * tube, rg.c[1] + dir[1] * tube, rg.c[2] + dir[2] * tube]; return out(shell(r, p, dir, .06)); }
+          if (roll < .78) return out(fuzz(r, rg.c, tube * .55));                                    // the dim core of the tube
+          if (roll < .88) { h = hubs[Math.floor(r() * hubs.length)]; rg = onRing(h[0], h[1]); k = fuzz(r, rg.c, .27, 1); return out(k); }   // gold hubs
+          if (roll < .93) { k = fuzz(r, [0, 0, 0], .2, 1); return out(k); }                          // the bead where they meet
+          return halo(r, 1.4, 2.6, -R * .98);
+        };
       },
-      house: function (R) {
-        var o = [], w = 0.62, d = 0.5, y0 = -0.55, y1 = 0.15, i;
-        box(o, 0, 0, w * 2, d * 2, y0, y1, 4, R);
-        line(o, [-w, y1, -d], [0, 0.78, -d], 14); line(o, [w, y1, -d], [0, 0.78, -d], 14); line(o, [-w, y1, d], [0, 0.78, d], 14); line(o, [w, y1, d], [0, 0.78, d], 14); line(o, [0, 0.78, -d], [0, 0.78, d], 12, 1);
-        for (i = 1; i < 6; i++) { var t = i / 6; line(o, [-w + w * t, y1 + (0.78 - y1) * t, -d], [-w + w * t, y1 + (0.78 - y1) * t, d], 10); line(o, [w - w * t, y1 + (0.78 - y1) * t, -d], [w - w * t, y1 + (0.78 - y1) * t, d], 10); }
-        line(o, [-0.16, y0, d], [-0.16, -0.2, d], 8, 1); line(o, [0.16, y0, d], [0.16, -0.2, d], 8, 1); line(o, [-0.16, -0.2, d], [0.16, -0.2, d], 6, 1);   // door, lit
-        box(o, 0.62, -0.1, 0.16, 0.16, 0.2, 0.62, 3, R);                  // chimney
-        ground(o, 1.1, y0, 8); return o;
+      /* a gabled house: shell walls, roof planes with tile rows, a lit door and windows, a chimney and a short path */
+      house: function (r) {
+        var W = 3.3, D = 2.2, y0 = -2.35, y1 = -.55, ridge = 1.1, hw = W / 2, hd = D / 2, ov = .3, zr = hd + .18, y = y1;
+        var wall = { cx: 0, cy: (y0 + y1) / 2, cz: 0, w: W, h: y1 - y0, d: D, top: 0, front: 1.3 }, wp = boxPick(wall), chim = { cx: .75, cy: .55, cz: -.25, w: .34, h: .9, d: .34, top: .5 }, cp = boxPick(chim);
+        function roofPt(side, s, z) { var ex = side * (hw + ov); return [ex * (1 - s), y1 - .05 + (ridge - y1 + .05) * s, z]; }
+        var rn = [[-.72, .7, 0], [.72, .7, 0]];
+        function pane(cx, cy, w, h) { return function () { var u, v; do { u = r() - .5; v = r() - .5; } while (Math.abs(u) < .035 || Math.abs(v) < .035); return [cx + u * w, cy + v * h]; }; }
+        var win1 = pane(.55, -1.35, .85, .75), win2 = pane(-.15, -1.35, .75, .75);
+        var E = [], Z = zr, eh = y1 - .05;
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c, i, all) { var n2 = all[(i + 1) % 4]; E.push([[c[0] * hw, y0, c[1] * hd], [c[0] * hw, y1, c[1] * hd]]); E.push([[c[0] * hw, y0, c[1] * hd], [n2[0] * hw, y0, n2[1] * hd]]); E.push([[c[0] * hw, y1, c[1] * hd], [n2[0] * hw, y1, n2[1] * hd]]); });
+        E.push([[0, ridge + .02, -Z], [0, ridge + .02, Z]]); E.push([[-hw - ov, eh, -Z], [-hw - ov, eh, Z]]); E.push([[hw + ov, eh, -Z], [hw + ov, eh, Z]]);
+        [-Z, Z].forEach(function (zz) { E.push([[-hw - ov, eh, zz], [0, ridge + .02, zz]]); E.push([[hw + ov, eh, zz], [0, ridge + .02, zz]]); });
+        var pickE = weighted(E, function (s) { return Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1], s[1][2] - s[0][2]); });
+        return function () {
+          var roll = r(), q, s, side, z, p, n, a, b, t;
+          if (roll < .20) { q = onBox(r, wall, wp); return shell(r, q[0], q[1], .045); }
+          if (roll < .30) { b = 1 - Math.sqrt(r()); z = r() < .5 ? hd : -hd; return shell(r, [(r() - .5) * 2 * hw * (1 - b), y1 + (ridge - y1) * b * .9, z], [0, 0, z > 0 ? 1 : -1], .05); }   // gable triangle
+          if (roll < .42) { side = r() < .5 ? -1 : 1; s = Math.sqrt(r()); if (r() < .5) s = Math.round(s * 9) / 9 + (r() - .5) * .03; s = Math.min(1, Math.max(0, s)); z = (r() - .5) * 2 * zr; p = roofPt(side, s, z); n = rn[side < 0 ? 0 : 1]; return shell(r, p, n, .05); }
+          if (roll < .68) { var sg = pickE(r), u2 = r(); return fuzz(r, [sg[0][0] + (sg[1][0] - sg[0][0]) * u2, sg[0][1] + (sg[1][1] - sg[0][1]) * u2, sg[0][2] + (sg[1][2] - sg[0][2]) * u2], .026); }   // edges: corners, eaves, ridge, rakes
+          if (roll < .78) { var w1 = r() < .62 ? win1() : null; if (w1) return [w1[0], w1[1], hd + .012, 0, 0, 1, 1]; w1 = win2(); return [hw + .012, w1[1], w1[0] * .9, 1, 0, 0, 1]; }
+          if (roll < .83) { return [-.75 + (r() - .5) * .62, y0 + r() * .9, hd + .012, 0, 0, 1, r() < .55 ? 1 : 0]; }   // door
+          if (roll < .86) { var e = r(); if (e < .5) return fuzz(r, [-.75 + (r() < .5 ? -.33 : .33), y0 + r() * .95, hd + .02], .022); return fuzz(r, [-.75 + (r() - .5) * .7, y0 + .95, hd + .02], .022); }
+          if (roll < .91) { q = onBox(r, chim, cp); return shell(r, q[0], q[1], .06); }
+          if (roll < .93) return fuzz(r, [-.75 + (r() - .5) * .34, y0, hd + .15 + r() * 1.9], .03, r() < .12 ? 1 : 0);   // path
+          return halo(r, 1.6, 2.7, y0);
+        };
       }
     };
-    function norm(o) {                                                // centre on the box, scale so every shape fills the same area
-      var i, a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9], q, c, s, n = o.nodes;
-      for (i = 0; i < o.length; i++) for (c = 0; c < 3; c++) { a[c] = Math.min(a[c], o[i][c]); b[c] = Math.max(b[c], o[i][c]); }
-      var m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; s = 1 / Math.max((b[1] - a[1]) / 2, (b[0] - a[0]) / 3);
-      for (i = 0; i < o.length; i++) { q = o[i]; q[0] = (q[0] - m[0]) * s; q[1] = (q[1] - m[1]) * s; q[2] = (q[2] - m[2]) * s; }
-      return o;
+    GEN.towers = GEN.tower; GEN.globe = GEN.rings;
+    function geometry(kind, count) {
+      var key = kind + ':' + count; if (geo[key]) return geo[key];
+      var seed = { tower: 11, rings: 41, house: 59 }[kind] || 11, r = mulberry(seed), sample = (GEN[kind] || GEN.tower)(r), rr = mulberry(7), S = [], i, j, s, minY = 1e9, maxY = -1e9;
+      for (i = 0; i < count; i++) { s = sample(); S.push(s); if (s[6] !== 2) { minY = Math.min(minY, s[1]); maxY = Math.max(maxY, s[1]); } }
+      var k = 4.7 / (maxY - minY), cy = (maxY + minY) / 2, pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), rnd = new Float32Array(count * 4), tag = new Float32Array(count);
+      for (i = 0; i < count; i++) {
+        s = S[i]; var halo = s[6] === 2;
+        pos[i * 3] = s[0] * k; pos[i * 3 + 1] = halo ? (minY - cy) * k - .02 : (s[1] - cy) * k; pos[i * 3 + 2] = s[2] * k;
+        nor[i * 3] = s[3]; nor[i * 3 + 1] = s[4]; nor[i * 3 + 2] = s[5]; tag[i] = s[6];
+        for (j = 0; j < 4; j++) rnd[i * 4 + j] = rr();
+      }
+      return (geo[key] = { pos: pos, nor: nor, rnd: rnd, tag: tag, n: count });
     }
-    function colors(card) { var cs = getComputedStyle(card); return { hi: (cs.getPropertyValue('--gl-accent-text') || '').trim() || '#e8b04a', lo: (cs.getPropertyValue('--gl-text') || '').trim() || '#ffffff', hot: (cs.getPropertyValue('--gl-accent') || '').trim() || '#ffd166' }; }
+    var VS = 'attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aRand;attribute float aTag;uniform mat4 uMV;uniform mat4 uProj;uniform mat3 uNM;uniform float uTime,uAsm,uBurst,uPull,uSize,uDpr,uLight,uHover,uMotion,uRadius,uPush;uniform vec2 uCursor;uniform vec3 uWarm,uCool;varying vec3 vColor;varying float vAlpha;' +
+      'float hash(float x){return fract(sin(x*127.1)*43758.5453);}float h3(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}' +
+      'float vnoise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
+      'void main(){float fp=smoothstep(aRand.x*0.35,0.65+aRand.x*0.35,uAsm);' +
+      'vec3 rv=vec3(hash(aRand.w*91.3+aRand.x*17.0),hash(aRand.w*53.7+aRand.y*29.0+1.3),hash(aRand.w*37.1+aRand.z*41.0+2.1))-0.5;' +
+      'vec3 p=aPos*(1.0+uBurst*(0.05+0.18*aRand.y))+rv*uBurst*0.9;p=mix(rv*vec3(9.0,6.5,5.0),p,fp);' +
+      'p+=0.012*uMotion*vec3(sin(uTime*0.7+aRand.w*6.28),cos(uTime*0.6+aRand.w*17.0),sin(uTime*0.5+aRand.w*9.0));' +
+      'vec4 mv=uMV*vec4(p,1.0);vec2 diff=mv.xy-uCursor;float near=(1.0-smoothstep(0.0,uRadius,length(diff)))*uPull;' +
+      'mv.xyz+=normalize(vec3(diff,uRadius*0.25))*near*uPush*(0.55+0.9*aRand.z);' +
+      'float pct=vnoise((mv.xyz+vec3(uTime*0.3,uTime*0.15,0.0))*0.85)*2.0-0.5;vec3 hue=clamp(mix(uCool,uWarm,pct),0.0,1.6);' +
+      'float ex=clamp(length(aNor),0.0,1.0);vec3 N=normalize(uNM*(aNor/max(ex,0.001)));' +
+      'float key=max(dot(N,normalize(vec3(-0.55,0.65,0.55))),0.0);float rim=max(dot(N,normalize(vec3(0.75,-0.45,0.25))),0.0);float facing=smoothstep(-0.35,0.45,N.z);' +
+      'vec3 col=hue*(0.5+0.75*key+0.35*rim)+vec3(1.0,0.93,0.8)*pow(key,12.0)*0.5;col*=1.6*(0.45+0.55*facing)*ex*(0.7+0.6*aRand.z);' +
+      'if(aTag>0.5&&aTag<1.5){col=mix(col,uWarm*1.7,0.8);col*=1.15;}if(aTag>1.5){col*=0.55;}' +
+      'col=mix(col,col*0.72,uLight);' +
+      'gl_Position=uProj*mv;float glow=clamp(length(col),0.0,1.5);' +
+      'gl_PointSize=(uSize*uDpr*(0.55+aRand.y*0.7+glow*0.45)*(1.0+0.12*uHover)*(1.0+0.35*uLight)+near*uDpr*3.2)*(7.6/-mv.z)*(aTag>1.5?0.7:1.0);' +
+      'float tw=0.8+0.2*sin(uTime*1.7+aRand.w*60.0);' +
+      'vAlpha=clamp(0.38+glow*0.8,0.0,1.0)*mix(1.0,tw,uMotion)*fp*(aTag>1.5?0.6:1.0)*mix(1.0,1.5,uLight)*(1.0+0.08*uHover);vColor=col;}';
+    var FS = 'precision mediump float;varying vec3 vColor;varying float vAlpha;void main(){float d=length(gl_PointCoord-0.5);if(d>0.5)discard;float s=smoothstep(0.5,0.0,d);gl_FragColor=vec4(vColor,s*s*1.6*vAlpha);}';
+    function mul(a, b) { var o = new Array(16), c, r; for (c = 0; c < 4; c++) for (r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
+    function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; }
+    function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; }
+    function persp(asp) { var t = 1 / Math.tan(FOV / 2), n = .1, f = 60; return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
+    function lum(css) { var m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/.exec(css || ''); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 : 1; }
+    function shader(gl, type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { if (window.console) console.warn('role art shader:', gl.getShaderInfoLog(s)); return null; } return s; }
+    function setup(it) {
+      var gl = it.gl = it.cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }); if (!gl) return false;
+      var vs = shader(gl, gl.VERTEX_SHADER, VS), fs = shader(gl, gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return false;
+      var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+      gl.useProgram(pr); it.pr = pr; it.U = {};
+      ['uMV', 'uProj', 'uNM', 'uTime', 'uAsm', 'uBurst', 'uPull', 'uSize', 'uDpr', 'uLight', 'uHover', 'uMotion', 'uRadius', 'uPush', 'uCursor', 'uWarm', 'uCool'].forEach(function (n) { it.U[n] = gl.getUniformLocation(pr, n); });
+      var g = it.g; [['aPos', g.pos, 3], ['aNor', g.nor, 3], ['aRand', g.rnd, 4], ['aTag', g.tag, 1]].forEach(function (a) { var b = gl.createBuffer(), loc = gl.getAttribLocation(pr, a[0]); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a[1], gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[2], gl.FLOAT, false, 0, 0); });
+      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); return true;
+    }
     function build(card, kind, seed) {
       var cv = document.createElement('canvas'); cv.className = 'ui-art'; cv.setAttribute('aria-hidden', 'true'); cv.setAttribute('role', 'presentation');
-      var R = rnd(seed * 7919 + 13), pts = norm((GEN[kind] || GEN.towers)(R)), it = { cv: cv, ctx: cv.getContext('2d'), card: card, pts: pts, nodes: pts.nodes || null, ph: pts.map(function () { return R() * TAU; }), w: 0, h: 0, dpr: 1, on: false, spin: -1, hov: 0, mx: 0, my: 0, tx: 0, ty: 0, col: null, cc: 0, kind: kind, t0: R() * 100 };
+      var low = document.documentElement.classList.contains('gl-lite') || (navigator.hardwareConcurrency || 8) <= 4,
+        it = { cv: cv, card: card, g: geometry(GEN[kind] ? kind : 'tower', low ? 5500 : 11000), w: 0, h: 0, dpr: 1, on: false, spin: -1, hov: 0, pull: 0, mx: 0, my: 0, tx: 0, ty: 0, px: 0, py: 0, time: seed * 13, asmT: -1, asm: 0, over: false, dead: false, rest: [-.5, -.35, -.2][seed % 3], theme: null, tc: 0 };
+      if (!setup(it)) return null;
       function enter() { if (reduce.matches || it.spin >= 0) return; it.spin = performance.now(); kick(); }
-      card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { it.over = true; enter(); } });
-      card.addEventListener('pointerleave', function () { it.over = false; it.tx = 0; it.ty = 0; kick(); });
-      card.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var r = card.getBoundingClientRect(); it.tx = ((e.clientX - r.left) / r.width - .5) * 2; it.ty = ((e.clientY - r.top) / r.height - .5) * 2; });
+      card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { it.over = true; it.px = it.tx; it.py = it.ty; enter(); } });
+      card.addEventListener('pointerleave', function () { it.over = false; kick(); });
+      card.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var r = card.getBoundingClientRect(); it.tx = ((e.clientX - r.left) / r.width - .5) * 2; it.ty = ((e.clientY - r.top) / r.height - .5) * 2; kick(); });
       card.addEventListener('focus', function () { if (card.matches(':focus-visible')) { it.over = true; enter(); } }); card.addEventListener('blur', function () { it.over = false; });
+      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); it.dead = true; cv.style.display = 'none'; });
       if (!io && window.IntersectionObserver) io = new IntersectionObserver(function (es) { es.forEach(function (e) { for (var i = 0; i < items.length; i++) if (items[i].cv === e.target) items[i].on = e.isIntersecting; }); kick(); }, { threshold: 0.01 });
       if (io) io.observe(cv); else it.on = true;
       items.push(it); return cv;
@@ -1822,49 +1916,38 @@
       return true;
     }
     function ease(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
-    function draw(it, now) {
-      if (!size(it)) return false;
-      var ctx = it.ctx, W = it.w, H = it.h, d = it.dpr, t = (now / 1000) + it.t0, p = 0, spin = 0, burst = 0, i, j;
-      if (it.spin >= 0) { p = (now - it.spin) / 950; if (p >= 1) { it.spin = -1; p = 0; } else { spin = TAU * ease(p); burst = Math.sin(Math.PI * p); } }
-      it.hov += ((it.over ? 1 : 0) - it.hov) * .12; it.mx += (it.tx - it.mx) * .1; it.my += (it.ty - it.my) * .1;
-      if (!it.col || (it.cc++ % 90) === 0) it.col = colors(it.card);
-      var ang = (reduce.matches ? -0.35 : Math.sin(t * .55) * .38 - .1) + spin + it.mx * .25, pitch = -.3 + (reduce.matches ? 0 : Math.sin(t * .4) * .04) + it.my * .12;
-      var ca = Math.cos(ang), sa = Math.sin(ang), cp = Math.cos(pitch), sp = Math.sin(pitch), U = Math.min(W * .32, H * .26) * (1 + .1 * it.hov), cx = W / 2, cy = H * .4 + (reduce.matches ? 0 : Math.sin(t * .8) * H * .008), spread = 1 + burst * .22, F = 3.6, Q = [[], [], [], []], P = [];
-      ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
-      for (i = 0; i < it.pts.length; i++) {
-        var q = it.pts[i], x = q[0] * spread, y = q[1] * spread, z = q[2] * spread, jit = reduce.matches ? 0 : (burst * .03 + .004) * Math.sin(t * 2 + it.ph[i]);
-        x += jit; y += jit * .7;
-        var x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, k = F / (F + z2 + 1.4);
-        var tw = reduce.matches ? 1 : .75 + .25 * Math.sin(t * 1.6 + it.ph[i]), a = Math.max(.08, Math.min(1, (z2 + 1.8) / 3.2)), kind = q[3] | 0, gnd = q[4] === 1;
-        var r = (gnd ? .9 : kind ? 1.7 : 1.25) * k * (1 + .5 * it.hov + .6 * burst);
-        var al = (gnd ? .28 : kind ? .95 : .62) * tw * (.45 + .55 * a) * (1 + .25 * it.hov);
-        var b = al > .75 ? 3 : al > .5 ? 2 : al > .28 ? 1 : 0;
-        Q[b].push([cx + x1 * U * k, cy - y2 * U * k, r, kind]);
-        if (it.nodes && kind === 2) P.push([cx + x1 * U * k, cy - y2 * U * k]);
-      }
-      var al4 = [.22, .42, .66, .95];
-      for (j = 0; j < 4; j++) {
-        var lo = [], hi = [], e; ctx.globalAlpha = Math.min(1, al4[j]);
-        for (i = 0; i < Q[j].length; i++) (Q[j][i][3] ? hi : lo).push(Q[j][i]);
-        [[lo, it.col.lo], [hi, it.col.hi]].forEach(function (g) { if (!g[0].length) return; ctx.fillStyle = g[1]; ctx.beginPath(); for (e = 0; e < g[0].length; e++) { ctx.moveTo(g[0][e][0] + g[0][e][2], g[0][e][1]); ctx.arc(g[0][e][0], g[0][e][1], g[0][e][2], 0, TAU); } ctx.fill(); });
-      }
-      if (it.nodes && P.length > 1) {                                     // thin links between neighbouring nodes ("network")
-        ctx.globalAlpha = .28 + .25 * it.hov; ctx.strokeStyle = it.col.hot; ctx.lineWidth = .8; ctx.beginPath();
-        for (i = 0; i < P.length; i += 3) { var n2 = P[(i + 3) % P.length]; if (n2) { ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(n2[0], n2[1]); } }
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1; return true;
+    function draw(it, now, dt) {
+      if (it.dead || !size(it)) return false;
+      var gl = it.gl, U = it.U, still = reduce.matches, p = 0, spin = 0, burst = 0;
+      if (it.asmT < 0) it.asmT = now; it.asm = still ? 1 : Math.min(1, (now - it.asmT) / 2200); var asm = 1 - Math.pow(1 - it.asm, 3);
+      if (!still) it.time += dt;
+      if (it.spin >= 0) { p = (now - it.spin) / 1100; if (p >= 1) it.spin = -1; else { spin = TAU * ease(p); burst = Math.sin(Math.PI * p); } }
+      var k = 1 - Math.exp(-dt * 4);
+      it.hov += ((it.over && !still ? 1 : 0) - it.hov) * k; it.pull += ((it.over && !still ? 1 : 0) - it.pull) * k; it.mx += (it.tx - it.mx) * k; it.my += (it.ty - it.my) * k; it.px += (it.tx - it.px) * k; it.py += (it.ty - it.py) * k;
+      if (!it.theme || (it.tc++ % 60) === 0) { var cs = getComputedStyle(it.card); it.theme = { light: lum(cs.color) < .5 }; }
+      var t = it.time, light = it.theme.light;
+      var ang = it.rest + (still ? 0 : Math.sin(t * .52) * .4 + Math.sin(t * .21) * .15) + spin + (over(it) ? it.mx * .32 : 0), pit = .22 + (still ? 0 : Math.sin(t * .37 + 1.2) * .05) + (over(it) ? it.my * .2 : 0);
+      var sc = .47 * (1 + .06 * it.hov), R = mul(rotX(pit), rotY(ang)), mv = [R[0] * sc, R[1] * sc, R[2] * sc, 0, R[4] * sc, R[5] * sc, R[6] * sc, 0, R[8] * sc, R[9] * sc, R[10] * sc, 0, 0, (.5 - .365) * VIS, -ZCAM, 1];
+      gl.viewport(0, 0, it.cv.width, it.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (light) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE);
+      gl.uniformMatrix4fv(U.uMV, false, mv); gl.uniformMatrix4fv(U.uProj, false, persp(it.w / it.h)); gl.uniformMatrix3fv(U.uNM, false, [R[0], R[1], R[2], R[4], R[5], R[6], R[8], R[9], R[10]]);
+      gl.uniform1f(U.uTime, t); gl.uniform1f(U.uAsm, asm); gl.uniform1f(U.uBurst, burst); gl.uniform1f(U.uPull, it.pull); gl.uniform1f(U.uSize, 1.3); gl.uniform1f(U.uDpr, it.dpr); gl.uniform1f(U.uLight, light ? 1 : 0); gl.uniform1f(U.uHover, it.hov); gl.uniform1f(U.uMotion, still ? 0 : 1);
+      gl.uniform1f(U.uRadius, VIS * .29); gl.uniform1f(U.uPush, VIS * .028); gl.uniform2f(U.uCursor, it.px * VIS * .5 * (it.w / it.h), -it.py * VIS * .5);
+      if (light) { gl.uniform3f(U.uWarm, .66, .36, .0); gl.uniform3f(U.uCool, .08, .17, .46); } else { gl.uniform3f(U.uWarm, 1, .7, .2); gl.uniform3f(U.uCool, .5, .66, .98); }
+      gl.drawArrays(gl.POINTS, 0, it.g.n);
+      return it.asm < 1 || burst > 0 || !still;
     }
+    function over(it) { return it.over || it.hov > .02; }
     function frame(now) {
-      raf = 0; var any = false, i, busy = false;
-      for (i = 0; i < items.length; i++) if (items[i].spin >= 0 || items[i].over || items[i].hov > .02) busy = true;
-      if (!busy && !reduce.matches && now - lastT < 30) { raf = requestAnimationFrame(frame); return; }   // idle sway at ~30fps, hover/spin at full rate
-      lastT = now;
-      for (i = items.length - 1; i >= 0; i--) { if (!items[i].card.isConnected) { if (io) io.unobserve(items[i].cv); items.splice(i, 1); continue; } if (items[i].on && draw(items[i], now)) any = true; }
+      raf = 0; var any = false, i, dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now;
+      for (i = items.length - 1; i >= 0; i--) {
+        if (!items[i].card.isConnected) { var gl = items[i].gl, ext = gl && gl.getExtension('WEBGL_lose_context'); if (io) io.unobserve(items[i].cv); if (ext) ext.loseContext(); items.splice(i, 1); continue; }
+        if (items[i].on && draw(items[i], now, dt) !== false) any = true;
+      }
       if (any && !reduce.matches) raf = requestAnimationFrame(frame);
-      else if (any) { /* reduced motion: one still frame is enough */ }
+      else if (any) { for (i = 0; i < items.length; i++) if (items[i].on && items[i].asm < 1) { raf = requestAnimationFrame(frame); break; } }
     }
-    function kick() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
+    function kick() { if (!raf && !document.hidden) { prev = 0; raf = requestAnimationFrame(frame); } }
     document.addEventListener('visibilitychange', kick); window.addEventListener('resize', kick);
     return { build: build, kick: kick };
   })();
@@ -1914,7 +1997,7 @@
       roles.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
       (I.roles || []).forEach(function (r, i) {
         var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
-        if (I.art && b.offsetParent !== undefined) b.insertBefore(RoleArt.build(b, ((I.art.kinds || {})[r.key]) || 'towers', i + 1), b.firstChild);
+        if (I.art) { var artCv = RoleArt.build(b, ((I.art.kinds || {})[r.key]) || 'tower', i + 1); if (artCv) b.insertBefore(artCv, b.firstChild); }
         b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', function () { pick(r.key); }); roles.appendChild(b);
         var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(tr(r.key + '.t')) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
         t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
