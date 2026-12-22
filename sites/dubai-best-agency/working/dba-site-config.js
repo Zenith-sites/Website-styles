@@ -27,11 +27,14 @@ window.SITE_UI = {
       { code: 'ru', name: 'Русский', dir: 'ltr', hint: 'Выберите язык' },
       { code: 'zh', name: '中文', dir: 'ltr', hint: '选择语言' }
     ],
-    roles: [{ key: 'developer', icon: 'building' }, { key: 'agency', icon: 'key' }, { key: 'person', icon: 'user' }],
-    art: { kinds: { developer: 'tower', agency: 'rings', person: 'house' } },   /* particle sculpture inside the square role cards (≥921px); delete to switch off */
+    roles: [{ key: 'developer', icon: 'building' }, { key: 'agency', icon: 'key' }, { key: 'person', icon: 'user' }, { key: 'rent', icon: 'home', badge: true }],
+    pillars: true,                                              /* ≥921px: four full-height pillars with particle sculptures (concept A); delete to go back to the role cards */
+    art: { kinds: { developer: 'tower', agency: 'rings', person: 'pin', rent: 'key' } },   /* particle sculpture inside each role pillar (≥921px); 'tower' | 'rings' | 'pin' | 'key' | 'house'; delete to switch off */
     actions: {
       developer: [{ key: 'register', href: '/firms/register?type=Developer', primary: true, icon: 'building' }, { key: 'offers', href: '#partner-offers', icon: 'doc' }, { key: 'portal', href: '/visit', icon: 'door' }],
-      agency: [{ key: 'register', href: '/firms/register?type=Real%20estate%20firm', primary: true, icon: 'key' }, { key: 'offers', href: '#partner-offers', icon: 'doc' }, { key: 'portal', href: '/visit', icon: 'door' }]
+      agency: [{ key: 'register', href: '/firms/register?type=Real%20estate%20firm', primary: true, icon: 'key' }, { key: 'offers', href: '#partner-offers', icon: 'doc' }, { key: 'portal', href: '/visit', icon: 'door' }],
+      person: [{ key: 'browse', href: '#properties', primary: true, icon: 'search' }, { key: 'map', href: '#properties', map: true, icon: 'globe' }, { key: 'sell', href: '/join', icon: 'tag' }],     /* /join = placeholder for the seller route (see sell below) */
+      rent: [{ key: 'browse', href: '#properties', rent: true, primary: true, icon: 'search' }, { key: 'list', href: '/join', icon: 'tag' }]        /* rentals: placeholders until the site has a rental list / route */
     },
     alt: { agency: '/join/freelancer' },                       /* agency tab: a small link for independent agents */
     sell: { href: '/join' },                                    /* there is NO owner-listing route on the site yet: /join is a placeholder until the team decides */
@@ -40,7 +43,8 @@ window.SITE_UI = {
       quick: [{ key: 'q.off', chip: 'Off-plan' }, { key: 'q.ready', chip: 'Ready' }] },
     showcase: { card: '.dba-property', photo: '.dba-photo img', project: '.dba-project', name: '.dba-list-name', price: '.dba-price', area: '.dba-area', stage: '.dba-stage', open: '.dba-open-photo', max: 3 },
     text: {
-      en: { title: 'The Dubai<br>property <em>network.</em>', lead: 'Who are you?', language: 'Language', loading: 'Loading…',
+      en: { 'person.lead': 'Browse live projects, find them on the map, or list your own property.', 'person.browse.t': 'Browse properties', 'person.browse.d': 'Off-plan and ready, ranked by developer', 'person.map.t': 'Find on the map', 'person.map.d': 'Every project by location', 'person.sell.t': 'Sell your property', 'person.sell.d': 'Let partner agencies present it', 'rent.t': 'Rent', 'rent.d': 'Find a home to rent in Dubai.', 'rent.lead': 'Find a home to rent, or list yours for rent.', 'rent.browse.t': 'Browse rentals', 'rent.browse.d': 'Homes to rent across Dubai', 'rent.list.t': 'List a rental', 'rent.list.d': 'For landlords and agencies', 'back': 'All roles', 'new': 'New',
+        title: 'The Dubai<br>property <em>network.</em>', lead: 'Who are you?', language: 'Language', loading: 'Loading…',
         'developer.t': 'Property developer', 'developer.d': 'Introduce your projects to buyers and agency partners.',
         'agency.t': 'Real estate agency', 'agency.d': 'Share your listings and partner with developers.',
         'person.t': 'Buyer or seller', 'person.d': 'Find your next property, or sell yours.',
@@ -56,7 +60,8 @@ window.SITE_UI = {
         'buy.search': 'Search properties', 'buy.go': 'Search {n} properties', 'buy.go0': 'Search properties', 'buy.popular': 'Popular', 'buy.featured': 'Featured now', 'buy.live': 'properties live',
         'f.loc': 'Location or project', 'f.loc.ph': 'Community or project', 'f.type': 'Property type', 'f.beds': 'Bedrooms', 'f.price': 'Max. price (AED)', 'q.off': 'Off-plan', 'q.ready': 'Ready',
         'sell.t': 'Selling your property?', 'sell.d': 'Join the network and let agencies and developers present it to qualified buyers.', 'sell.a': 'Get started' },
-      ar: { title: 'شبكة العقارات<br>في <em>دبي.</em>', lead: 'من أنت؟', language: 'اللغة', loading: 'جارٍ التحميل…',
+      ar: { 'person.lead': 'تصفّح المشاريع المتاحة، شاهدها على الخريطة، أو اعرض عقارك.', 'person.browse.t': 'تصفّح العقارات', 'person.browse.d': 'على الخارطة وجاهزة، مرتّبة حسب المطوّر', 'person.map.t': 'اعثر عليها على الخريطة', 'person.map.d': 'كل مشروع حسب موقعه', 'person.sell.t': 'بِع عقارك', 'person.sell.d': 'دع الوكالات الشريكة تعرضه', 'rent.t': 'إيجار', 'rent.d': 'اعثر على منزل للإيجار في دبي.', 'rent.lead': 'اعثر على منزل للإيجار أو اعرض عقارك للإيجار.', 'rent.browse.t': 'تصفّح الإيجارات', 'rent.browse.d': 'منازل للإيجار في أنحاء دبي', 'rent.list.t': 'اعرض عقارًا للإيجار', 'rent.list.d': 'للمُلّاك والوكالات', 'back': 'كل الأدوار', 'new': 'جديد',
+        title: 'شبكة العقارات<br>في <em>دبي.</em>', lead: 'من أنت؟', language: 'اللغة', loading: 'جارٍ التحميل…',
         'developer.t': 'مطوّر عقاري', 'developer.d': 'قدّم مشاريعك للمشترين وشركاء الوكالات.',
         'agency.t': 'وكالة عقارية', 'agency.d': 'اعرض عقاراتك وتعاون مع المطوّرين.',
         'person.t': 'مشترٍ أو بائع', 'person.d': 'اعثر على عقارك القادم أو بِع عقارك.',
@@ -72,7 +77,8 @@ window.SITE_UI = {
         'buy.search': 'ابحث عن عقارات', 'buy.go': 'ابحث في {n} عقارًا', 'buy.go0': 'ابحث عن عقارات', 'buy.popular': 'الأكثر طلبًا', 'buy.featured': 'مميّز الآن', 'buy.live': 'عقارًا متاحًا',
         'f.loc': 'الموقع أو المشروع', 'f.loc.ph': 'المنطقة أو المشروع', 'f.type': 'نوع العقار', 'f.beds': 'غرف النوم', 'f.price': 'أقصى سعر (درهم)', 'q.off': 'على الخارطة', 'q.ready': 'جاهز',
         'sell.t': 'هل تريد بيع عقارك؟', 'sell.d': 'انضم إلى الشبكة ودع الوكالات والمطوّرين يعرضونه على مشترين مؤهَّلين.', 'sell.a': 'ابدأ الآن' },
-      fa: { title: 'شبکه‌ی املاک<br><em>دبی.</em>', lead: 'شما کدام هستید؟', language: 'زبان', loading: 'در حال بارگذاری…',
+      fa: { 'person.lead': 'پروژه‌های موجود را ببینید، روی نقشه پیدا کنید یا ملک خودتان را عرضه کنید.', 'person.browse.t': 'مرور ملک‌ها', 'person.browse.d': 'پیش‌فروش و آماده، مرتب‌شده بر اساس سازنده', 'person.map.t': 'پیدا کردن روی نقشه', 'person.map.d': 'هر پروژه بر اساس موقعیت', 'person.sell.t': 'فروش ملک شما', 'person.sell.d': 'آژانس‌های همکار آن را عرضه می‌کنند', 'rent.t': 'اجاره', 'rent.d': 'خانه‌ی اجاره‌ای در دبی پیدا کنید.', 'rent.lead': 'خانه‌ی اجاره‌ای پیدا کنید یا ملک خود را برای اجاره بگذارید.', 'rent.browse.t': 'مرور اجاره‌ها', 'rent.browse.d': 'خانه‌های اجاره‌ای در سراسر دبی', 'rent.list.t': 'ثبت ملک برای اجاره', 'rent.list.d': 'برای مالکان و آژانس‌ها', 'back': 'همه‌ی نقش‌ها', 'new': 'جدید',
+        title: 'شبکه‌ی املاک<br><em>دبی.</em>', lead: 'شما کدام هستید؟', language: 'زبان', loading: 'در حال بارگذاری…',
         'developer.t': 'سازنده / توسعه‌دهنده', 'developer.d': 'پروژه‌هایتان را به خریداران و آژانس‌های همکار معرفی کنید.',
         'agency.t': 'آژانس املاک', 'agency.d': 'آگهی‌هایتان را عرضه کنید و با سازندگان همکاری کنید.',
         'person.t': 'خریدار یا فروشنده', 'person.d': 'ملک بعدی‌تان را پیدا کنید یا ملکتان را بفروشید.',
@@ -88,7 +94,8 @@ window.SITE_UI = {
         'buy.search': 'جستجوی ملک', 'buy.go': 'جستجو در {n} ملک', 'buy.go0': 'جستجوی ملک', 'buy.popular': 'پرطرفدار', 'buy.featured': 'منتخب این لحظه', 'buy.live': 'ملک فعال',
         'f.loc': 'محل یا پروژه', 'f.loc.ph': 'منطقه یا پروژه', 'f.type': 'نوع ملک', 'f.beds': 'تعداد خواب', 'f.price': 'حداکثر قیمت (درهم)', 'q.off': 'پیش‌فروش', 'q.ready': 'آماده',
         'sell.t': 'می‌خواهید ملکتان را بفروشید؟', 'sell.d': 'به شبکه بپیوندید تا آژانس‌ها و سازندگان آن را به خریداران واقعی معرفی کنند.', 'sell.a': 'شروع کنید' },
-      ru: { title: 'Сеть недвижимости<br><em>Дубая.</em>', lead: 'Кто вы?', language: 'Язык', loading: 'Загрузка…',
+      ru: { 'person.lead': 'Смотрите проекты, находите их на карте или разместите свою недвижимость.', 'person.browse.t': 'Смотреть объекты', 'person.browse.d': 'Off-plan и готовые, по рейтингу застройщика', 'person.map.t': 'Найти на карте', 'person.map.d': 'Каждый проект по расположению', 'person.sell.t': 'Продать недвижимость', 'person.sell.d': 'Партнёрские агентства представят её покупателям', 'rent.t': 'Аренда', 'rent.d': 'Найдите жильё в аренду в Дубае.', 'rent.lead': 'Найдите жильё в аренду или разместите своё.', 'rent.browse.t': 'Смотреть аренду', 'rent.browse.d': 'Жильё в аренду по всему Дубаю', 'rent.list.t': 'Разместить в аренду', 'rent.list.d': 'Для собственников и агентств', 'back': 'Все роли', 'new': 'Новое',
+        title: 'Сеть недвижимости<br><em>Дубая.</em>', lead: 'Кто вы?', language: 'Язык', loading: 'Загрузка…',
         'developer.t': 'Застройщик', 'developer.d': 'Представьте свои проекты покупателям и партнёрам-агентствам.',
         'agency.t': 'Агентство недвижимости', 'agency.d': 'Размещайте объекты и сотрудничайте с застройщиками.',
         'person.t': 'Покупатель или продавец', 'person.d': 'Найдите следующий объект или продайте свой.',
@@ -104,7 +111,8 @@ window.SITE_UI = {
         'buy.search': 'Поиск объектов', 'buy.go': 'Искать среди {n} объектов', 'buy.go0': 'Искать объекты', 'buy.popular': 'Популярное', 'buy.featured': 'Сейчас в подборке', 'buy.live': 'объектов в продаже',
         'f.loc': 'Район или проект', 'f.loc.ph': 'Район или проект', 'f.type': 'Тип объекта', 'f.beds': 'Спальни', 'f.price': 'Макс. цена (AED)', 'q.off': 'Новостройки', 'q.ready': 'Готовые',
         'sell.t': 'Хотите продать недвижимость?', 'sell.d': 'Присоединяйтесь к сети: агентства и застройщики покажут её проверенным покупателям.', 'sell.a': 'Начать' },
-      ur: { title: 'دبئی کا پراپرٹی<br><em>نیٹ ورک۔</em>', lead: 'آپ کون ہیں؟', language: 'زبان', loading: 'لوڈ ہو رہا ہے…',
+      ur: { 'person.lead': 'دستیاب منصوبے دیکھیں، نقشے پر تلاش کریں، یا اپنی جائیداد پیش کریں۔', 'person.browse.t': 'جائیدادیں دیکھیں', 'person.browse.d': 'آف پلان اور تیار، ڈویلپر کے مطابق ترتیب', 'person.map.t': 'نقشے پر تلاش کریں', 'person.map.d': 'ہر منصوبہ مقام کے مطابق', 'person.sell.t': 'اپنی جائیداد بیچیں', 'person.sell.d': 'شراکت دار ایجنسیاں اسے پیش کریں گی', 'rent.t': 'کرایہ', 'rent.d': 'دبئی میں کرائے کا گھر تلاش کریں۔', 'rent.lead': 'کرائے کا گھر تلاش کریں یا اپنی جائیداد کرائے کے لیے پیش کریں۔', 'rent.browse.t': 'کرائے کی جائیدادیں', 'rent.browse.d': 'دبئی بھر میں کرائے کے گھر', 'rent.list.t': 'کرائے کے لیے پیش کریں', 'rent.list.d': 'مالکان اور ایجنسیوں کے لیے', 'back': 'تمام کردار', 'new': 'نیا',
+        title: 'دبئی کا پراپرٹی<br><em>نیٹ ورک۔</em>', lead: 'آپ کون ہیں؟', language: 'زبان', loading: 'لوڈ ہو رہا ہے…',
         'developer.t': 'پراپرٹی ڈویلپر', 'developer.d': 'اپنے منصوبے خریداروں اور ایجنسی شراکت داروں کے سامنے پیش کریں۔',
         'agency.t': 'ریئل اسٹیٹ ایجنسی', 'agency.d': 'اپنی لسٹنگز شائع کریں اور ڈویلپرز کے ساتھ شراکت کریں۔',
         'person.t': 'خریدار یا فروخت کنندہ', 'person.d': 'اپنی اگلی پراپرٹی تلاش کریں یا اپنی پراپرٹی فروخت کریں۔',
@@ -120,7 +128,8 @@ window.SITE_UI = {
         'buy.search': 'پراپرٹی تلاش کریں', 'buy.go': '{n} پراپرٹیز میں تلاش کریں', 'buy.go0': 'پراپرٹی تلاش کریں', 'buy.popular': 'مقبول', 'buy.featured': 'ابھی نمایاں', 'buy.live': 'پراپرٹیز دستیاب',
         'f.loc': 'مقام یا پروجیکٹ', 'f.loc.ph': 'علاقہ یا پروجیکٹ', 'f.type': 'پراپرٹی کی قسم', 'f.beds': 'بیڈ رومز', 'f.price': 'زیادہ سے زیادہ قیمت (درہم)', 'q.off': 'آف پلان', 'q.ready': 'تیار',
         'sell.t': 'اپنی پراپرٹی فروخت کرنا چاہتے ہیں؟', 'sell.d': 'نیٹ ورک میں شامل ہوں تاکہ ایجنسیاں اور ڈویلپرز اسے اہل خریداروں تک پہنچائیں۔', 'sell.a': 'شروع کریں' },
-      zh: { title: '迪拜房地产<br><em>网络。</em>', lead: '您是哪一类用户？', language: '语言', loading: '加载中…',
+      zh: { 'person.lead': '浏览在售项目、在地图上查看，或发布您自己的房产。', 'person.browse.t': '浏览房产', 'person.browse.d': '期房与现房，按开发商排名', 'person.map.t': '在地图上查找', 'person.map.d': '按位置查看每个项目', 'person.sell.t': '出售您的房产', 'person.sell.d': '由合作中介向买家推介', 'rent.t': '租赁', 'rent.d': '在迪拜找到出租房源。', 'rent.lead': '寻找出租房源，或发布您的出租房产。', 'rent.browse.t': '浏览租赁', 'rent.browse.d': '迪拜各地的出租房源', 'rent.list.t': '发布出租', 'rent.list.d': '面向业主和中介', 'back': '全部角色', 'new': '新',
+        title: '迪拜房地产<br><em>网络。</em>', lead: '您是哪一类用户？', language: '语言', loading: '加载中…',
         'developer.t': '房地产开发商', 'developer.d': '向买家和代理机构合作伙伴介绍您的项目。',
         'agency.t': '房地产中介', 'agency.d': '发布房源，并与开发商合作。',
         'person.t': '买家或卖家', 'person.d': '找到您的下一处房产，或出售您的房产。',
