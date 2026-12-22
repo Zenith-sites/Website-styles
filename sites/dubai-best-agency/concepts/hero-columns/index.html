@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقایسه‌ی سه طرح برای هیرو: ستون‌ها، دو در، جمله</title>
+<meta name="claude:search" content="Comparison of three interactive hero concepts for a Dubai property site: four full-height role columns with particle sculptures, two doors that split into four, and a one-sentence picker. Includes a monitor selector from 1366 to 8K and a side-by-side view of the 1080p reference stage scaling.">
+<style>
+  :root { --ink: #0f2230; --muted: #566a73; --line: #d5dedd; --bar: #fff; --stage: #dfe6e5; --accent: #1d5f5f; --gold: #a8802d; --font: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-rows: auto auto 1fr; background: var(--stage); color: var(--ink); font: 14px/1.5 var(--font); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 10px 16px; background: var(--bar); border-bottom: 1px solid var(--line); }
+  .group { display: flex; align-items: center; gap: 8px; }
+  .group > span { color: var(--muted); font-size: 13px; }
+  .seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; padding: 6px 13px; border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; min-height: 34px; }
+  .seg button:first-child { border-inline-start: 0; }
+  .seg button:hover { background: #f0f4f3; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .seg button:focus-visible, .tool:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .tool { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; min-height: 34px; }
+  .tool[aria-pressed="true"] { background: #fff4d6; border-color: var(--gold); }
+  .info { display: flex; gap: 18px; align-items: flex-start; padding: 8px 16px; background: #f3f6f5; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); min-height: 54px; }
+  .info b { color: var(--ink); }
+  .info .good { color: #1d6a3d; } .info .bad { color: #9a3b2b; }
+  .stage { display: flex; gap: 12px; padding: 12px; min-height: 0; min-width: 0; }
+  .pane { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .pane[hidden] { display: none; }
+  .tag { align-self: flex-start; font-weight: 600; font-size: 13px; padding: 3px 12px; border-radius: 999px; background: var(--bar); border: 1px solid var(--line); }
+  .viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; direction: ltr; }
+  .scaler { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: #000; box-shadow: 0 2px 16px rgb(17 46 62 / .25); }
+  .scaler iframe { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+  @media (max-width: 760px) { .info { flex-direction: column; gap: 4px; } }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="group" role="group" aria-label="طرح"><span>طرح</span>
+      <div class="seg" id="concepts">
+        <button type="button" data-c="A" aria-pressed="true">A · چهار ستون</button>
+        <button type="button" data-c="B" aria-pressed="false">B · دو در</button>
+        <button type="button" data-c="C" aria-pressed="false">C · جمله‌ی نیت</button>
+      </div></div>
+    <div class="group" role="group" aria-label="نمایشگر"><span>نمایشگر</span>
+      <div class="seg" id="screens">
+        <button type="button" data-w="1366" data-h="768" aria-pressed="false">لپ‌تاپ ۱۳۶۶×۷۶۸</button>
+        <button type="button" data-w="1920" data-h="1080" aria-pressed="true">۱۰۸۰p ۱۹۲۰×۱۰۸۰</button>
+        <button type="button" data-w="2560" data-h="1440" aria-pressed="false">۲۵۶۰×۱۴۴۰</button>
+        <button type="button" data-w="3840" data-h="2160" aria-pressed="false">4K ۳۸۴۰×۲۱۶۰</button>
+        <button type="button" data-w="7680" data-h="4320" aria-pressed="false">8K ۷۶۸۰×۴۳۲۰</button>
+        <button type="button" data-w="768" data-h="1024" aria-pressed="false">تبلت ۷۶۸×۱۰۲۴</button>
+        <button type="button" data-w="390" data-h="844" aria-pressed="false">موبایل ۳۹۰×۸۴۴</button>
+      </div></div>
+    <button class="tool" id="ref" type="button" aria-pressed="true" title="در عرض‌های بزرگ‌تر از ۱۹۲۰ همه‌چیز متناسب بزرگ می‌شود تا ترکیب‌بندی مثل ۱۰۸۰p بماند">صحنه‌ی مرجع ۱۰۸۰p: روشن</button>
+    <button class="tool" id="cmp" type="button" aria-pressed="false" title="همان نمایشگر را بدون و با صحنه‌ی مرجع کنار هم نشان بده">مقایسه‌ی کنار هم (بدون / با)</button>
+    <button class="tool" id="replay" type="button">پخش دوباره‌ی ورود</button>
+  </div>
+  <div class="info" id="info"></div>
+  <main class="stage" id="stage">
+    <section class="pane" id="p1"><span class="tag" id="t1" hidden></span><div class="viewport"><div class="scaler"><iframe title="پیش‌نمایش طرح" src="proto.html#c=A&ref=1" loading="eager"></iframe></div></div></section>
+    <section class="pane" id="p2" hidden><span class="tag" id="t2">با صحنه‌ی مرجع</span><div class="viewport"><div class="scaler"><iframe title="پیش‌نمایش با صحنه‌ی مرجع" src="proto.html#c=A&ref=1" loading="lazy"></iframe></div></div></section>
+  </main>
+<script>
+(function () {
+  var S = { c: 'A', w: 1920, h: 1080, ref: true, cmp: false };
+  var INFO = {
+    A: '<span><b>A · چهار ستون:</b> هاور ستون را پهن می‌کند و مجسمه می‌چرخد؛ کلیک = ستون تمام‌صفحه با خدمات.</span><span class="good">+ انتخاب همان چیدمان صفحه است؛ ذره‌ها جای کافی دارند؛ در هر نسبتی کار می‌کند.</span><span class="bad">− چهار انتخاب هم‌زمان؛ روی موبایل ستون‌ها ردیف می‌شوند.</span>',
+    B: '<span><b>B · دو در:</b> اول «در کسب‌وکار» یا «دنبال خانه»؛ کلیک = همان نیمه به دو ستون تقسیم می‌شود.</span><span class="good">+ ساده‌تر برای بازدیدکننده‌ی تازه (دو انتخاب).</span><span class="bad">− حرفه‌ای‌ها یک کلیک بیشتر می‌زنند.</span>',
+    C: '<span><b>C · جمله‌ی نیت:</b> «من ... هستم و می‌خواهم ...»؛ نقش را از منوی وسط جمله انتخاب می‌کنید و خدمات زیرش عوض می‌شود.</span><span class="good">+ مستقیم و کم‌شلوغ؛ روی موبایل راحت است.</span><span class="bad">− جلوه‌ی بصری کمتر؛ چهار نقش پشت یک منو پنهان‌اند.</span>'
+  };
+  var frames = [document.querySelector('#p1 iframe'), document.querySelector('#p2 iframe')];
+  function post(i, msg) { var f = frames[i]; try { f.contentWindow.postMessage(Object.assign({ type: 'cfg' }, msg), '*'); } catch (e) {} }
+  function layout() {
+    [['p1'], ['p2']].forEach(function (a, i) {
+      var pane = document.getElementById(a[0]); if (pane.hidden) return;
+      var vp = pane.querySelector('.viewport'), sc = pane.querySelector('.scaler'), aw = vp.clientWidth, ah = vp.clientHeight, s = Math.min(1, aw / S.w, ah / S.h);
+      sc.style.width = S.w + 'px'; sc.style.height = S.h + 'px'; sc.style.transform = 'translate(' + Math.max(0, (aw - S.w * s) / 2) + 'px,0) scale(' + s + ')';
+    });
+  }
+  function apply(replay) {
+    document.querySelectorAll('#concepts button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === S.c)); });
+    document.querySelectorAll('#screens button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.w === S.w && +b.dataset.h === S.h)); });
+    var r = document.getElementById('ref'); r.setAttribute('aria-pressed', String(S.ref)); r.textContent = 'صحنه‌ی مرجع ۱۰۸۰p: ' + (S.ref ? 'روشن' : 'خاموش'); r.disabled = S.cmp;
+    document.getElementById('cmp').setAttribute('aria-pressed', String(S.cmp));
+    document.getElementById('info').innerHTML = INFO[S.c];
+    document.getElementById('p2').hidden = !S.cmp; var t1 = document.getElementById('t1'); t1.hidden = !S.cmp; t1.textContent = 'بدون صحنه‌ی مرجع (اندازه‌ها ثابت)';
+    layout();
+    post(0, { concept: S.c, ref: S.cmp ? false : S.ref, replay: replay }); if (S.cmp) post(1, { concept: S.c, ref: true, replay: replay });
+  }
+  document.querySelectorAll('#concepts button').forEach(function (b) { b.addEventListener('click', function () { S.c = b.dataset.c; apply(true); }); });
+  document.querySelectorAll('#screens button').forEach(function (b) { b.addEventListener('click', function () { S.w = +b.dataset.w; S.h = +b.dataset.h; apply(true); }); });
+  document.getElementById('ref').addEventListener('click', function () { S.ref = !S.ref; apply(false); });
+  document.getElementById('cmp').addEventListener('click', function () { S.cmp = !S.cmp; if (S.cmp && frames[1].getAttribute('loading') === 'lazy') frames[1].setAttribute('loading', 'eager'); apply(true); });
+  document.getElementById('replay').addEventListener('click', function () { apply(true); });
+  frames.forEach(function (f, i) { f.addEventListener('load', function () { if (i === 0 || S.cmp) setTimeout(function () { post(i, { concept: S.c, ref: i === 1 ? true : (S.cmp ? false : S.ref), replay: true }); }, 200); }); });
+  window.addEventListener('resize', layout); if (window.ResizeObserver) new ResizeObserver(layout).observe(document.getElementById('stage'));
+  apply(false);
+})();
+</script>
+</body>
+</html>
