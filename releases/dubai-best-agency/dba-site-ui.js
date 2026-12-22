@@ -1820,17 +1820,32 @@
           [R - .049, R + .049].forEach(function (r) { for (j = 0; j < 36; j++) line(ar(st + 2.50 * j / 36, r), ar(st + 2.50 * (j + 1) / 36, r)); });
           tip = ar(en + .23); line(ar(en - .05, R - .20), tip); line(tip, ar(en - .05, R + .20)); line(ar(en - .05, R - .20), ar(en - .05, R - .049)); line(ar(en - .05, R + .20), ar(en - .05, R + .049));
         }
-      } else if (idx === 4) {                           // real estate: ONE tall twisting tower (square floor plates that taper and turn) on a podium with a lit spire
-        SP = .052; var N = 34, base = -1.12, top = 1.12, pod = .12, W0 = .92, tt, ww, aa, cs, sn, hh, cx4 = [], ypl, k4, q;
-        function corner(tq, sx, sz) { var w2 = W0 * (1 - .24 * tq) / 2, a3 = tq * 1.35, c3 = Math.cos(a3), s3 = Math.sin(a3), x3 = sx * w2, z3 = sz * w2; return [x3 * c3 + z3 * s3, base + pod + tq * (top - base - pod), -x3 * s3 + z3 * c3]; }
-        col = 1; box(-.62, base - .02, -.62, 1.24, pod + .02, 1.24);
-        for (tt = 0; tt <= N; tt += 2) {
-          var tq = tt / N; col = tt % 6 === 0 ? 1 : 0;
-          var cs4 = [corner(tq, 1, 1), corner(tq, 1, -1), corner(tq, -1, -1), corner(tq, -1, 1)];
-          for (k4 = 0; k4 < 4; k4++) line(cs4[k4], cs4[(k4 + 1) % 4]);
+      } else if (idx === 4) {                           // real estate: a slim twisting tower and a shorter one beside it (small gap); square floor plates taper and turn, lit corner edges, spire
+        SP = .05;
+        function twr(cx, cz, W0, base, top, twist, N, spire, flip) {
+          var tt, k, pod = .1;
+          function corner(tq, sx, sz) { var w2 = W0 * (1 - .24 * tq) / 2, a3 = flip * tq * twist, c3 = Math.cos(a3), s3 = Math.sin(a3), x3 = sx * w2, z3 = sz * w2; return [cx + x3 * c3 + z3 * s3, base + pod + tq * (top - base - pod), cz - x3 * s3 + z3 * c3]; }
+          col = 1; box(cx - W0 * .62, base - .02, cz - W0 * .62, W0 * 1.24, pod + .02, W0 * 1.24);
+          for (tt = 0; tt <= N; tt += 2) { var tq = tt / N, cs4 = [corner(tq, 1, 1), corner(tq, 1, -1), corner(tq, -1, -1), corner(tq, -1, 1)]; col = tt % 6 === 0 ? 1 : 0; for (k = 0; k < 4; k++) line(cs4[k], cs4[(k + 1) % 4]); }
+          col = 1; [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(function (sg) { for (tt = 0; tt < N; tt++) line(corner(tt / N, sg[0], sg[1]), corner((tt + 1) / N, sg[0], sg[1])); });
+          col = 1; line([cx, top, cz], [cx, top + spire, cz]);
         }
-        col = 1; [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(function (sg) { for (tt = 0; tt < N; tt++) line(corner(tt / N, sg[0], sg[1]), corner((tt + 1) / N, sg[0], sg[1])); });
-        col = 1; line([0, top, 0], [0, top + .42, 0]); line([0, top + .42, 0], [0, top + .5, 0]);
+        twr(-.3, 0, .62, -1.12, 1.12, 1.35, 34, .42, 1);                  // the tall one
+        twr(.4, .05, .5, -1.12, .3, 1.0, 22, .16, -1);                    // the shorter neighbour, turning the other way
+      } else if (idx === 6) {                           // buy / sell: two arrows spiral up around one axis (an exchange: one goes in, one goes out) to a roof on top - tall and the same from every side
+        var RR = .56, ar, sa, ea, hn, hk, hp, hq, hy0 = -.95, hy1 = .42, TURN = 1.35 * TAU;
+        function hel(ar2, u) { var a = ar2 * Math.PI + u * TURN; return [RR * Math.cos(a), hy0 + (hy1 - hy0) * u, RR * Math.sin(a)]; }
+        SP = .03; col = 0;
+        for (ar = 0; ar < 2; ar++) {
+          hn = 330; for (hk = 0; hk < hn; hk++) line(hel(ar, hk / hn * .94), hel(ar, (hk + 1) / hn * .94));
+          col = 1; hp = hel(ar, .94); hq = hel(ar, .85);
+          [-1, 1].forEach(function (sd) { var q = hel(ar, .85); q = [q[0] * (1 + sd * .3), q[1], q[2] * (1 + sd * .3)]; line(hp, q); });
+          col = 0;
+        }
+        col = 1; SP = .034;
+        [-.34, -.17, 0, .17, .34].forEach(function (zz) { line([-.62, .5, zz], [0, 1.02, zz]); line([0, 1.02, zz], [.62, .5, zz]); });
+        line([-.62, .5, -.34], [-.62, .5, .34]); line([.62, .5, -.34], [.62, .5, .34]); line([0, 1.02, -.34], [0, 1.02, .34]);
+        line([-.62, .5, -.34], [.62, .5, -.34]); line([-.62, .5, .34], [.62, .5, .34]);
       } else if (idx === 5) {                           // buy / sell: a map pin made of stacked rings, a small house inside it, ripples under its tip
         var tipY = -.95, cyH = .36, RH = .6, dd = cyH - tipY, ytg = cyH - RH * RH / dd, rtg = RH * Math.sqrt(1 - (RH / dd) * (RH / dd)), prof = [], yy, rr2, az, kk, j5;
         for (yy = tipY + .02; yy <= cyH + RH - .01; yy += .045) { rr2 = yy >= ytg ? Math.sqrt(Math.max(0, RH * RH - (yy - cyH) * (yy - cyH))) : rtg * (yy - tipY) / (ytg - tipY); prof.push([yy, rr2]); }
@@ -1962,10 +1977,10 @@
       }
     };
     GEN.towers = GEN.tower; GEN.globe = GEN.rings;
-    GEN.cDev = constellation(0); GEN.cCity = constellation(1); GEN.cHome = constellation(2); GEN.cRent = constellation(3); GEN.cTower = constellation(4); GEN.cPin = constellation(5);
+    GEN.cDev = constellation(0); GEN.cCity = constellation(1); GEN.cHome = constellation(2); GEN.cRent = constellation(3); GEN.cTower = constellation(4); GEN.cPin = constellation(5); GEN.cSign = constellation(6);
     function geometry(kind, count) {
       var key = kind + ':' + count; if (geo[key]) return geo[key];
-      var seed = { tower: 11, rings: 41, house: 59, pin: 73, key: 83, cDev: 101, cCity: 103, cHome: 107, cRent: 109, cTower: 113, cPin: 127 }[kind] || 11, r = mulberry(seed), sample = (GEN[kind] || GEN.tower)(r), rr = mulberry(7), S = [], i, j, s, minY = 1e9, maxY = -1e9;
+      var seed = { tower: 11, rings: 41, house: 59, pin: 73, key: 83, cDev: 101, cCity: 103, cHome: 107, cRent: 109, cTower: 113, cPin: 127, cSign: 131 }[kind] || 11, r = mulberry(seed), sample = (GEN[kind] || GEN.tower)(r), rr = mulberry(7), S = [], i, j, s, minY = 1e9, maxY = -1e9;
       if (sample.pts) {                                   // finished constellation: every point, centred on the halo sphere, normal.x = brightness, rand.y = size
         S = sample.pts; var kk = 4.7 / sample.fit, np = S.length, ps = new Float32Array(np * 3), nr = new Float32Array(np * 3), rd = new Float32Array(np * 4), tg = new Float32Array(np);
         for (i = 0; i < np; i++) { s = S[i]; ps[i * 3] = s[0] * kk; ps[i * 3 + 1] = s[1] * kk; ps[i * 3 + 2] = s[2] * kk; nr[i * 3] = s[3]; tg[i] = s[6]; for (j = 0; j < 4; j++) rd[i * 4 + j] = rr(); rd[i * 4 + 1] = s[4]; }
@@ -2018,13 +2033,13 @@
       var g = it.g; [['aPos', g.pos, 3], ['aNor', g.nor, 3], ['aRand', g.rnd, 4], ['aTag', g.tag, 1]].forEach(function (a) { var b = gl.createBuffer(), loc = gl.getAttribLocation(pr, a[0]); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a[1], gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[2], gl.FLOAT, false, 0, 0); });
       gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); return true;
     }
-    var REST = { tower: -.5, rings: -.35, house: -.2, pin: -.3, key: -.4, cDev: -.58, cCity: -.58, cHome: -.58, cRent: -.58, cTower: -.3, cPin: -.4 };
+    var REST = { tower: -.5, rings: -.35, house: -.2, pin: -.3, key: -.4, cDev: -.58, cCity: -.58, cHome: -.58, cRent: -.58, cTower: -.3, cPin: -.4, cSign: -.5 };
     function build(card, kind, seed, pillar) {
       var cv = document.createElement('canvas'); cv.className = 'ui-art'; cv.setAttribute('aria-hidden', 'true'); cv.setAttribute('role', 'presentation');
       var low = document.documentElement.classList.contains('gl-lite') || (navigator.hardwareConcurrency || 8) <= 4,
         it = { cv: cv, card: card, g: geometry(GEN[kind] ? kind : 'tower', pillar ? (low ? 4200 : 7600) : (low ? 5500 : 11000)), w: 0, h: 0, dpr: 1, on: false, spin: -1, hov: 0, pull: 0, mx: 0, my: 0, tx: 0, ty: 0, px: 0, py: 0, time: seed * 13, asmT: -1, asm: 0, over: false, dead: false, rest: REST[GEN[kind] ? kind : 'tower'] || -.4, theme: null, tc: 0, pillar: !!pillar, kind: kind, cx: null, cy: 0, hs: 0, dim: .6, mxp: 0, myp: 0, delay: (seed - 1) * 140 };
       if (!setup(it)) return null;
-      function enter() { if (reduce.matches || it.spin >= 0) return; it.spin = performance.now(); kick(); }
+      function enter() { var nw = performance.now(); if (reduce.matches || it.spin >= 0 || nw < (it.spinOk || 0)) return; it.spin = nw; kick(); }
       card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { it.over = true; if (!pillar) { it.px = it.tx; it.py = it.ty; } enter(); } });
       card.addEventListener('pointerleave', function () { it.over = false; kick(); });
       card.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var r = (pillar ? cv : card).getBoundingClientRect(); it.mxp = e.clientX - r.left; it.myp = e.clientY - r.top; it.tx = ((e.clientX - r.left) / r.width - .5) * 2; it.ty = ((e.clientY - r.top) / r.height - .5) * 2; kick(); });
@@ -2049,7 +2064,7 @@
       if (it.asmT < 0) { if (it.pillar && !still && !it.card.classList.contains('is-in')) return true; it.asmT = now + (it.pillar ? it.delay : 0); }
       it.asm = still ? 1 : Math.max(0, Math.min(1, (now - it.asmT) / 2200)); var asm = 1 - Math.pow(1 - it.asm, 3);
       if (!still) it.time += dt;
-      if (it.spin >= 0) { p = (now - it.spin) / 1100; if (p >= 1) it.spin = -1; else { spin = TAU * ease(p); burst = Math.sin(Math.PI * p); } }
+      if (it.spin >= 0) { p = (now - it.spin) / (it.g.mono ? 1700 : 1100); if (p >= 1) { it.spin = -1; it.spinOk = now + 2500; } else { spin = TAU * ease(p); burst = Math.sin(Math.PI * p); } }
       var k = 1 - Math.exp(-dt * 4);
       it.hov += ((it.over && !still ? 1 : 0) - it.hov) * k; it.pull += ((it.over && !still ? 1 : 0) - it.pull) * k; it.mx += (it.tx - it.mx) * k; it.my += (it.ty - it.my) * k; if (!it.pillar) { it.px += (it.tx - it.px) * k; it.py += (it.ty - it.py) * k; }
       if (!it.theme || (it.tc++ % 60) === 0) { var cs = getComputedStyle(it.card); it.theme = { light: lum(cs.color) < .5 }; }
@@ -2057,19 +2072,19 @@
       if (it.pillar) {                                    // a tall pillar: the sculpture sits inside it, grows when the pillar is hot and moves aside when the pillar opens
         var cl = it.card.classList, open = cl.contains('is-open'), hot = it.over || cl.contains('is-hot'), tcx, tcy, ths, gap = open ? it.card.querySelector('.ui-p-gap') : null, snap = it.cx == null || still;
         if (open) { var gr = gap ? gap.getBoundingClientRect() : null, cr = it.cv.getBoundingClientRect(); tcx = gr && gr.width ? gr.left + gr.width / 2 - cr.left : W * .47; tcy = H * .5; ths = it.g.mono ? Math.min(H * .78, (gr && gr.width ? gr.width : W * .27) * 1.45) : Math.min(H * .62, (gr && gr.width ? gr.width : W * .27) * .9); dim = 1; }
-        else { tcx = W / 2; tcy = H * .5; ths = (it.g.mono ? Math.min(W * 1.12, H * .72) : Math.min(W * .9, H * .44)) * (hot ? 1.08 : 1); dim = hot ? 1 : (it.g.mono ? .9 : .62); }
+        else { tcx = W / 2; tcy = H * .5; ths = (it.g.mono ? Math.min(W * 1.12, H * .72) : Math.min(W * .9, H * .44)) * (hot ? (it.g.mono ? 1.16 : 1.08) : 1); dim = hot || it.g.mono ? 1 : .62; }
         var k2 = snap ? 1 : 1 - Math.exp(-dt * 5);
-        if (it.cx == null) { it.cx = tcx; it.cy = tcy; it.hs = ths; it.dim = dim; } else { it.cx += (tcx - it.cx) * k2; it.cy += (tcy - it.cy) * k2; it.hs += (ths - it.hs) * k2; it.dim += (dim - it.dim) * k2; }
+        var tp = hot ? ths / (it.g.mono ? 1.16 : 1.08) : ths; if (it.cx == null) { it.cx = tcx; it.cy = tcy; it.hs = ths; it.hp = tp; it.dim = dim; } else { it.hp += (tp - it.hp) * k2; it.cx += (tcx - it.cx) * k2; it.cy += (tcy - it.cy) * k2; it.hs += (ths - it.hs) * k2; it.dim += (dim - it.dim) * k2; }
         dim = it.dim; sc0 = it.hs / H * VIS / 4.7; f = (it.hs / H) / .42; ox = (it.cx / W - .5) * VIS * asp; oy = (.5 - it.cy / H) * VIS;
         tilx = Math.max(-1, Math.min(1, (it.mxp - it.cx) / (it.hs / 2))); tily = Math.max(-1, Math.min(1, (it.myp - it.cy) / (it.hs / 2)));
         it.px += ((it.mxp - W / 2) * VIS / H - it.px) * k; it.py += (-(it.myp - H / 2) * VIS / H - it.py) * k;
       }
-      var mono = it.g.mono, ang = it.rest + (still ? 0 : (mono ? t * .12 : Math.sin(t * .52) * .4 + Math.sin(t * .21) * .15)) + spin + (over(it) ? tilx * .32 : 0), pit = (mono ? .3 : .22) + (still ? 0 : Math.sin(t * .37 + 1.2) * .05) + (over(it) ? tily * .2 : 0);
-      var sc = sc0 * (1 + .06 * it.hov), R = mul(rotX(pit), rotY(ang)), mv = [R[0] * sc, R[1] * sc, R[2] * sc, 0, R[4] * sc, R[5] * sc, R[6] * sc, 0, R[8] * sc, R[9] * sc, R[10] * sc, 0, ox, oy, -ZCAM, 1];
+      var mono = it.g.mono, ang = it.rest + (still ? 0 : (mono ? t * .12 : Math.sin(t * .52) * .4 + Math.sin(t * .21) * .15)) + spin + (over(it) ? tilx * (mono ? .1 : .32) : 0), pit = (mono ? .3 : .22) + (still ? 0 : Math.sin(t * .37 + 1.2) * .05) + (over(it) ? tily * (mono ? .08 : .2) : 0);
+      var sc = sc0 * (1 + (mono ? 0 : .06) * it.hov), R = mul(rotX(pit), rotY(ang)), mv = [R[0] * sc, R[1] * sc, R[2] * sc, 0, R[4] * sc, R[5] * sc, R[6] * sc, 0, R[8] * sc, R[9] * sc, R[10] * sc, 0, ox, oy, -ZCAM, 1];
       gl.viewport(0, 0, it.cv.width, it.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (light) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE);
       gl.uniformMatrix4fv(U.uMV, false, mv); gl.uniformMatrix4fv(U.uProj, false, persp(it.w / it.h)); gl.uniformMatrix3fv(U.uNM, false, [R[0], R[1], R[2], R[4], R[5], R[6], R[8], R[9], R[10]]);
-      gl.uniform1f(U.uMono, it.g.mono ? 1 : 0); gl.uniform1f(U.uTime, t); gl.uniform1f(U.uAsm, asm); gl.uniform1f(U.uBurst, burst); gl.uniform1f(U.uPull, it.pull); gl.uniform1f(U.uSize, 1.3 * (.55 + .45 * dim)); gl.uniform1f(U.uDpr, it.pillar ? Math.max(.5, it.dpr * it.hs / 214) : it.dpr); gl.uniform1f(U.uLight, light ? 1 : 0); gl.uniform1f(U.uHover, it.hov * (.5 + .5 * dim)); gl.uniform1f(U.uMotion, still ? 0 : 1);
+      gl.uniform1f(U.uMono, it.g.mono ? 1 : 0); gl.uniform1f(U.uTime, t); gl.uniform1f(U.uAsm, asm); gl.uniform1f(U.uBurst, burst); gl.uniform1f(U.uPull, it.pull); gl.uniform1f(U.uSize, 1.3 * (.55 + .45 * dim)); gl.uniform1f(U.uDpr, it.pillar ? Math.max(.5, it.dpr * (it.g.mono ? it.hp : it.hs) / 214) : it.dpr); gl.uniform1f(U.uLight, light ? 1 : 0); gl.uniform1f(U.uHover, it.g.mono ? 0 : it.hov * (.5 + .5 * dim)); gl.uniform1f(U.uMotion, still ? 0 : 1);
       gl.uniform1f(U.uRadius, VIS * .29 * f); gl.uniform1f(U.uPush, VIS * .028 * f); if (it.pillar) gl.uniform2f(U.uCursor, it.px, it.py); else gl.uniform2f(U.uCursor, it.px * VIS * .5 * (it.w / it.h), -it.py * VIS * .5);
       if (light) { gl.uniform3f(U.uWarm, .66, .36, .0); gl.uniform3f(U.uCool, .08, .17, .46); } else { gl.uniform3f(U.uWarm, 1, .7, .2); gl.uniform3f(U.uCool, .5, .66, .98); }
       gl.drawArrays(gl.POINTS, 0, it.g.n);
