@@ -1200,6 +1200,37 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
   .dba-home .zen-hero[data-intro="deep"] .ui-pback { opacity: 1; pointer-events: auto; transition-delay: .5s; }
   .dba-home .ui-pback:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 3px; }
 }
+/* ---- 29b. opened buyer/seller and rent pillars: search panel, three listing cards, then the sell / list row (R41) ----
+   Why: "Browse properties" and "Find on the map" as two numbered links told the visitor nothing about what is on offer. Now the real filters and
+   three real cards from the page (listings()/searchForm() in site-ui.js, same data as the Properties section) sit in the pillar, the sell row is the last step.
+   The form is scaled with `zoom: var(--u)` (it is styled in fixed px elsewhere); no backdrop blur here. */
+@media (min-width: 921px) {
+  .dba-home .ui-p-detail.has-listing { grid-template-columns: minmax(0, .62fr) minmax(0, .36fr) minmax(0, 1.9fr); gap: calc(26px * var(--u)); }
+  .dba-home .has-listing .ui-p-title { font-size: calc(64px * var(--u)); }
+  .dba-home .has-listing .ui-p-svc { align-content: center; gap: calc(18px * var(--u)); }
+  .dba-home .has-listing .ui-isearch, .dba-home .has-listing .ui-ishow { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
+  .dba-home .has-listing .ui-isearch { zoom: var(--u); gap: 10px 12px; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); align-items: end; }
+  .dba-home .has-listing .ui-if.ui-it { grid-column: auto; }
+  .dba-home .has-listing .ui-if :is(input, select) { height: 44px; }
+  .dba-home .has-listing .ui-igo { grid-column: 1 / -1; min-height: 48px; margin-top: 2px; }
+  .dba-home .has-listing .ui-ishow-h { zoom: var(--u); padding: 0 0 8px; gap: 10px; }
+  .dba-home .has-listing .ui-ishow-h .ui-p-map { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 99px; cursor: pointer; font: 600 13px/1 var(--dba-font-sans); color: var(--gl-text); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+  .dba-home .has-listing .ui-ishow-h .ui-p-map svg { width: 16px; height: 16px; }
+  .dba-home .has-listing .ui-ishow-l { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(14px * var(--u)); }
+  .dba-home .has-listing .ui-irow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; border-radius: calc(18px * var(--u)); background: var(--ui-i-bg); box-shadow: inset 0 0 0 1px var(--gl-line); align-content: start; }
+  .dba-home .has-listing .ui-irow:nth-child(n+3) { display: grid; }
+  .dba-home .has-listing .ui-iph { width: 100%; height: calc(150px * var(--u)); border-radius: 0; }
+  .dba-home .has-listing .ui-iph em { zoom: var(--u); }
+  .dba-home .has-listing .ui-itx { padding: calc(12px * var(--u)) calc(14px * var(--u)) calc(14px * var(--u)); gap: calc(3px * var(--u)); }
+  .dba-home .has-listing .ui-itx strong { font-size: calc(19px * var(--u)); }
+  .dba-home .has-listing .ui-inm { font-size: calc(15px * var(--u)); }
+  .dba-home .has-listing .ui-iar { font-size: calc(13px * var(--u)); }
+  @media (hover: hover) { .dba-home .has-listing .ui-irow:hover { translate: 0 calc(-4px * var(--u)); box-shadow: inset 0 0 0 1px var(--gl-accent); } }
+  .dba-home .has-listing .ui-p-sell { padding-block: calc(16px * var(--u)); margin-top: calc(2px * var(--u)); border-bottom: 1px solid var(--ui-p-line); }
+  .dba-home .has-listing .ui-p-sell b { display: grid; place-items: center; width: calc(40px * var(--u)); height: calc(40px * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ui-p-line); letter-spacing: 0; }
+  .dba-home .has-listing .ui-p-sell b svg { width: 52%; height: 52%; }
+  .dba-home .has-listing .ui-p-sell strong { font-size: calc(24px * var(--u)); }
+}
 @media (min-width: 921px) and (hover: hover) { .dba-home .ui-pback:hover { color: var(--gl-accent-text); } }
 @media (min-width: 921px) and (prefers-reduced-motion: reduce) { .dba-home .ui-pillars, .dba-home .ui-pillar, .dba-home .ui-pillar * { transition: none !important; } .dba-home .ui-p-top, .dba-home .ui-p-bot { translate: 0 0; } }
 @media (forced-colors: active) { .dba-home .ui-pillar > canvas.ui-art { display: none !important; } }

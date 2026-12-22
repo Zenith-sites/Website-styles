@@ -2200,7 +2200,8 @@
           '<div class="ui-p-detail" inert><div class="ui-p-intro"><h2 class="ui-p-title">' + esc(tr(r.key + '.t')) + '</h2><p class="ui-p-lead">' + esc(tr(r.key + '.lead')) + '</p></div><span class="ui-p-gap"></span><div class="ui-p-svc"></div></div>' +
           '<button type="button" class="ui-p-hit" aria-label="' + esc(tr(r.key + '.t') + '. ' + tr(r.key + '.d')) + '"></button>';
         var svc = p.querySelector('.ui-p-svc');
-        acts.forEach(function (a, k) {
+        if (r.listing) p.querySelector('.ui-p-detail').classList.add('has-listing');
+        else acts.forEach(function (a, k) {
           var x = el('a', 'ui-p-row' + (a.primary ? ' is-primary' : ''), '<b>0' + (k + 1) + '</b><span><strong>' + esc(tr(r.key + '.' + a.key + '.t')) + '</strong><em>' + esc(tr(r.key + '.' + a.key + '.d')) + '</em></span><i>' + svg('arrow') + '</i>');
           x.href = a.href; x.addEventListener('click', function (e) { svcClick(a, e); }); svc.appendChild(x);
         });
@@ -2216,9 +2217,25 @@
       });
       syncOpen();
     }
+    /* buyer / seller and rent: the opened pillar shows the search panel, three real listing cards and, below them, the "sell / list" row */
+    function fillListing(key) {
+      var p = pills.querySelector('.ui-pillar[data-role="' + key + '"]'), svc = p && p.querySelector('.ui-p-svc'); if (!svc) return;
+      var acts = (I.actions || {})[key] || [], sellA = acts[acts.length - 1], mapA = null, i;
+      for (i = 0; i < acts.length; i++) if (acts[i].map) mapA = acts[i];
+      function build() {
+        var form = searchForm(key), sh = listings(key), row = null, hd = sh.querySelector('.ui-ishow-h');
+        if (mapA && hd) { var mb = el('button', 'ui-p-map', svg('globe') + '<span>' + esc(tr(key + '.' + mapA.key + '.t')) + '</span>'); mb.type = 'button'; mb.addEventListener('click', function () { svcClick(mapA, { preventDefault: function () {} }); }); hd.appendChild(mb); }
+        if (sellA) { row = el('a', 'ui-p-row ui-p-sell', '<b>' + svg('tag') + '</b><span><strong>' + esc(tr(key + '.' + sellA.key + '.t')) + '</strong><em>' + esc(tr(key + '.' + sellA.key + '.d')) + '</em></span><i>' + svg('arrow') + '</i>'); row.href = sellA.href; row.addEventListener('click', function (e) { svcClick(sellA, e); }); }
+        return { form: form, sh: sh, row: row, wait: form.classList.contains('is-wait') || !!sh.querySelector('.ui-wait') };
+      }
+      function put(b) { svc.innerHTML = ''; svc.appendChild(b.form); svc.appendChild(b.sh); if (b.row) svc.appendChild(b.row); }
+      var b0 = build(); put(b0);
+      if (b0.wait) { var tries = 0, iv = setInterval(function () { if (role !== key || !svc.isConnected || ++tries > 20) { clearInterval(iv); return; } var b1 = build(); if (!b1.wait) { put(b1); clearInterval(iv); } }, 400); }
+    }
     function openPillar(key) {
       role = key; box.setAttribute('data-s', 'deep'); box.setAttribute('data-role', key); syncOpen();
-      setTimeout(function () { var a = pills.querySelector('.ui-pillar.is-open .ui-p-row'); if (a && role === key) a.focus({ preventScroll: true }); }, reduce.matches ? 0 : 900);
+      var rr = (I.roles || []).filter(function (x) { return x.key === key; })[0]; if (rr && rr.listing) fillListing(key);
+      setTimeout(function () { var a = pills.querySelector('.ui-pillar.is-open .ui-p-row, .ui-pillar.is-open .ui-igo'); if (a && role === key) a.focus({ preventScroll: true }); }, reduce.matches ? 0 : 900);
     }
     function closePillar() {
       if (!role) return; var was = role; role = null; box.setAttribute('data-s', 'pick'); box.removeAttribute('data-role'); syncOpen();
@@ -2249,7 +2266,7 @@
       });
       return p;
     }
-    function searchForm() {
+    function searchForm(ns) {
       var S = I.search || {}, real = (S.fields || []).map(function (f) { return realField(f.from); });
       var f = el('form', 'ui-isearch'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', tr('buy.search')); f.noValidate = true;
       if (!real.length || real.some(function (r) { return !r; })) { f.className += ' is-wait'; f.innerHTML = '<p>' + esc(tr('loading')) + '</p>'; return f; }
@@ -2262,7 +2279,7 @@
         h += '</label>';
       });
       var n = total();
-      h += '<button type="submit" class="ui-igo">' + svg('search') + '<span>' + esc(n ? tr('buy.go').replace('{n}', n) : tr('buy.go0')) + '</span></button>';
+      h += '<button type="submit" class="ui-igo">' + svg('search') + '<span>' + esc(ns === 'rent' ? tr('rent.go') : (n ? tr('buy.go').replace('{n}', n) : tr('buy.go0'))) + '</span></button>';
       h += '<div class="ui-iq"><span>' + esc(tr('buy.popular')) + '</span>' + (S.quick || []).map(function (q, i) { return '<button type="button" data-q="' + i + '">' + esc(tr(q.key)) + '</button>'; }).join('') + '</div>';
       f.innerHTML = h;
       f.addEventListener('submit', function (e) { e.preventDefault(); (S.fields || []).forEach(function (fd, i) { var v = f.elements[i]; if (real[i] && v) setVal(real[i], v.value); }); jump(S.section || '#properties'); });
@@ -2274,7 +2291,7 @@
       });
       return f;
     }
-    function listings() {
+    function listings(ns) {
       var C = I.showcase || {}, cards = document.querySelectorAll(C.card || '.dba-property'), rows = [], i, c, im;
       function tx(root, sel) { var e = sel && root.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
       for (i = 0; i < cards.length && rows.length < (C.max || 3); i++) {
@@ -2282,7 +2299,7 @@
         rows.push({ card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage) });
       }
       var s = el('aside', 'ui-ishow'); s.setAttribute('aria-label', tr('buy.featured'));
-      var n = total(); s.appendChild(el('div', 'ui-ishow-h', n ? '<i></i><b>' + esc(n) + '</b> <span>' + esc(tr('buy.live')) + '</span>' : '<span>' + esc(tr('buy.featured')) + '</span>'));
+      var n = total(); s.appendChild(el('div', 'ui-ishow-h', ns === 'rent' ? '<span>' + esc(tr('rent.featured')) + '</span>' : n ? '<i></i><b>' + esc(n) + '</b> <span>' + esc(tr('buy.live')) + '</span>' : '<span>' + esc(tr('buy.featured')) + '</span>'));
       var l = el('div', 'ui-ishow-l'); s.appendChild(l);
       if (!rows.length) { l.appendChild(el('p', 'ui-wait', esc(tr('loading')))); return s; }
       rows.forEach(function (r) {
