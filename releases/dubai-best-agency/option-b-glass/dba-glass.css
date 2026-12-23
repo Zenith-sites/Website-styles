@@ -1131,7 +1131,6 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
   }
   .dba-home .zen-hero.ui-intro-on[data-s-in] .ui-deck { opacity: 1; pointer-events: auto; }
   .dba-home .zen-hero.ui-intro-on[data-ro] .ui-deck { opacity: 0; pointer-events: none; transition: opacity .25s, bottom .85s cubic-bezier(.2, .8, .2, 1); }
-  .dba-home .zen-hero.ui-docked .ui-deck { bottom: calc(var(--ui-pb) + var(--ui-dh) + clamp(46px, 6.4svh, 70px) * max(1, var(--ui-u, 1))); }
   .dba-home .ui-dhd { flex: none; display: flex; align-items: center; gap: 8px; font: 600 calc(12.5px * max(1, var(--ui-u, 1)))/1.2 var(--dba-font-sans); color: var(--gl-text); text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
   :root[data-theme="light"] .dba-home .ui-dhd { text-shadow: 0 0 12px rgba(255, 255, 255, .9); }
   .dba-home .ui-dhd i { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74, 222, 128, .22); }
@@ -1142,9 +1141,7 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
   @media (hover: hover) { .dba-home .ui-dall:hover span { text-decoration: underline; text-underline-offset: 3px; } }
   .dba-home .ui-dgrid { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--ui-gap); align-content: start; transition: grid-template-rows .85s cubic-bezier(.2, .8, .2, 1), row-gap .85s; }
   .dba-home .ui-dgrid[data-r="1"] { grid-template-rows: minmax(0, 1fr); } .dba-home .ui-dgrid[data-r="2"] { grid-template-rows: repeat(2, minmax(0, 1fr)); }          /* fewer than 7 listings found: the grid has only the rows it needs */
-  .dba-home .zen-hero.ui-docked .ui-dgrid:not([data-r="1"]):not([data-r="2"]) { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0fr); }
   .dba-home .ui-dc { max-height: calc(300px * max(1, var(--ui-u, 1))); }
-  .dba-home .zen-hero.ui-docked .ui-dc:nth-child(n+7) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; pointer-events: none; }
   .dba-home .ui-dc {
     position: relative; display: block; min-height: 0; min-width: 0; padding: 0; border: 0; border-radius: calc(20px * max(1, var(--ui-u, 1))); overflow: hidden; cursor: pointer; text-align: start; color: #fff; font: inherit;
     background: var(--ui-i-solid); box-shadow: var(--gl-rim); isolation: isolate; animation: ui-dc-in .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 70ms + 80ms);
@@ -1165,17 +1162,21 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
 
   /* the role dock: five cards rising from the bottom */
   .dba-home .ui-intro.has-deck .ui-roles { position: absolute; z-index: 4; inset-inline: var(--ui-px); bottom: var(--ui-pb); max-width: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ui-gap); justify-content: stretch; }
-  .dba-home .ui-intro.has-deck .ui-roles::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * clamp(60px, 9svh, 100px)) calc(-1 * var(--ui-px)) calc(-1 * var(--ui-pb)); pointer-events: none; background: linear-gradient(0deg, rgba(6, 10, 22, .72), transparent); }
-  :root[data-theme="light"] .dba-home .ui-intro.has-deck .ui-roles::before { background: linear-gradient(0deg, rgba(255, 255, 255, .7), transparent); }
+  /* the dock floats OVER the listings: one frosted strip behind the five cards (a single blur layer; the cards themselves carry none), fading out upwards */
+  .dba-home .ui-intro.has-deck .ui-roles::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * clamp(36px, 5svh, 64px) * max(1, var(--ui-u, 1))) calc(-1 * var(--ui-px)) calc(-1 * var(--ui-pb)); pointer-events: none; background: linear-gradient(0deg, rgba(6, 10, 22, .5), rgba(6, 10, 22, .22)); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); -webkit-mask-image: linear-gradient(0deg, #000 62%, transparent); mask-image: linear-gradient(0deg, #000 62%, transparent); }
+  :root[data-theme="light"] .dba-home .ui-intro.has-deck .ui-roles::before { background: linear-gradient(0deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .25)); }
+  html.gl-lite .dba-home .ui-intro.has-deck .ui-roles::before { background: linear-gradient(0deg, rgba(6, 10, 22, .78), rgba(6, 10, 22, .3)); }
+  :root[data-theme="light"] html.gl-lite .dba-home .ui-intro.has-deck .ui-roles::before, html.gl-lite[data-theme="light"] .dba-home .ui-intro.has-deck .ui-roles::before { background: linear-gradient(0deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .35)); }
+  .dba-home .ui-intro.has-deck .ui-rcard { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(14, 20, 36, .6); }
+  :root[data-theme="light"] .dba-home .ui-intro.has-deck .ui-rcard { background-color: rgba(255, 255, 255, .6); }
+  .dba-home .ui-intro.has-deck .ui-lead { display: none; }          /* no "Who are you?" line: the cards say it themselves ("I'm a developer"...) */
   .dba-home .ui-intro.has-deck .ui-rcard { width: auto; min-width: 0; min-height: var(--ui-dh); padding: calc(clamp(12px, 1.8svh, 18px) * max(1, var(--ui-u, 1))) calc(16px * max(1, var(--ui-u, 1))); border-radius: calc(22px * max(1, var(--ui-u, 1))); }
   .dba-home .ui-intro.has-deck .ui-rcard > i { width: calc(clamp(38px, 4.4svh, 52px) * max(1, var(--ui-u, 1))); }
   .dba-home .ui-intro.has-deck .ui-rcard > b { width: calc(34px * max(1, var(--ui-u, 1))); height: calc(34px * max(1, var(--ui-u, 1))); }
   .dba-home .ui-intro.has-deck .ui-rcard .ui-rt { font-size: calc(clamp(15px, 1.22vw, 20px) * max(1, var(--ui-u, 1))); margin-top: 4px; }
   .dba-home .ui-intro.has-deck .ui-rcard .ui-rd { font-size: calc(clamp(12px, .86vw, 13.5px) * max(1, var(--ui-u, 1))); line-height: 1.4; min-height: 2.8em; }
-  .dba-home .ui-intro.has-deck .ui-lead { position: absolute; z-index: 4; margin: 0; inset-inline-start: var(--ui-px); bottom: calc(var(--ui-pb) + var(--ui-dh) + clamp(12px, 1.8svh, 20px)); font-size: calc(clamp(12px, .95vw, 15px) * max(1, var(--ui-u, 1))); color: var(--gl-text); text-shadow: 0 1px 12px rgba(0, 0, 0, .5); }
   .dba-home .ui-intro.has-deck[data-s="deck"] :is(.ui-roles, .ui-lead) { visibility: hidden; opacity: 0; pointer-events: none; }
   .dba-home .ui-intro.has-deck[data-s="pick"] .ui-rcard { animation: ui-dock-in .95s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 90ms); }
-  .dba-home .ui-intro.has-deck[data-s="pick"] .ui-lead { animation: ui-fade .8s .5s both; }
   .dba-home .ui-intro.has-deck[data-s="role"] .ui-roles::before { display: none; }
 
   /* a role is open: the panel sits under the title, "All roles" is a pill under the language chip */
