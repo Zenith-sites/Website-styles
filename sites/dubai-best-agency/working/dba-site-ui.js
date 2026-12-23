@@ -1794,7 +1794,8 @@
       if (getComputedStyle(deck).getPropertyValue('--ui-deck-css').trim() !== '1') { deckOn = false; deck.remove(); box.classList.remove('has-deck'); }
       return deckOn;
     }
-    function useDeck() { return deckReady() && wideMQ.matches; }
+    function useDeck() { return deckReady(); }                         // the deck now runs on every width (3 x 3 wide, 2 x 3 narrow); without its CSS the plain role cards stay
+    function deckMax() { return wideMQ.matches ? (D.max || 9) : (D.maxSmall || 6); }
     roles.setAttribute('role', 'group'); tabs.setAttribute('role', 'tablist'); panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-live', 'polite'); chip.type = 'button';
     var ind = el('i', 'ui-ind'); ind.setAttribute('aria-hidden', 'true');
     box.appendChild(lead); box.appendChild(roles); box.appendChild(tabs); box.appendChild(xbtn); box.appendChild(panel); if (deckOn) { box.classList.add('has-deck'); hero.appendChild(deck); } hero.appendChild(box); hero.appendChild(chip);
@@ -1862,7 +1863,7 @@
       return h;
     }
     function buildDeck() {                              // (re)reads the page's cards and appends the ones the deck does not show yet; returns how many it shows
-      var rows = readCards(D.max || 9, D.more === undefined ? '.dba-property' : D.more); if (!rows.length) return 0;
+      var rows = readCards(deckMax(), D.more === undefined ? '.dba-property' : D.more); if (!rows.length) return 0;
       var g = deck.querySelector('.ui-dgrid'), i;
       if (!g) { deck.innerHTML = ''; deckHead(); g = el('div', 'ui-dgrid'); deck.appendChild(g); }
       function add(r, i) {
@@ -1870,14 +1871,14 @@
         b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); b.addEventListener('click', function () { openCard(r); }); g.appendChild(b);
       }
       for (i = g.children.length; i < rows.length; i++) add(rows[i], i);
-      g.setAttribute('data-r', Math.min(3, Math.ceil(g.children.length / 3)));
+      g.setAttribute('data-r', Math.min(3, Math.ceil(g.children.length / (wideMQ.matches ? 3 : 2))));
       return g.children.length;
     }
     function fillDeck() {                               // the live page renders its list in steps: keep looking for ~16 s until the deck is full
       if (!deckReady() || deckIv) return; var n = buildDeck(), tries = 0;
       deckIv = setInterval(function () {
         n = buildDeck(); tries++;
-        if (tries > 40 || n >= (D.max || 9)) { clearInterval(deckIv); deckIv = 0; }
+        if (tries > 40 || n >= deckMax()) { clearInterval(deckIv); deckIv = 0; }
       }, 400);
     }
     function showDock() { if (dockUp) return; dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked'); if (!role) box.setAttribute('data-s', 'pick'); }
@@ -1893,7 +1894,7 @@
     xbtn.addEventListener('click', closeRole);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && role && !document.querySelector('dialog[open], .ui-lang')) closeRole(); });
     window.addEventListener('resize', function () { setU(); fitTitle(); placeTop(); });
-    if (wideMQ.addEventListener) wideMQ.addEventListener('change', function () { if (wideMQ.matches && deckOn && moved) { fillDeck(); placeTop(); if (dockUp && !role) { hero.classList.add('ui-docked'); box.setAttribute('data-s', 'pick'); } else if (!dockUp && !role) { box.setAttribute('data-s', 'deck'); armDock(); } } });
+    if (wideMQ.addEventListener) wideMQ.addEventListener('change', function () { if (deckOn && moved) { fillDeck(); placeTop(); buildDeck(); } });
     function placeInd(now) {                          // the gold pill slides under the selected tab
       var t = tabs.querySelector('.ui-rtab[aria-selected="true"]'); if (!t || tabs.hidden) return;
       if (now) ind.style.transition = 'none'; ind.style.width = t.offsetWidth + 'px'; ind.style.height = t.offsetHeight + 'px'; ind.style.transform = 'translate(' + t.offsetLeft + 'px,' + t.offsetTop + 'px)';

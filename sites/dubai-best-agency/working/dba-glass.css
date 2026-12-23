@@ -360,10 +360,8 @@ html:root::after { transition: opacity 1.2s ease; }
 .dba-home .zen-hero > .ui-calm-bg { background: var(--ui-calm-bg, #0b1428); }
 .dba-home .zen-hero.ui-nophoto > .ui-calm-bg { display: block; }
 .dba-home .zen-hero.ui-nophoto .dba-city { display: none; }
-@media (min-width: 921px) {
-  .dba-home .zen-hero.ui-calm > .ui-calm-bg { display: block; }
-  .dba-home .zen-hero.ui-calm .dba-city { opacity: 0; transition: opacity 4.4s cubic-bezier(.45, 0, .25, 1); }
-}
+.dba-home .zen-hero.ui-calm > .ui-calm-bg { display: block; }
+.dba-home .zen-hero.ui-calm .dba-city { opacity: 0; transition: opacity 4.4s cubic-bezier(.45, 0, .25, 1); }
 @media (prefers-reduced-motion: reduce) { .dba-home .zen-hero.ui-calm .dba-city { transition: none; } }
 @media (min-width: 701px) {
   .dba-home .dba-city > img { object-position: calc(62% + var(--pan, 0) * 1px) 50%; }   /* --pan is in px: a fixed, small sweep at every width (it was +-5% of the overflow = 120-230px, faster on narrow screens) */
@@ -1138,12 +1136,12 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
 @media (max-width: 920px) { .dba-home .ui-rbadge { inset-inline-end: 64px; top: 10px; } }
 @keyframes ui-dc-in { from { opacity: 0; translate: 0 26px; scale: .97; } }
 @keyframes ui-dock-in { from { opacity: 0; translate: 0 160px; scale: .94; } }
+.dba-home .zen-hero.ui-intro-on { --ui-px: clamp(20px, 6vw, 100px); --ui-pb: clamp(22px, 4svh, 44px); --ui-gap: clamp(10px, 1.1vw, 18px); --ui-dh: calc(clamp(150px, 27svh, 250px) * max(1, var(--ui-u, 1))); }
 @media (min-width: 921px) {
-  .dba-home .zen-hero.ui-intro-on { --ui-px: clamp(20px, 6vw, 100px); --ui-pb: clamp(22px, 4svh, 44px); --ui-gap: clamp(10px, 1.1vw, 18px); --ui-dh: calc(clamp(150px, 27svh, 250px) * max(1, var(--ui-u, 1))); }
   html .dba-home.dba-home .zen-hero.ui-intro-on[data-intro="pick"] h1 { font-size: calc(clamp(30px, min(3.9vw, 6.6svh), 58px) * max(1, var(--ui-u, 1))); }
   html .dba-home.dba-home .zen-hero.ui-intro-on[data-intro="wait"] h1, html .dba-home.dba-home .zen-hero.ui-intro-on[data-intro="title"] h1 { font-size: calc(clamp(46px, min(9vw, 15svh), calc(136px * var(--ui-u, 1))) * var(--ui-fit, 1)); }
   .dba-home .ui-intro.has-deck { position: static; margin-top: clamp(16px, 3.4svh, 40px); --ui-col: min(780px, 100%); }
-
+}
   /* the listings */
   .dba-home .ui-deck {
     display: flex; flex-direction: column; gap: clamp(8px, 1.2svh, 14px); position: absolute; z-index: 2; inset-inline: var(--ui-px); top: var(--ui-pt, 30svh); bottom: var(--ui-pb); min-height: 0;
@@ -1207,9 +1205,38 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
   [dir="rtl"] .dba-home .ui-pclose svg { scale: -1 1; }
   .dba-home .ui-pclose:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
   @media (hover: hover) { .dba-home .ui-pclose:hover { box-shadow: var(--gl-rim-hover, var(--gl-rim)); } }
-}
 @media (min-width: 921px) and (max-height: 780px) { .dba-home .ui-intro.has-deck .ui-rcard .ui-rd { display: none; } .dba-home .zen-hero.ui-intro-on { --ui-dh: calc(clamp(104px, 22svh, 170px) * max(1, var(--ui-u, 1))); } }
 @media (min-width: 921px) and (max-width: 1100px) { .dba-home .ui-intro.has-deck .ui-rcard > b { display: none; } .dba-home .ui-rbadge { inset-inline-end: 12px; } }
+/* ---- the same flow on phones and portrait tablets (<= 920px): 2 x 3 listings, then the five role cards float in the middle over the frosted listings ---- */
+@media (max-width: 920px) {
+  .dba-home .zen-hero.ui-intro-on:has(> .ui-intro.has-deck) { --ui-px: 16px; --ui-pb: calc(98px + env(safe-area-inset-bottom, 0px)); --ui-gap: 10px; min-height: 100svh; }
+  .dba-home .ui-intro.has-deck { position: static; margin-top: 0; }
+  .dba-home .ui-deck { gap: 8px; transition: opacity .6s; }
+  .dba-home .ui-dhd { font-size: 12px; }
+  .dba-home .ui-dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .dba-home .ui-dgrid[data-r="1"] { grid-template-rows: minmax(0, 1fr); } .dba-home .ui-dgrid[data-r="2"] { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .dba-home .ui-dc { max-height: 200px; border-radius: 18px; }
+  .dba-home .ui-dc:nth-child(n+7) { display: none; }
+  .dba-home .ui-dph em { top: 9px; inset-inline-start: 9px; padding: 4px 8px; font-size: 10.5px; }
+  .dba-home .ui-dtx { padding: 10px 12px; }
+  .dba-home .ui-dtx strong { font-size: 15px; }
+  .dba-home .ui-dnm { font-size: 12.5px; }
+  .dba-home .ui-dar { font-size: 11.5px; }
+  .dba-home .ui-intro.has-deck .ui-roles { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; }
+  .dba-home .ui-intro.has-deck .ui-rcard { min-height: 0; padding: 12px 16px; border-radius: 22px; }
+  .dba-home .ui-intro.has-deck .ui-rcard > i { width: 52px; height: 52px; }
+  .dba-home .ui-intro.has-deck .ui-rcard > b { width: 32px; height: 32px; }
+  .dba-home .ui-intro.has-deck .ui-rcard .ui-rt { font-size: 20px; margin-top: 0; }
+  .dba-home .ui-intro.has-deck .ui-rcard .ui-rd { font-size: 13px; min-height: 0; }
+  .dba-home .ui-intro.has-deck .ui-rbadge { top: 8px; inset-inline-end: 58px; }
+}
+@media (max-width: 920px) and (max-height: 760px) { .dba-home .ui-intro.has-deck .ui-rcard .ui-rd { display: none; } .dba-home .ui-intro.has-deck .ui-rcard { padding: 10px 16px; align-items: center; grid-template-areas: "i t b"; grid-template-rows: auto; } .dba-home .ui-intro.has-deck .ui-rcard .ui-rt { align-self: center; } }
+@media (min-width: 701px) and (max-width: 920px) {      /* portrait tablets: no tab bar, so the listings reach the bottom; the role cards keep a readable width */
+  .dba-home .zen-hero.ui-intro-on:has(> .ui-intro.has-deck) { --ui-px: clamp(24px, 5vw, 48px); --ui-pb: 44px; }
+  .dba-home .ui-dc { max-height: 290px; }
+  .dba-home .ui-intro.has-deck .ui-roles { inset-inline: max(var(--ui-px), calc((100% - 640px) / 2)); }
+  .dba-home .ui-intro.has-deck .ui-roles::before { inset-inline: calc(-1 * max(var(--ui-px), (100vw - 640px) / 2)); }          /* the frosted layer still runs edge to edge */
+}
 @media (prefers-reduced-motion: reduce) { .dba-home .ui-deck, .dba-home .ui-deck *, .dba-home .ui-pclose { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .dba-home .ui-dph::after { display: none; } .dba-home .ui-dc { border: 1px solid CanvasText; } }
 
