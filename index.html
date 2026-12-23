@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — Built together, for the buyer</title>
+<meta name="description" content="B2B4C: builders and suppliers deciding together, for the buyer.">
+<style>
+@font-face { font-family: "Arch"; src: url("fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: #0b0d16; color: #f2f0e8; font-family: "Arch", system-ui, sans-serif; overflow-x: hidden; }
+canvas.gl { display: block; width: 100%; height: 100%; }
+.top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 18px clamp(16px, 4vw, 56px); pointer-events: none; }
+.logo { font: 900 24px/1 "Arch", sans-serif; letter-spacing: -.04em; direction: ltr; }
+.logo b { color: var(--accent, #7f93ff); }
+.top span:last-child { font-size: 13px; opacity: .7; }
+h1 { margin: 0; font-weight: 850; line-height: 1.08; letter-spacing: -.025em; font-size: clamp(30px, 4.6vw, 68px); text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent, #7f93ff); }
+.sub { margin: 12px 0 0; font-size: clamp(14px, 1.3vw, 18px); line-height: 1.6; opacity: .78; max-width: 52ch; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.pill { min-height: 44px; padding: 0 20px; border-radius: 99px; border: 1px solid currentColor; background: transparent; }
+:focus-visible { outline: 3px solid var(--accent, #7f93ff); outline-offset: 3px; }
+.nogl { position: fixed; inset: 0; display: none; place-content: center; text-align: center; padding: 30px; }
+.no-webgl .nogl { display: grid; }
+</style>
+<style>
+:root { --accent: #fff; --panel: #161616; }
+html { background: #555; }
+body { min-height: 0; overflow: visible; }
+html { overflow-x: clip; }
+#c { position: fixed; inset: 0; z-index: 0; }
+main { position: relative; z-index: 2; }
+.top { z-index: 6; }
+.hero { height: 100svh; position: relative; }
+.intro { position: absolute; inset: auto 0 72px; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 64px; padding: 0 20px; text-shadow: 0 1px 10px #000; }
+.intro p { margin: 0; max-width: 17em; font-size: 16px; line-height: 1.45; }
+.intro ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; gap: 0 32px; }
+.intro a { display: inline-block; color: #fff; padding: 5px 0; font-size: 15px; text-underline-offset: 3px; }
+.chapter { height: 100svh; position: relative; margin: 8vh 0; }
+.title { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 0 clamp(20px, 5vw, 80px); text-shadow: 0 2px 30px #0009; }
+.title h2 { margin: 0; font-size: clamp(56px, 10vw, 148px); font-weight: 400; letter-spacing: -.035em; line-height: 1; }
+.title p { margin: 18px 0 0; font-size: clamp(16px, 1.8vw, 23px); max-width: 28em; line-height: 1.45; }
+.panel { background: var(--panel); min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 11vh clamp(20px, 5vw, 80px); position: relative; }
+.panel::before, .panel::after { content: ""; position: absolute; left: 0; right: 0; height: 8vh; background: var(--panel); }
+.panel::before { bottom: 100%; clip-path: ellipse(75% 100% at 50% 100%); }
+.panel::after { top: 100%; clip-path: ellipse(75% 100% at 50% 0); }
+.panel h3 { margin: 0 0 6vh; font-size: clamp(28px, 4vw, 56px); font-weight: 400; letter-spacing: -.02em; line-height: 1.1; max-width: 16em; }
+.panel ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px; }
+.panel li { border-top: 1px solid #ffffff33; padding-top: 18px; font-size: 16px; line-height: 1.55; color: #cfcfcf; }
+.panel li b { display: block; color: #fff; font-weight: 600; margin-bottom: 6px; }
+.end { height: 100svh; display: flex; align-items: flex-end; justify-content: center; padding: 0 20px 96px; text-align: center; text-shadow: 0 2px 20px #000; }
+.end p { margin: 0; font-size: clamp(20px, 2.6vw, 34px); max-width: 22em; }
+.dock { position: fixed; z-index: 7; bottom: 16px; left: 50%; translate: -50% 0; width: min(220px, 80%); opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+.dock.on { opacity: 1; visibility: visible; }
+.dock > button { width: 100%; display: flex; justify-content: space-between; align-items: center; background: #fff; color: #111; border: 0; border-radius: 99px; padding: 0 20px; min-height: 44px; font: inherit; font-size: 15px; cursor: pointer; }
+.dock ul { list-style: none; margin: 0 0 8px; padding: 8px; background: #fff; border-radius: 18px; }
+.dock a { display: block; color: #111; text-decoration: none; padding: 9px 12px; border-radius: 10px; }
+.dock a:hover, .dock a:focus-visible, .dock a[aria-current] { background: #ececec; }
+.intro ul { gap: 8px; }
+.intro a { text-decoration: none; text-align: center; min-width: 118px; padding: 9px 18px; border: 1px solid #ffffff66; border-radius: 99px; text-shadow: none; background: #0000002e; }
+.btn { --fill: #fff; --ink: #111; position: relative; overflow: hidden; isolation: isolate; transition: color .3s, border-color .3s, translate .3s; }
+.btn::before { content: ""; position: absolute; z-index: -1; left: var(--x, 50%); top: var(--y, 50%); width: 260%; aspect-ratio: 1; border-radius: 50%; background: var(--fill); translate: -50% -50%; scale: 0; transition: scale .6s cubic-bezier(.2,.8,.2,1); }
+.dock .btn { --fill: #161616; --ink: #fff; }
+.roll { display: inline-block; position: relative; overflow: hidden; line-height: 1.4; vertical-align: middle; }
+.roll i { display: block; font-style: normal; white-space: nowrap; transition: translate .45s cubic-bezier(.2,.8,.2,1); }
+.roll i::after { content: attr(data-t) / ""; position: absolute; left: 0; right: 0; top: 100%; }
+.top a.portal { pointer-events: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border: 1px solid #ffffff80; border-radius: 99px; background: #00000040; color: #fff; text-decoration: none; font-size: 14px; }
+@media (hover: hover) {
+  .btn:hover, .btn:focus-visible { color: var(--ink); border-color: transparent; }
+  .top a.portal:hover, .top a.portal:focus-visible { color: var(--ink); }
+  .btn:hover { translate: 0 -2px; }
+  .btn:hover::before, .btn:focus-visible::before { scale: 1; }
+  .btn:hover .roll i, .btn:focus-visible .roll i { translate: 0 -100%; }
+}
+.btn:active { translate: 0 0; scale: .97; }
+/* copy rises in when its screen arrives */
+.anim .title > *, .anim .panel h3, .anim .panel li, .anim .end p { opacity: 0; translate: 0 46px; transition: opacity .8s, translate .9s cubic-bezier(.2,.8,.2,1); }
+.anim .on .title > *, .anim .panel.on h3, .anim .panel.on li, .anim .end.on p { opacity: 1; translate: 0 0; }
+.anim .title p, .anim .panel li:nth-child(1) { transition-delay: .12s; }
+.anim .panel li:nth-child(2) { transition-delay: .22s; }
+.anim .panel li:nth-child(3) { transition-delay: .32s; }
+@media (prefers-reduced-motion: reduce) { .btn, .btn::before, .roll i { transition: none; } .btn:hover { translate: 0 0; } }
+@media (forced-colors: active) { .btn::before { display: none; } .roll i { translate: none !important; } }
+.cur { position: fixed; left: 0; top: 0; z-index: 100; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.cur.show { opacity: 1; }
+.cur i { position: absolute; left: 0; top: 0; border-radius: 50%; translate: -50% -50%; }
+.cur .dot { width: 8px; height: 8px; background: #fff; box-shadow: 0 0 0 1px #0007, 0 0 6px #0006; }
+.cur .ring { width: 46px; height: 46px; border: 1px solid #ffffff59; background: #ffffff14; box-shadow: 0 0 8px #0003; transition: width .3s, height .3s; }
+.cur.over .ring { width: 62px; height: 62px; }
+html.has-cur, html.has-cur * { cursor: none !important; }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl" role="img" aria-label="Dubai towers painted in fine grey points"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><a class="btn portal" href="#portal" data-roll>Portal login</a></div>
+<main>
+  <section class="hero" id="top" data-name="B2B4C">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">B2B4C: Business to Business, for the Consumer</h1>
+    <div class="intro"><p>Business to Business,<br>for the Consumer.</p><ul><li><a class="btn" data-roll href="#builder">Builder</a></li><li><a class="btn" data-roll href="#together">Together</a></li><li><a class="btn" data-roll href="#supplier">Supplier</a></li><li><a class="btn" data-roll href="#buyer">Buyer</a></li></ul></div>
+  </section>
+
+  <section class="chapter" id="builder" data-name="Builder"><div class="title"><h2>Builder</h2><p>Knows what the project needs.</p></div></section>
+  <section class="panel"><h3>Structure that starts with a real brief.</h3><ul><li><b>One shared brief</b>What the project needs, written where suppliers can read it.</li><li><b>Early choices</b>Materials are discussed before the drawings are frozen.</li><li><b>Fewer surprises</b>What is built matches what was agreed.</li></ul></section>
+
+  <section class="chapter" id="supplier" data-name="Supplier"><div class="title"><h2>Supplier</h2><p>Knows which product fits.</p></div></section>
+  <section class="panel"><h3>The right product, not just a product.</h3><ul><li><b>Matched to the project</b>Recommendations follow the brief, not the warehouse.</li><li><b>On site in time</b>Delivery is planned around the build.</li><li><b>Clear specifications</b>Everyone sees the same data.</li></ul></section>
+
+  <section class="chapter" id="together" data-name="Together"><div class="title"><h2>Together</h2><p>Builders and suppliers decide side by side.</p></div></section>
+  <section class="panel"><h3>One decision, seen from both sides.</h3><ul><li><b>Compare openly</b>Options, costs and trade-offs in one place.</li><li><b>Agree once</b>The decision is recorded for both teams.</li><li><b>Keep the buyer in view</b>Every choice is tested against who will live there.</li></ul></section>
+
+  <section class="chapter" id="buyer" data-name="Buyer"><div class="title"><h2>Buyer</h2><p>Comes home to the result.</p></div></section>
+  <section class="end" id="end" data-name="Buyer"><p>Built together, for the buyer.</p></section>
+</main>
+<nav class="dock" id="dock" aria-label="Chapters"><ul id="menu" hidden><li><a class="btn" data-roll href="#top">B2B4C</a></li><li><a class="btn" data-roll href="#builder">Builder</a></li><li><a class="btn" data-roll href="#supplier">Supplier</a></li><li><a class="btn" data-roll href="#together">Together</a></li><li><a class="btn" data-roll href="#buyer">Buyer</a></li></ul><button class="btn" type="button" id="now" aria-expanded="false" aria-controls="menu"><span data-roll>B2B4C</span><span aria-hidden="true">≡</span></button></nav>
+<div class="cur" id="cur" aria-hidden="true"><i class="ring"></i><i class="dot"></i></div>
+<p class="nogl">Your browser has no WebGL.</p>
+<script>window.SECTION_GLIDE = { selector: 'main > section', minDuration: 850, maxDuration: 1150 };</script>
+<script src="section-glide.js" defer></script>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
+await document.fonts.load('400 120px Arch').catch(() => {});
+const canvas = document.getElementById('c');
+const { renderer, scene, camera } = stage(canvas, { fov: 42 });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const small = Math.min(innerWidth, innerHeight) < 600;
+
+/* ---------- skyline as hidden meshes, repainted in fine points ---------- */
+const city = new THREE.Group();
+const stone = new THREE.MeshBasicMaterial(), facade = v => Object.assign(new THREE.MeshBasicMaterial(), { userData: { v } });
+const mats = [facade(.50), facade(.44), facade(.57), facade(.47)];
+const add = (geo, mat, x = 0, y = 0, z = 0, parent = city) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+const beam = facade(.72);
+const tube = (pts, r, mat = beam, parent = city, closed = false) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed, 'catmullrom', .2), 120, r, 6, closed), mat, 0, 0, 0, parent);
+const prism = (r0, r1, h, seg, mat, x, y, z, rot = 0, parent) => { const m = add(new THREE.CylinderGeometry(r1, r0, h, seg).translate(0, h / 2, 0), mat, x, y, z, parent); m.rotation.y = rot; return m; };
+stone.userData.v = .6;
+// Burj Khalifa: three wings stepping back in a spiral
+const bk = facade(.6);
+prism(1.25, .75, 34, 6, bk, 0, 0, 0);
+for (let w = 0; w < 3; w++) for (let k = 0; k < 7; k++) {
+  const a = w * 2.094, d = 2.9 - k * .32, h = 7 + k * 3.7 + w * 1.25;
+  prism(.95 - k * .07, .9 - k * .07, h, 8, bk, Math.sin(a) * d, 0, Math.cos(a) * d);
+  add(new THREE.SphereGeometry(.09, 8, 6), beam, Math.sin(a) * d, h + .1, Math.cos(a) * d);
+}
+prism(.75, .35, 6, 6, bk, 0, 34, 0); prism(.3, .08, 6, 6, bk, 0, 40, 0); tube([[0, 45, 0], [0, 50, 0]], .045);
+// Burj Al Arab: the sail
+const sail = new THREE.Shape(); sail.moveTo(0, 0); sail.lineTo(4.6, 0); sail.bezierCurveTo(4.6, 6, 3, 11, 0, 15);
+const baa = new THREE.Group(); baa.position.set(-24, 0, 12); baa.rotation.y = .3; baa.scale.setScalar(1.25); city.add(baa);
+add(new THREE.ExtrudeGeometry(sail, { depth: 1.5, bevelEnabled: false }), facade(.66), 0, 0, -.75, baa);
+tube([[0, 0, .8], [0, 17.5, .8]], .12, beam, baa); tube([[4.6, 0, .8], [4, 6.5, .8], [2.4, 11.4, .8], [0, 15, .8]], .1, beam, baa);
+add(new THREE.CylinderGeometry(1.1, 1.1, .2, 24), beam, 2.9, 11.2, 0, baa);
+// Emirates Towers
+for (const [x, z, h] of [[19, -4, 24], [23.5, 1, 20]]) {
+  prism(1.7, 1.7, h, 3, mats[3], x, 0, z, .5); const tip = add(new THREE.ConeGeometry(1.7, 3.6, 3).translate(0, 1.8, 0), mats[3], x, h, z); tip.rotation.y = .5; tube([[x, h + 3.5, z], [x, h + 6, z]], .05);
+}
+// Cayan: the twisted tower
+for (let i = 0; i < 40; i++) { const m = add(new THREE.BoxGeometry(2.5, .48, 2.5), mats[2], -14, .25 + i * .5, -4); m.rotation.y = i * .04; }
+// Museum of the Future
+const motf = new THREE.Group(); motf.position.set(17, 4.2, 15); motf.rotation.y = -.35; city.add(motf);
+const ring = add(new THREE.TorusGeometry(2.6, 1.05, 24, 64), stone, 0, 0, 0, motf); ring.scale.set(1.2, 1, .8);
+prism(3.4, 2.8, 1.2, 32, mats[1], 17, 0, 15);
+// Dubai Frame
+for (const x of [-1.9, 1.9]) add(new THREE.BoxGeometry(1.1, 13, 1.1), mats[2], -9.5 + x, 6.5, 19); add(new THREE.BoxGeometry(4.9, 1.1, 1.1), mats[2], -9.5, 13.4, 19);
+// the rest of the skyline
+for (let i = 0; i < 150; i++) {
+  const a = rnd() * 6.283, d = 15 + Math.pow(rnd(), .7) * 46, x = Math.sin(a) * d, z = Math.cos(a) * d;
+  if (z > -3 && Math.abs(x) < 32) continue;   // the front stays clear for the landmarks
+  if ([[-14, -4], [19, -4], [23, 1]].some(([px, pz]) => Math.hypot(x - px, z - pz) < 5.5)) continue;
+  const h = 2 + Math.pow(rnd(), 2.2) * 15, s = .7 + rnd() * 1.1, seg = [4, 4, 6, 16][i % 4];
+  prism(s, s * (.75 + rnd() * .25), h, seg, mats[i % 4], x, 0, z, rnd() * 3);
+  if (h > 9) tube([[x, h, z], [x, h + 1.5 + rnd() * 2, z]], .035);
+}
+city.updateMatrixWorld(true);
+
+const P = [], G = [], S = [], A = [];
+const point = (x, y, z, g, size, alpha = 1) => { P.push(x, y, z); G.push(g); S.push(size); A.push(alpha); };
+const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), n = new THREE.Vector3(), e = new THREE.Vector3();
+const tris = []; let area = 0;
+city.traverse(m => { if (!m.isMesh) return; const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = g.attributes.position;
+  m.getWorldPosition(va); const near = Math.hypot(va.x, va.z) < 30 ? 2.6 : 1;
+  for (let i = 0; i < p.count; i += 3) { const t = [0, 1, 2].map(k => new THREE.Vector3().fromBufferAttribute(p, i + k).applyMatrix4(m.matrixWorld)); const a = e.subVectors(t[1], t[0]).cross(vc.subVectors(t[2], t[0])).length() * near; if (a > 0) tris.push([t, area += a, m.material]); } });
+const COUNT = small ? 150000 : 380000, sun = new THREE.Vector3(-.7, .35, .6).normalize();
+for (let i = 0, ti = 0; i < COUNT; i++) {
+  const want = (i + rnd()) / COUNT * area; while (tris[ti][1] < want) ti++;
+  const [[a, b, c], , mat] = tris[ti]; let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+  va.copy(a).addScaledVector(vb.subVectors(b, a), u).addScaledVector(vc.subVectors(c, a), v);
+  if (va.y < 0) continue;
+  n.subVectors(b, a).cross(e.subVectors(c, a)).normalize();
+  const g = mat.userData.v * (.78 + Math.max(0, n.dot(sun)) * .4) - ((va.y * 1.3) % 1 < .25 ? .08 : 0) + (rnd() - .5) * .16 + (rnd() < .035 ? .2 : 0);
+  const fray = rnd() < .08 ? .7 : .05;                                   // loose grains give the painted edge
+  point(va.x + (rnd() - .5) * fray, va.y + (rnd() - .5) * fray, va.z + (rnd() - .5) * fray, g, .06 + rnd() * .09);
+}
+const built = G.length;
+for (let i = 0; i < built; i += 3) point(P[i * 3] + (rnd() - .5) * .5, -P[i * 3 + 1] * .75 - .2, P[i * 3 + 2], G[i] * .66, .09, .8);
+for (let i = 0; i < COUNT * .4; i++) {                                     // ground: dunes and planting
+  const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 75, x = Math.sin(a) * d, z = Math.cos(a) * d, k = Math.sin(x * .23) + Math.sin(z * .31 + x * .11);
+  point(x, k > .8 ? rnd() * .9 : rnd() * .12, z, .27 + (k > .8 ? .14 : 0) + (rnd() - .5) * .16 + (rnd() < .02 ? .3 : 0), .07 + rnd() * .12);
+}
+for (let i = 0; i < COUNT * .12; i++) point((rnd() - .5) * 130, rnd() * rnd() * 55, (rnd() - .5) * 110, .45 + rnd() * .35, .04 + rnd() * .07, .7);   // drifting dust
+for (let i = 0; i < (small ? 350 : 700); i++) point((rnd() - .5) * 150, rnd() < .5 ? rnd() * 8 : 20 + rnd() * 30, -65 + rnd() * 100, .5 + rnd() * .2, 5 + rnd() * 9, .045);   // mist
+const flowRT = () => new THREE.WebGLRenderTarget(192, 128, { type: THREE.HalfFloatType, depthBuffer: false });
+let flowA = flowRT(), flowB = flowRT();
+const stir = new THREE.ShaderMaterial({ depthTest: false, uniforms: { t: { value: null }, a: { value: new THREE.Vector2() }, b: { value: new THREE.Vector2() }, asp: { value: 1 }, decay: { value: 1 } },
+  vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy,0.,1.); }',
+  fragmentShader: `uniform sampler2D t; uniform vec2 a, b; uniform float asp, decay; varying vec2 v;
+  void main(){ vec2 old = texture2D(t, v).xy, d = texture2D(t, v - old * .3).xy * decay;
+    vec2 k = vec2(asp, 1.), p = (v - a) * k, ab = (b - a) * k; float h = clamp(dot(p, ab) / max(dot(ab, ab), 1e-6), 0., 1.);
+    vec2 off = p - ab * h; float f = exp(-dot(off, off) / .0016);
+    vec2 vel = b - a; float side = sign(ab.x * off.y - ab.y * off.x);
+    d += (vel + vec2(-vel.y, vel.x) * side * .7) * f * 3.2;
+    float len = length(d); if (len > 1e-5) d *= .09 * tanh(len / .09) / len;
+    gl_FragColor = vec4(d, 0., 1.); }` });
+const stirScene = new THREE.Scene(); stirScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), stir));
+const geo = new THREE.BufferGeometry();
+[['position', P, 3], ['g', G, 1], ['size', S, 1], ['a', A, 1]].forEach(([name, arr, k]) => geo.setAttribute(name, new THREE.Float32BufferAttribute(arr, k)));
+const cloud = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, form: { value: 0 }, scale: { value: 1 }, flow: { value: null } },
+  vertexShader: `attribute float g, size, a; uniform float time, form, scale; uniform sampler2D flow; varying float vg, va;
+  void main(){ vec3 p = position; float h = fract(sin(dot(position.xz + position.y, vec2(12.9898,78.233))) * 43758.5453);
+    float k = clamp(form * 1.8 - h * .6, 0., 1.); k = 1. - pow(1. - k, 3.);
+    p = mix(vec3(p.x * 2. + sin(h * 40.) * 24., 8. + sin(h * 91.) * 30., p.z * 2. + cos(h * 63.) * 24.), p, k);
+    p += vec3(sin(time * .8 + h * 30. + p.y * .4), sin(time * .6 + h * 50.), cos(time * .7 + h * 20.)) * (.05 + step(.93, h) * .5);
+    vec4 mv = modelViewMatrix * vec4(p,1.); gl_Position = projectionMatrix * mv; float soft = step(1., size);
+    vec2 jit = vec2(fract(h * 17.31), fract(h * 41.77)) - .5;                 // every grain reads a slightly different spot
+    vec2 drag = texture2D(flow, gl_Position.xy / gl_Position.w * .5 + .5 + jit * .05).xy * (1. - soft);
+    gl_Position.xy += drag * (.2 + h * h * 3.6) * gl_Position.w;
+    gl_PointSize = clamp(size * scale / -mv.z, 1., mix(9., 260., soft));
+    float far = smoothstep(40., 140., -mv.z);
+    vg = mix(clamp(g, .2, .68), .47, far * .75) * (1. + .1 * sin(time * 2. + h * 60.));
+    vg += min(length(drag), .09) * .5;
+    va = a * mix(1., smoothstep(6., 22., -mv.z), soft); }`,
+  fragmentShader: 'varying float vg, va; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; float soft = va < .1 ? smoothstep(.5, 0., d) : 1.; gl_FragColor = vec4(vec3(vg), va * soft); }' });
+const points = new THREE.Points(geo, cloud); points.frustumCulled = false; points.renderOrder = 1; scene.add(points);
+const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+  vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'varying vec3 p; void main(){ vec3 d = normalize(p); float h = d.y; float c = mix(.22, .50, smoothstep(-.12,.03,h)); c = mix(c, .40, smoothstep(.04,.3,h)); c = mix(c, .27, smoothstep(.3,.8,h)); c += .1 * pow(max(0., dot(d, normalize(vec3(.35,.28,-1.)))), 8.); gl_FragColor = vec4(vec3(c),1.); }' }));
+scene.add(sky);
+
+/* ---------- the ring: one word, three times, mirrored at the back ---------- */
+const word = document.createElement('canvas'); word.width = 3072; word.height = 256;
+{ const g = word.getContext('2d'); g.font = '400 232px Arch'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 22; for (let i = 0; i < 3; i++) g.fillText('B2B4C', 512 + i * 1024, 140, 800); }
+const wordTex = new THREE.CanvasTexture(word); wordTex.anisotropy = 8;
+const R = 7.6, ringAlpha = { value: 0 };
+const ringMaterial = (k, depthFunc) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthFunc, side: THREE.DoubleSide, uniforms: { map: { value: wordTex }, alpha: ringAlpha, k: { value: k } },
+  vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: 'uniform sampler2D map; uniform float alpha, k; varying vec2 v; void main(){ vec4 t = texture2D(map, v); float a = t.a * alpha * k * (gl_FrontFacing ? 1. : .38); if (a < .01) discard; gl_FragColor = vec4(t.rgb, a); }' });
+const ringMat = ringMaterial(1, THREE.LessEqualDepth);
+const hide = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true });
+city.traverse(m => { if (!m.isMesh) return; m.getWorldPosition(va); if (Math.hypot(va.x, va.z) < 6) { m.material = hide; m.renderOrder = 2; } else m.visible = false; });
+scene.add(city);
+const halo = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 2 * Math.PI * R / 12, 160, 1, true), ringMat); halo.renderOrder = 3;
+const ghost = new THREE.Mesh(halo.geometry, ringMaterial(.14, THREE.GreaterDepth)); ghost.renderOrder = 3; halo.add(ghost);
+const tilt = new THREE.Group(); tilt.add(halo); tilt.rotation.set(-.27, 0, -.06); scene.add(tilt);
+
+/* ---------- post: radial streaks while diving between chapters ---------- */
+const rt = new THREE.WebGLRenderTarget(4, 4), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene();
+const post = new THREE.ShaderMaterial({ depthTest: false, uniforms: { t: { value: null }, blur: { value: 0 }, time: { value: 0 } },
+  vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy,0.,1.); }',
+  fragmentShader: `uniform sampler2D t; uniform float blur, time; varying vec2 v;
+  void main(){ vec2 c = vec2(.55,.5), d = v - c; vec3 col = vec3(0.); float n = fract(sin(dot(v + fract(time), vec2(12.9898,78.233))) * 43758.5453);
+    for (int i = 0; i < 28; i++) { float s = (float(i) + n) / 28.; col += texture2D(t, c + d * (1. - blur * .5 * s * smoothstep(0.,.5,length(d) + .15))).rgb; }
+    col /= 28.; col = mix(col, (col - .4) * 1.25 + .4, blur); col *= 1. - .45 * dot(d,d); col += (n - .5) * .035; gl_FragColor = vec4(col, 1.); }` });
+quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
+
+/* ---------- one view of the city per chapter ---------- */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const VIEWS = [
+  { from: V(0, 17, 52), at: V(0, 15.5, 0) },       // hero: the whole skyline
+  { from: V(-2, 4, 26), at: V(-13, 14, -3) },      // builder: looking up beside the twisted tower
+  { from: V(9, 6, 36), at: V(15, 5, 12) },         // supplier: the Museum of the Future
+  { from: V(-13, 8, 40), at: V(-7, 8, 8) },        // together: through the Dubai Frame
+  { from: V(-14, 7, 40), at: V(-24, 9, 10) },      // buyer: the sail
+  { from: V(0, 24, 66), at: V(0, 14, 0) }];        // end
+const chapters = [...document.querySelectorAll('[data-name]')], dock = document.getElementById('dock'), now_ = document.getElementById('now'), menu = document.getElementById('menu'), links = [...menu.querySelectorAll('a')];
+function setRoll(el, text) { const r = document.createElement('span'), i = document.createElement('i'); r.className = 'roll'; i.textContent = i.dataset.t = text; r.append(i); el.replaceChildren(r); }
+document.querySelectorAll('[data-roll]').forEach(el => setRoll(el, el.textContent.trim()));
+document.querySelectorAll('.btn').forEach(el => el.addEventListener('pointerenter', ev => { const b = el.getBoundingClientRect(); el.style.setProperty('--x', ev.clientX - b.left + 'px'); el.style.setProperty('--y', ev.clientY - b.top + 'px'); }));
+document.querySelectorAll('.btn').forEach(el => el.addEventListener('pointerleave', ev => { const b = el.getBoundingClientRect(); el.style.setProperty('--x', ev.clientX - b.left + 'px'); el.style.setProperty('--y', ev.clientY - b.top + 'px'); }));
+if (!reduce) { document.documentElement.classList.add('anim'); const io = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('on', en.isIntersecting)), { threshold: .55 }); document.querySelectorAll('.chapter, .panel, .end').forEach(el => io.observe(el)); }
+const open = v => { menu.hidden = !v; now_.setAttribute('aria-expanded', String(v)); };
+now_.onclick = () => open(menu.hidden);
+menu.onclick = () => open(false);
+addEventListener('keydown', ev => { if (ev.key === 'Escape') { open(false); now_.focus(); } });
+const intro = document.querySelector('.intro');
+let mx = 0, my = 0, cx = 0, cy = 0, age = reduce ? 9 : 0, turn = 0, blur = 0, view = 0, current = -1, diveS = 0;
+const ptr = new THREE.Vector2(-1, -1), last = new THREE.Vector2(-1, -1);
+addEventListener('pointerleave', () => ptr.set(-1, -1));
+document.documentElement.addEventListener('mouseleave', () => ptr.set(-1, -1));
+const feed = (x, y) => { if (reduce) return; if (ptr.x < 0) last.set(x / innerWidth, 1 - y / innerHeight); ptr.set(x / innerWidth, 1 - y / innerHeight); };
+addEventListener('touchmove', ev => feed(ev.touches[0].clientX, ev.touches[0].clientY), { passive: true });
+addEventListener('touchend', () => ptr.set(-1, -1), { passive: true });
+addEventListener('pointermove', ev => { feed(ev.clientX, ev.clientY); if (ev.pointerType === 'mouse' && !reduce) { mx = ev.clientX / innerWidth - .5; my = ev.clientY / innerHeight - .5; } });
+/* pointer (mouse only) */
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
+  const cur = document.getElementById('cur'), [ringEl, dotEl] = cur.children;
+  let x = 0, y = 0, rx = 0, ry = 0, seen = false;
+  addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse') return; x = ev.clientX; y = ev.clientY; if (!seen) { seen = true; rx = x; ry = y; document.documentElement.classList.add('has-cur'); } cur.classList.add('show'); cur.classList.toggle('over', !!ev.target.closest?.('a, button')); });
+  document.documentElement.addEventListener('mouseleave', () => cur.classList.remove('show'));
+  let then = performance.now();
+  const follow = now => { const k = 1 - Math.exp(-(now - then) / 90); then = now; rx += (x - rx) * k; ry += (y - ry) * k; dotEl.style.transform = `translate(${x}px, ${y}px)`; ringEl.style.transform = `translate(${rx}px, ${ry}px)`; requestAnimationFrame(follow); };
+  requestAnimationFrame(follow);
+}
+const pos = new THREE.Vector3(), look = new THREE.Vector3(), size = new THREE.Vector2();
+let W = 0, H = 0;
+loop((dt, now) => {
+  age += dt; if (!reduce) turn += dt;
+  // which chapter is under the middle of the screen, and how far into it
+  const mid = innerHeight * .5; let i = 0; chapters.forEach((el, k) => { if (el.getBoundingClientRect().top <= mid) i = k; });
+  const r = chapters[i].getBoundingClientRect();
+  const enter = i ? clamp(1 - r.top / innerHeight) : 0;          // 0 at the doorway, 1 settled
+  const leave = i === 0 ? clamp(scrollY / innerHeight) : 0;          // diving out of the hero
+  const goalBlur = reduce ? 0 : i === 0 ? smooth(0, .5, leave) : i === 5 ? 0 : 1 - .84 * smooth(.5, 1, enter);
+  blur += (goalBlur - blur) * Math.min(1, dt * 3.5);
+  view = i; const v = VIEWS[view];
+  if (i !== current) diveS = i ? 1 : diveS;
+  diveS += ((reduce ? 0 : i === 0 ? leave : 1 - smooth(.5, 1, enter)) - diveS) * Math.min(1, dt * 2.6);
+  const dive = diveS;
+  const narrow = camera.aspect < .8;
+  pos.copy(v.from); if (i === 0 || i === 5) pos.z *= narrow ? 1.25 : 1; else if (narrow) pos.lerp(v.at, -.35);
+  pos.lerp(v.at, dive * .34);
+  cx += (mx - cx) * Math.min(1, dt * 2); cy += (my - cy) * Math.min(1, dt * 2);
+  pos.x += cx * 5 + (reduce ? 0 : Math.sin(turn * .12) * 1.6); pos.y -= cy * 3;
+  camera.position.copy(pos); look.copy(v.at);
+  // on wide screens keep the landmark to the right, clear of the title
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (i > 0 && i < 5 && !narrow) camera.setViewOffset(w, h, -w * .17, 0, w, h); else camera.clearViewOffset();
+  camera.lookAt(look);
+  intro.style.opacity = 1 - clamp(scrollY / (innerHeight * .4));
+  ringAlpha.value = i === 0 ? smooth(1.6, 3, age) * (1 - smooth(.1, .5, leave)) : i === 5 ? smooth(0, .5, enter) : 0;
+  tilt.position.set(0, i === 5 ? 21 : 17 + leave * 5, 0); tilt.scale.setScalar(i === 5 ? 1.7 : camera.aspect < .8 ? .95 : 1.18); halo.rotation.y = -turn * .34 + .3; tilt.visible = ringAlpha.value > .01;
+  if (i !== current) { current = i; const name = chapters[i].dataset.name; setRoll(now_.firstElementChild, name); links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + name.toLowerCase() || (name === 'B2B4C' && a.getAttribute('href') === '#top'))); }
+  dock.classList.toggle('on', scrollY > innerHeight * .35); if (scrollY <= innerHeight * .35) open(false);
+  renderer.getDrawingBufferSize(size);
+  if (size.x !== W || size.y !== H) { W = size.x; H = size.y; rt.setSize(W, H); }
+  cloud.uniforms.scale.value = H * 1.3; cloud.uniforms.time.value = reduce ? 0 : now; cloud.uniforms.form.value = reduce ? 1 : clamp(age / 3.5);
+  stir.uniforms.t.value = flowA.texture; stir.uniforms.asp.value = camera.aspect; stir.uniforms.decay.value = Math.exp(-dt * .9);
+  stir.uniforms.a.value.copy(ptr.x < 0 ? ptr : last); stir.uniforms.b.value.copy(ptr); last.copy(ptr);
+  renderer.setRenderTarget(flowB); renderer.render(stirScene, quadCam); [flowA, flowB] = [flowB, flowA];
+  cloud.uniforms.flow.value = flowA.texture;
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  post.uniforms.t.value = rt.texture; post.uniforms.blur.value = blur; post.uniforms.time.value = reduce ? 0 : now * .1;
+  renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
+});
+</script>
+</body>
+</html>
