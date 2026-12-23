@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B2B4C — سه در</title>
+<title>B2B4C — Three doors</title>
 <link rel="stylesheet" href="common.css">
 <style>
 :root { --accent: #ffcf7d; }
@@ -16,13 +16,13 @@
 </head>
 <body>
 <canvas id="c" class="gl view"></canvas>
-<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
-<div class="cap on"><h1>سه در تا <em>خانه</em></h1><p class="sub">اسکرول کنید و وارد شوید.</p></div>
-<div class="cap"><h1>درِ اول: سازنده</h1><p class="sub">پشت آن اسکلت، ستون و نقشه است.</p></div>
-<div class="cap"><h1>درِ دوم: فروشنده</h1><p class="sub">پشت آن محصولی که به این پروژه می‌خورد.</p></div>
-<div class="cap"><h1>درِ سوم: <em>خانه‌ی شما</em></h1><p class="sub">همکاری برای خریدار.</p></div>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>Collaboration in construction</span></div>
+<div class="cap on"><h1>Three doors to <em>home</em></h1><p class="sub">Scroll to step inside.</p></div>
+<div class="cap"><h1>Door one: the builder</h1><p class="sub">Behind it: frame, columns and drawings.</p></div>
+<div class="cap"><h1>Door two: the supplier</h1><p class="sub">Behind it: the product that fits this project.</p></div>
+<div class="cap"><h1>Door three: <em>your home</em></h1><p class="sub">Built together, for the buyer.</p></div>
 <div class="track"></div>
-<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<p class="nogl">Your browser has no WebGL. B2B4C: built together, for the buyer.</p>
 <script type="module">
 import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
 await document.fonts.load('900 200px Arch').catch(() => {});
@@ -90,7 +90,7 @@ const caps = [...document.querySelectorAll('.cap')];
 let p = 0, mx = 0, my = 0;
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || reduce) return; mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
 loop((dt, now) => {
-  const goal = clamp(scrollY / (document.documentElement.scrollHeight - innerHeight));
+  const goal = clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
   p += (goal - p) * (reduce ? 1 : Math.min(1, dt * 4));
   const z = 9 - p * 68;
   camera.position.set(mx * 1.6, 3.3 - my * 1.2 + (reduce ? 0 : Math.sin(p * 90) * .05), z);

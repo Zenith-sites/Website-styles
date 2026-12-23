@@ -1,29 +1,33 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B2B4C — مفهوم‌های سه‌بعدی</title>
-<meta name="claude:search" content="هفت مفهوم تعاملی سه‌بعدی برای هیروی B2B4C، از تایپوگرافی آنامورفیک تا کتاب پاپ‌آپ، ساخت خانه با کشیدن، رودهای ذره‌ای و پرواز از میان سه در.">
+<title>B2B4C — 3D concepts</title>
+<meta name="claude:search" content="Ten interactive 3D hero concepts for B2B4C: an anamorphic word, a scroll-built tower, an x-ray lens, a pop-up book, drawing your own home, particle rivers, three doors, a crane game, a day in giant letters and a ball on a track.">
 <style>
-html, body { height: 100%; margin: 0; background: #000; color: #f2f0e8; font: 13px Tahoma, sans-serif; }
+html, body { height: 100%; margin: 0; background: #000; color: #f2f0e8; font: 13px system-ui, sans-serif; }
 body { display: flex; flex-direction: column; }
-nav { display: flex; gap: 6px; padding: 8px; flex-wrap: wrap; justify-content: center; }
-button { font: inherit; color: inherit; background: transparent; border: 1px solid #ffffff40; border-radius: 99px; padding: 8px 16px; cursor: pointer; }
+nav { display: flex; gap: 6px; padding: 8px; overflow-x: auto; flex: none; }
+button { font: inherit; color: inherit; background: transparent; border: 1px solid #ffffff40; border-radius: 99px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
 button[aria-pressed="true"] { background: #f2f0e8; color: #111; }
+@media (min-width: 900px) { nav { flex-wrap: wrap; justify-content: center; } }
 iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
 </style>
 </head>
 <body>
 <nav>
-  <button data-src="angle.html" aria-pressed="true">۱ · زاویه‌ی خریدار</button>
-  <button data-src="build.html" aria-pressed="false">۲ · از زمین تا کلید ↕</button>
-  <button data-src="wall.html" aria-pressed="false">۳ · پشت دیوار</button>
-  <button data-src="popup.html" aria-pressed="false">۴ · کتاب پاپ‌آپ</button>
-  <button data-src="draw.html" aria-pressed="false">۵ · خودت بکش</button>
-  <button data-src="flow.html" aria-pressed="false">۶ · دو رود</button>
-  <button data-src="doors.html" aria-pressed="false">۷ · سه در ↕</button>
+  <button data-src="angle.html" aria-pressed="true">1 · Buyer's angle</button>
+  <button data-src="build.html" aria-pressed="false">2 · Ground to key ↕</button>
+  <button data-src="wall.html" aria-pressed="false">3 · Behind the wall</button>
+  <button data-src="popup.html" aria-pressed="false">4 · Pop-up book</button>
+  <button data-src="draw.html" aria-pressed="false">5 · You draw it</button>
+  <button data-src="flow.html" aria-pressed="false">6 · Two rivers</button>
+  <button data-src="doors.html" aria-pressed="false">7 · Three doors ↕</button>
+  <button data-src="crane.html" aria-pressed="false">8 · Crane drop ★new</button>
+  <button data-src="day.html" aria-pressed="false">9 · One day ★new</button>
+  <button data-src="track.html" aria-pressed="false">10 · Follow the need ↕ ★new</button>
 </nav>
-<iframe id="f" src="angle.html" title="مفهوم انتخاب‌شده"></iframe>
+<iframe id="f" src="angle.html" title="Selected concept"></iframe>
 <script>
 document.querySelector('nav').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;

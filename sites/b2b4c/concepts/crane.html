@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — Crane drop</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root { --accent: #2540d9; }
+html, body { height: 100%; overflow: hidden; background: #ffd34d; color: #14161f; }
+#c { position: fixed; inset: 0; touch-action: none; cursor: pointer; }
+.head { position: fixed; z-index: 4; left: clamp(16px, 4vw, 56px); top: 76px; max-width: min(460px, 88%); pointer-events: none; }
+.foot { position: fixed; z-index: 5; bottom: 20px; inset-inline: 0; display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.foot .pill { background: #14161f; color: #fff; border-color: #14161f; min-width: 160px; }
+.foot .ghost { background: transparent; color: #14161f; min-width: 0; }
+.score { font-weight: 800; font-size: 15px; min-width: 19ch; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl" role="img" aria-label="A crane swings building modules; drop them to stack a home"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>Collaboration in construction</span></div>
+<div class="head"><h1>Timing is <em>teamwork.</em></h1><p class="sub" id="say" aria-live="polite">Click, tap or press Space to drop. Builder and supplier take turns; you decide how well they line up.</p></div>
+<div class="foot"><span class="score" id="score">Floors 0 / 6</span><button class="pill" id="drop">Drop the module</button><button class="pill ghost" id="again">Start over</button></div>
+<p class="nogl">Your browser has no WebGL. B2B4C: built together, for the buyer.</p>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
+const canvas = document.getElementById('c');
+const { renderer, scene, camera } = stage(canvas, { fov: 30 });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+scene.background = new THREE.Color('#ffd34d');
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc99a20, 2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-10, 22, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 22, bottom: -10 }); scene.add(sun);
+const unit = new THREE.BoxGeometry(1, 1, 1);
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .65, ...o });
+const box = (mat, sx, sy, sz, x, y, z, parent = scene) => { const m = new THREE.Mesh(unit, mat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+box(M('#e9b92e'), 200, 1, 60, 0, -.5, 0);
+box(M('#14161f'), 6, .3, 4.4, 0, .15, 0);
+const W = 4.6, H = 1.7, TOTAL = 6;
+function module(i) {
+  const g = new THREE.Group(); const builder = i % 2 === 0;
+  const glass = M('#202a55', { emissive: '#ffbe45', emissiveIntensity: 0 });
+  box(M(builder ? '#2540d9' : '#f2622b'), W, .22, 3.6, 0, H - .11, 0, g);
+  box(M(builder ? '#2540d9' : '#f2622b'), W, .14, 3.6, 0, .07, 0, g);
+  box(M('#fff8ea'), W - .2, H - .36, 3.2, 0, H / 2 - .04, -.1, g);
+  for (let k = 0; k < 3; k++) { box(glass, .9, .9, .2, -1.4 + k * 1.4, H / 2, 1.5, g); box(M('#14161f'), .06, .9, .24, -1.4 + k * 1.4, H / 2, 1.5, g); }
+  g.userData = { glass }; return g;
+}
+const crane = new THREE.Group(); scene.add(crane);
+const yellow = M('#14161f'); const mast = box(yellow, .4, 40, .4, 9, 20, -2, crane); const jib = box(yellow, 14, .35, .35, 3, 0, -2, crane);
+const trolley = box(M('#f2622b'), .8, .4, .8, 0, 0, -2, crane); const cable = box(yellow, .05, 1, .05, 0, 0, 0, crane);
+const roof = new THREE.Group(); box(M('#14161f'), W + .6, .4, 4, 0, .2, 0, roof); box(M('#2540d9'), 1.6, .9, 1.4, -1, .8, 0, roof); box(M('#f2622b'), .5, 1.3, .5, 1.6, 1, 0, roof); roof.visible = false; scene.add(roof);
+const score = document.getElementById('score'), say = document.getElementById('say'), dropBtn = document.getElementById('drop');
+let floors = [], cur = null, falling = null, errors = [], phase = 0, done = 0, t = 0, used = false, idle = 0;
+const baseY = () => .3 + floors.length * H;
+function next() {
+  if (floors.length >= TOTAL) return finish();
+  cur = module(floors.length); scene.add(cur); t = 0;
+}
+function finish() {
+  cur = null; done = .001; dropBtn.textContent = 'Play again';
+  const acc = Math.round(100 - errors.reduce((a, b) => a + b, 0) / errors.length / (W / 2) * 100);
+  score.textContent = `Handed over · ${acc}% aligned`; say.textContent = acc > 85 ? 'Beautifully coordinated. The lights are on.' : 'It stands and the lights are on. Better coordination would make it straighter.';
+}
+function drop(auto) {
+  if (!auto) used = true;
+  if (done) return reset();
+  if (!cur || falling) return;
+  falling = { m: cur, v: 0 };
+}
+function reset() { floors.forEach(f => scene.remove(f)); if (cur) scene.remove(cur); floors = []; errors = []; cur = falling = null; done = 0; roof.visible = false; dropBtn.textContent = 'Drop the module'; score.textContent = `Floors 0 / ${TOTAL}`; say.textContent = 'Click, tap or press Space to drop.'; next(); }
+dropBtn.onclick = () => drop(false); canvas.onpointerdown = () => drop(false);
+document.getElementById('again').onclick = () => { used = true; reset(); dropBtn.focus(); };
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); drop(false); } });
+next();
+let camY = 4;
+loop((dt, now) => {
+  const hang = baseY() + 3.6;
+  if (cur && !falling) {
+    t += dt; const amp = reduce ? 2.6 : 3.1;
+    cur.position.set(Math.sin(t * (reduce ? .9 : 1.5 + floors.length * .12)) * amp, hang, 0);
+    idle += dt;
+    if (!used && idle > 2.2 && Math.abs(cur.position.x) < .5) { idle = 0; drop(true); }   // self-demo until the visitor takes over
+  }
+  if (falling) {
+    falling.v += 34 * dt; const m = falling.m; m.position.y -= falling.v * dt;
+    if (m.position.y <= baseY()) {
+      const under = floors.length ? floors[floors.length - 1].position.x : 0, off = m.position.x - under;
+      if (Math.abs(off) > W * .62) { m.rotation.z -= Math.sign(off) * dt * 3; m.position.x += Math.sign(off) * dt * 5; if (m.position.y < -4) { scene.remove(m); falling = null; say.textContent = 'Missed. Try that module again.'; next(); } }
+      else { m.position.y = baseY(); floors.push(m); errors.push(Math.abs(off)); falling = null; score.textContent = `Floors ${floors.length} / ${TOTAL}`; say.textContent = Math.abs(off) < .25 ? 'Perfect fit.' : floors.length % 2 ? 'Builder placed. Supplier next.' : 'Supplier placed. Builder next.'; next(); }
+    }
+  }
+  if (done) {
+    done = Math.min(1, done + dt * .7);
+    const top = floors[floors.length - 1]; roof.visible = true; roof.position.set(top.position.x, baseY() + (1 - smooth(0, .5, done)) * 8, 0);
+    floors.forEach((f, i) => f.userData.glass.emissiveIntensity = smooth(.3 + i * .08, .5 + i * .08, done) * 1.1);
+    if (!used && done === 1) { idle += dt; if (idle > 5) { idle = 0; reset(); } }
+  }
+  const jy = hang + 4.2; jib.position.y = jy; trolley.position.set(cur ? cur.position.x : 0, jy, -2);
+  cable.visible = trolley.visible = !!cur && !falling;
+  if (cur) { cable.position.set(cur.position.x, (jy + hang + H) / 2, 0); cable.scale.y = jy - hang - H; trolley.position.z = 0; }
+  camY += ((done ? baseY() * .55 + 1 : baseY() + 1.8) - camY) * Math.min(1, dt * 2.5);
+  const d = Math.max(done ? 34 : 30, 22.5 / camera.aspect);
+  camera.position.set(d * .22, camY + 3, d); camera.lookAt(0, camY + (camera.aspect < .9 ? 1 : .6), 0);
+  if (camera.aspect > 1.2) camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, -canvas.clientWidth * .14, 0, canvas.clientWidth, canvas.clientHeight); else camera.clearViewOffset();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

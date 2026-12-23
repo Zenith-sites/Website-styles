@@ -1,15 +1,14 @@
-@font-face { font-family: "Vaz"; src: url("fonts/vazirmatn-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Arch"; src: url("fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; background: #0b0d16; color: #f2f0e8; font-family: "Vaz", Tahoma, sans-serif; overflow-x: hidden; }
+html, body { margin: 0; background: #0b0d16; color: #f2f0e8; font-family: "Arch", system-ui, sans-serif; overflow-x: hidden; }
 canvas.gl { display: block; width: 100%; height: 100%; }
 .top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 18px clamp(16px, 4vw, 56px); pointer-events: none; }
 .logo { font: 900 24px/1 "Arch", sans-serif; letter-spacing: -.04em; direction: ltr; }
 .logo b { color: var(--accent, #7f93ff); }
 .top span:last-child { font-size: 13px; opacity: .7; }
-h1 { margin: 0; font-weight: 900; line-height: 1.3; font-size: clamp(28px, 4.6vw, 68px); text-wrap: balance; }
+h1 { margin: 0; font-weight: 850; line-height: 1.08; letter-spacing: -.025em; font-size: clamp(30px, 4.6vw, 68px); text-wrap: balance; }
 h1 em { font-style: normal; color: var(--accent, #7f93ff); }
-.sub { margin: 8px 0 0; font-size: clamp(13px, 1.3vw, 17px); line-height: 1.9; opacity: .78; max-width: 52ch; }
+.sub { margin: 12px 0 0; font-size: clamp(14px, 1.3vw, 18px); line-height: 1.6; opacity: .78; max-width: 52ch; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .pill { min-height: 44px; padding: 0 20px; border-radius: 99px; border: 1px solid currentColor; background: transparent; }
 :focus-visible { outline: 3px solid var(--accent, #7f93ff); outline-offset: 3px; }

@@ -1,33 +1,34 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B2B4C — پشت دیوار</title>
+<title>B2B4C — Behind the wall</title>
 <link rel="stylesheet" href="common.css">
 <style>
 :root { --accent: #63f0d2; }
 html, body { height: 100%; overflow: hidden; }
 #c { position: fixed; inset: 0; touch-action: none; }
-.head { position: fixed; z-index: 4; right: clamp(16px, 4vw, 56px); top: 74px; pointer-events: none; text-shadow: 0 2px 20px #000a; }
+.head { position: fixed; z-index: 4; left: clamp(16px, 4vw, 56px); top: 74px; pointer-events: none; text-shadow: 0 2px 20px #000a; }
 .scrim { position: fixed; z-index: 2; inset: 0 0 auto; height: 42%; background: linear-gradient(#0b0d16e6 30%, transparent); pointer-events: none; }
 .ring { position: fixed; z-index: 3; left: 0; top: 0; border: 2px solid var(--accent); border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 7px #63f0d222, 0 0 50px #63f0d255, inset 0 0 40px #63f0d233; }
-.ring::after { content: "نگاه B2B4C"; padding: 2px 10px; border-radius: 99px; background: #071a1ce6; position: absolute; left: 50%; bottom: -30px; translate: -50% 0; font-size: 12px; white-space: nowrap; color: var(--accent); }
+.ring::after { content: "B2B4C view"; padding: 2px 10px; border-radius: 99px; background: #071a1ce6; position: absolute; left: 50%; bottom: -30px; translate: -50% 0; font-size: 12px; white-space: nowrap; color: var(--accent); }
 .tag { position: fixed; z-index: 3; left: 0; top: 0; translate: -50% -120%; padding: 6px 12px; border-radius: 10px; background: #071a1cee; border: 1px solid #63f0d288; font-size: 12px; line-height: 1.7; white-space: nowrap; text-align: center; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .tag b { display: block; color: var(--accent); font-size: 13px; }
 .tag.on { opacity: 1; }
 .foot { position: fixed; z-index: 5; bottom: 22px; inset-inline: 0; display: flex; justify-content: center; gap: 12px; align-items: center; flex-wrap: wrap; padding: 0 16px; font-size: 13px; text-shadow: 0 1px 10px #000; }
 .foot .pill { background: #0b0d16cc; }
+@media (max-width: 700px) { .head h1 { font-size: 25px; } }
 </style>
 </head>
 <body>
-<canvas id="c" class="gl" role="img" aria-label="یک اتاق تحویل‌شده؛ ذره‌بین لوله‌کشی، عایق، برق و گرمایش پشت سطح‌ها را نشان می‌دهد" tabindex="0"></canvas>
-<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
+<canvas id="c" class="gl" role="img" aria-label="A finished room; the lens reveals plumbing, insulation, wiring and heating behind the surfaces" tabindex="0"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>Collaboration in construction</span></div>
 <div class="scrim"></div>
-<div class="head"><h1>خریدار دیوار را می‌بیند.<br><em>همکاری پشت آن است.</em></h1><p class="sub">ذره‌بین را روی اتاق ببرید.</p></div>
+<div class="head"><h1>The buyer sees a wall.<br><em>The partnership is behind it.</em></h1><p class="sub">Move the lens across the room.</p></div>
 <div class="ring" id="ring"></div>
 <div id="tags"></div>
-<div class="foot"><button class="pill" id="all" aria-pressed="false">دیدن همه‌ی پشت دیوار</button><span>تصمیم‌هایی که سازنده و فروشنده با هم می‌گیرند</span></div>
-<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<div class="foot"><button class="pill" id="all" aria-pressed="false">See everything behind the wall</button><span>Decisions builders and suppliers make together</span></div>
+<p class="nogl">Your browser has no WebGL. B2B4C: built together, for the buyer.</p>
 <script type="module">
 import { THREE, stage, loop, reduce, clamp } from './common.js';
 const canvas = document.getElementById('c');
@@ -105,7 +106,7 @@ const loopPts = []; for (let i = 0; i < 12; i++) { const x = -6.4 + i * 1.12, a 
 tube(loopPts, .07, glow('#ff7a45'));
 
 // ---- labels for what the lens finds
-const TAGS = [[V(6.2, 4.6, -.7), 'عایق', 'خانه گرم و ساکت می‌ماند'], [V(.6, 3, -.35), 'لوله‌کشی', 'آب سرد و گرم'], [V(-2.65, 4.3, -.25), 'برق', 'کلید و پریز سر جای درست'], [V(-4.4, 6.25, -.3), 'تهویه', 'هوای تازه'], [V(.3, -.35, 4.4), 'گرمایش از کف', 'آسایش زیر پا']];
+const TAGS = [[V(6.2, 4.6, -.7), 'Insulation', 'Warm and quiet'], [V(.6, 3, -.35), 'Plumbing', 'Hot and cold water'], [V(-2.65, 4.3, -.25), 'Wiring', 'Sockets where you need them'], [V(-4.4, 6.25, -.3), 'Ventilation', 'Fresh air'], [V(.3, -.35, 4.4), 'Floor heating', 'Comfort underfoot']];
 const tagEls = TAGS.map(([, t, d]) => { const e = document.createElement('div'); e.className = 'tag'; e.innerHTML = `<b>${t}</b>${d}`; document.getElementById('tags').append(e); return e; });
 
 const ring = document.getElementById('ring'), allBtn = document.getElementById('all');
@@ -113,7 +114,7 @@ let px = null, py = 0, x = innerWidth * .62, y = innerHeight * .55, all = false,
 const move = e => { px = e.clientX; py = e.clientY; last = performance.now() / 1000; };
 canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerdown', move);
 canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [-60, 0], ArrowRight: [60, 0], ArrowUp: [0, -60], ArrowDown: [0, 60] }[e.key]; if (!d) return; e.preventDefault(); px = clamp((px ?? x) + d[0], 0, innerWidth); py = clamp((px === null ? y : py || y) + d[1], 0, innerHeight); last = performance.now() / 1000; });
-allBtn.addEventListener('click', () => { all = !all; allBtn.setAttribute('aria-pressed', all); allBtn.textContent = all ? 'برگشت به خانه‌ی تحویلی' : 'دیدن همه‌ی پشت دیوار'; });
+allBtn.addEventListener('click', () => { all = !all; allBtn.setAttribute('aria-pressed', all); allBtn.textContent = all ? 'Back to the finished home' : 'See everything behind the wall'; });
 let R = 0, mx = 0, my = 0;
 loop((dt, now) => {
   const w = innerWidth, h = innerHeight, narrow = w / h < .9, base = Math.min(w, h) * (narrow ? .26 : .19);

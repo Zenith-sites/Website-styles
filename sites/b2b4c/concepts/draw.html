@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B2B4C — خودت بکش</title>
+<title>B2B4C — You draw it</title>
 <link rel="stylesheet" href="common.css">
 <style>
 :root { --accent: #2f4fe0; }
 html, body { height: 100%; overflow: hidden; background: #eef0f6; color: #151a33; }
 #c { position: fixed; inset: 0; touch-action: none; cursor: crosshair; }
-.head { position: fixed; z-index: 4; right: clamp(16px, 4vw, 56px); top: 70px; max-width: min(520px, 90%); pointer-events: none; text-shadow: 0 0 18px #eef0f6, 0 0 6px #eef0f6; }
+.head { position: fixed; z-index: 4; left: clamp(16px, 4vw, 56px); top: 70px; max-width: min(520px, 90%); pointer-events: none; text-shadow: 0 0 18px #eef0f6, 0 0 6px #eef0f6; }
 .foot { position: fixed; z-index: 5; bottom: 18px; inset-inline: 0; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; padding: 0 12px; font-size: 13px; }
 .foot .pill, .foot label { background: #fff; border: 1px solid #c5cbe3; }
 .foot label { min-height: 44px; border-radius: 99px; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
 .foot input { width: 110px; accent-color: #2f4fe0; }
-.phase { position: fixed; z-index: 4; left: clamp(16px, 4vw, 56px); bottom: 84px; display: grid; gap: 6px; font-size: 13px; }
+.phase { position: fixed; z-index: 4; right: clamp(16px, 4vw, 56px); bottom: 84px; display: grid; gap: 6px; font-size: 13px; }
 .phase span { opacity: .35; transition: opacity .3s, translate .3s; }
 .phase span.on { opacity: 1; translate: 8px 0; font-weight: 700; }
 .phase i { display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; background: var(--c); }
@@ -21,12 +21,12 @@ html, body { height: 100%; overflow: hidden; background: #eef0f6; color: #151a33
 </style>
 </head>
 <body>
-<canvas id="c" class="gl" role="img" aria-label="زمین نقشه‌کشی؛ با کشیدن یک مستطیل خانه ساخته می‌شود"></canvas>
-<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
-<div class="head"><h1>شما بکشید.<br><em>ما با هم می‌سازیم.</em></h1><p class="sub" id="say" aria-live="polite">روی زمین یک مستطیل بکشید تا خانه‌ی خودتان قد بکشد.</p></div>
-<div class="phase"><span data-p="0"><i style="--c:#2f4fe0"></i>سازنده: اسکلت</span><span data-p="1"><i style="--c:#ff7a3d"></i>فروشنده: پنجره و نما</span><span data-p="2"><i style="--c:#f2b51d"></i>خریدار: چراغ خانه</span></div>
-<div class="foot"><label>طبقات <input type="range" id="floors" min="1" max="7" value="3"><b id="fv">۳</b></label><button class="pill" id="auto">یک خانه برایم بساز</button><button class="pill" id="clear">پاک کردن</button></div>
-<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<canvas id="c" class="gl" role="img" aria-label="A blueprint ground; drag a rectangle and a home gets built"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>Collaboration in construction</span></div>
+<div class="head"><h1>You draw it.<br><em>We build it together.</em></h1><p class="sub" id="say" aria-live="polite">Drag a rectangle on the ground and watch your home rise.</p></div>
+<div class="phase"><span data-p="0"><i style="--c:#2f4fe0"></i>Builder: the frame</span><span data-p="1"><i style="--c:#ff7a3d"></i>Supplier: windows and facade</span><span data-p="2"><i style="--c:#f2b51d"></i>Buyer: lights on</span></div>
+<div class="foot"><label>Floors <input type="range" id="floors" min="1" max="7" value="3"><b id="fv">3</b></label><button class="pill" id="auto">Build one for me</button><button class="pill" id="clear">Clear</button></div>
+<p class="nogl">Your browser has no WebGL. B2B4C: built together, for the buyer.</p>
 <script type="module">
 import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
 const canvas = document.getElementById('c');
@@ -71,7 +71,7 @@ function build(x0, z0, nx, nz, floors) {
   towns.push({ root, parts, glass, t: reduce ? 1 : 0 });
 }
 const say = document.getElementById('say'), fl = document.getElementById('floors'), fv = document.getElementById('fv');
-const fa = n => n.toLocaleString('fa-IR');
+const fa = n => n.toLocaleString('en');
 fl.oninput = () => fv.textContent = fa(+fl.value);
 let count = 0, mine = 0;
 function place(x0, z0, nx, nz, floors) {
@@ -80,7 +80,7 @@ function place(x0, z0, nx, nz, floors) {
 }
 const demo = () => { const spots = [[-3, -1.5], [4.5, -5], [-9, -4.5], [3, 4.5], [-7.5, 4.5], [9, 0], [-12, 1.5], [-1.5, -9]]; const [x, z] = spots[mine++ % spots.length]; place(x, z, 2 + (mine % 2), 2, +fl.value); };
 document.getElementById('auto').onclick = demo;
-document.getElementById('clear').onclick = () => { towns.splice(0).forEach(t => scene.remove(t.root)); count = 0; mine = 0; say.textContent = 'زمین خالی است. یک مستطیل بکشید.'; };
+document.getElementById('clear').onclick = () => { towns.splice(0).forEach(t => scene.remove(t.root)); count = 0; mine = 0; say.textContent = 'The plot is empty. Drag a rectangle.'; };
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
 const at = e => { ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); return ray.ray.intersectPlane(plane, hit) && { x: clamp(Math.round(hit.x / G), -10, 10), z: clamp(Math.round(hit.z / G), -10, 10) }; };
 let start = null, end = null, used = false;
@@ -101,7 +101,7 @@ loop(dt => {
     town.glass.emissiveIntensity = smooth(.86, 1, town.t) * .95;
   }
   const last = towns[towns.length - 1], ph = !last ? -1 : last.t < .42 ? 0 : last.t < .86 ? 1 : 2;
-  if (ph !== shownPhase) { shownPhase = ph; phases.forEach((s, i) => s.classList.toggle('on', i === ph)); if (ph === 2) say.textContent = `چراغ روشن شد. ${fa(count)} خانه از همکاری ساخته‌اید؛ یکی دیگر بکشید.`; else if (ph === 0) say.textContent = 'اسکلت بالا می‌رود…'; }
+  if (ph !== shownPhase) { shownPhase = ph; phases.forEach((s, i) => s.classList.toggle('on', i === ph)); if (ph === 2) say.textContent = `Lights on. You've built ${fa(count)} home${count > 1 ? 's' : ''} together. Draw another.`; else if (ph === 0) say.textContent = 'The frame is going up…'; }
   if (!start && !reduce) angle += dt * .04;
   const d = Math.max(36, 31 / camera.aspect);
   camera.position.set(Math.sin(angle) * d * .72, d * .6, Math.cos(angle) * d * .72); camera.lookAt(0, camera.aspect < .9 ? 6 : 3, 0);

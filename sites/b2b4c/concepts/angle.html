@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B2B4C — زاویه‌ی خریدار</title>
+<title>B2B4C — The buyer's angle</title>
 <link rel="stylesheet" href="common.css">
 <style>
 html, body { height: 100%; overflow: hidden; }
@@ -21,26 +21,26 @@ html, body { height: 100%; overflow: hidden; }
 .dial input::-moz-range-thumb { width: 4px; height: 34px; background: #ffd48a; border: 0; border-radius: 0; }
 .dial .mark { position: absolute; top: -18px; left: var(--at); translate: -50% 0; font-size: 12px; color: #ffd48a; white-space: nowrap; }
 .dial .mark::after { content: "▼"; display: block; font-size: 8px; }
-.legend { display: flex; gap: 18px; justify-content: center; font-size: 12px; direction: rtl; opacity: .85; }
+.legend { display: flex; gap: 18px; justify-content: center; font-size: 12px; opacity: .85; }
 .legend i { display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px; background: var(--c); }
 .flash { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(60% 40% at 50% 40%, #ffd48a44, transparent); opacity: 0; transition: opacity 1.2s; }
 .locked .flash { opacity: 1; }
 </style>
 </head>
 <body>
-<canvas id="c" class="gl" aria-label="قطعه‌های پراکنده‌ای که از زاویه‌ی خریدار عبارت B2B4C را می‌سازند" role="img"></canvas>
+<canvas id="c" class="gl" aria-label="Scattered pieces that spell B2B4C from the buyer's angle" role="img"></canvas>
 <div class="flash"></div>
-<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>Collaboration in construction</span></div>
 <div class="copy">
-  <div class="before"><h1>از اینجا فقط قطعه می‌بینید.</h1><p class="sub">ماوس را حرکت دهید، بکشید، یا درجه را بچرخانید تا <em style="color:#ffd48a;font-style:normal">زاویه‌ی خریدار</em> را پیدا کنید.</p></div>
-  <div class="after"><h1>همکاری برای <em style="color:#ffd48a">خریدار</em></h1><p class="sub">سازنده و فروشنده هرکدام قطعه‌ای دارند. معنا وقتی کامل می‌شود که از نگاه خریدار کنار هم بنشینند.</p></div>
+  <div class="before"><h1>From here, it is just pieces.</h1><p class="sub">Move your mouse, drag, or turn the dial to find <em style="color:#ffd48a;font-style:normal">the buyer's angle</em>.</p></div>
+  <div class="after"><h1>Built together, <em style="color:#ffd48a">for the buyer</em></h1><p class="sub">Builders and suppliers each hold a piece. It only makes sense when the pieces line up from the buyer's point of view.</p></div>
 </div>
 <div class="dial" style="--at:50%">
-  <span class="mark">نگاه خریدار</span>
-  <input id="ang" type="range" min="-100" max="100" value="-78" aria-label="زاویه‌ی دید">
-  <div class="legend"><span><i style="--c:#6f86ff"></i>سازنده</span><span><i style="--c:#ff8a4c"></i>فروشنده</span><span><i style="--c:#ffd48a"></i>خریدار</span></div>
+  <span class="mark">Buyer's view</span>
+  <input id="ang" type="range" min="-100" max="100" value="-78" aria-label="Viewing angle">
+  <div class="legend"><span><i style="--c:#6f86ff"></i>Builder</span><span><i style="--c:#ff8a4c"></i>Supplier</span><span><i style="--c:#ffd48a"></i>Buyer</span></div>
 </div>
-<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<p class="nogl">Your browser has no WebGL. B2B4C: built together, for the buyer.</p>
 <script type="module">
 import { THREE, stage, loop, reduce, clamp } from './common.js';
 const canvas = document.getElementById('c'), input = document.getElementById('ang'), body = document.body;

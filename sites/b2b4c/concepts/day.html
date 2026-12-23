@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — One day</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root { --accent: #ffcf6a; }
+html, body { height: 100%; overflow: hidden; }
+#c { position: fixed; inset: 0; touch-action: none; cursor: ew-resize; }
+.scrim { position: fixed; z-index: 2; inset: 0 0 auto; height: 46%; background: linear-gradient(#0b0d16b0, transparent); pointer-events: none; }
+.head { position: fixed; z-index: 4; left: clamp(16px, 4vw, 56px); top: 74px; max-width: min(520px, 90%); pointer-events: none; text-shadow: 0 2px 18px #0007; }
+.clock { position: fixed; z-index: 5; bottom: 20px; left: 50%; translate: -50% 0; width: min(640px, calc(100% - 32px)); text-align: center; text-shadow: 0 1px 10px #000; }
+.clock output { font: 800 34px/1 "Arch", sans-serif; font-variant-numeric: tabular-nums; }
+.clock input { width: 100%; height: 44px; accent-color: #ffcf6a; }
+.clock div { display: flex; justify-content: space-between; font-size: 12px; opacity: .85; }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl" role="img" aria-label="Giant letters B2B4C are built, fitted and lit over one day"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>Collaboration in construction</span></div>
+<div class="scrim"></div>
+<div class="head"><h1 id="h"></h1><p class="sub" id="s" aria-live="polite"></p></div>
+<div class="clock"><output id="time">06:00</output><input id="t" type="range" min="6" max="22" step="0.05" value="6" aria-label="Time of day"><div><span>Builder</span><span>Supplier</span><span>For</span><span>Consumer</span></div></div>
+<p class="nogl">Your browser has no WebGL. B2B4C: built together, for the buyer.</p>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
+await document.fonts.load('900 200px Arch').catch(() => {});
+const canvas = document.getElementById('c'), slider = document.getElementById('t');
+const { renderer, scene, camera } = stage(canvas, { fov: 30 });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+scene.background = new THREE.Color();
+const hemi = new THREE.HemisphereLight(0xffffff, 0x3a3550, 1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 30, bottom: -30, far: 140 }); sun.shadow.bias = -.0008; scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: '#b9a58e', roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+// voxelise the word: every cell is one room of a giant letter-shaped building
+const tall = innerWidth / innerHeight < .8, CW = tall ? 62 : 104, CH = tall ? 50 : 25;   // phones: B2B over 4C
+const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const g = cv.getContext('2d', { willReadFrequently: true });
+g.font = '800 31px Arch'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; g.letterSpacing = '2px'; if (tall) { g.fillText('B2B', 31, 23, 60); g.fillText('4C', 31, 48, 60); } else g.fillText('B2B4C', 52, 23, 102);
+const data = g.getImageData(0, 0, CW, CH).data, cells = [];
+for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (data[(y * CW + x) * 4 + 3] > 140) cells.push([x - (CW - 1) / 2, CH - 1 - y]);
+let sd = 4; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const minY = Math.min(...cells.map(c => c[1])); cells.forEach(c => c[1] -= minY);
+const maxY = Math.max(...cells.map(c => c[1]));
+const unit = new THREE.BoxGeometry(1, 1, 1), N = cells.length, U = .345;
+const body = new THREE.InstancedMesh(unit, new THREE.MeshStandardMaterial({ color: '#efe7da', roughness: .8 }), N);
+const winMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .2, metalness: .4 });
+const wins = new THREE.InstancedMesh(unit, winMat, N);
+const lights = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffffff' }), N);
+body.castShadow = body.receiveShadow = true; scene.add(body, wins, lights);
+const info = cells.map(c => ({ x: c[0] * U, y: c[1] * U + U / 2, r: rnd(), k: c[1] / maxY }));
+const d = new THREE.Object3D(), col = new THREE.Color();
+const set = (mesh, i, x, y, z, sx, sy, sz) => { d.position.set(x, y, z); d.scale.set(sx, sy, sz); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix); };
+const SKY = [[6, '#f2a57c'], [9, '#9fd0e8'], [13, '#7cc0ee'], [17.5, '#f4b66a'], [19.5, '#6a3f6e'], [22, '#0d1030']];
+function sky(h) { let i = 0; while (i < SKY.length - 2 && h > SKY[i + 1][0]) i++; return scene.background.set(SKY[i][1]).lerp(col.set(SKY[i + 1][1]), clamp((h - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0]))); }
+const PHASES = [
+  [6, 'Morning. <em>The builder</em> arrives.', 'Floor by floor, the structure finds its shape.'],
+  [11, 'Noon. <em>The supplier</em> delivers.', 'Every opening gets the product that fits it.'],
+  [15.5, 'Afternoon. <em>For</em> one person.', 'Decisions are weighed against what the buyer needs.'],
+  [19, 'Evening. <em>Someone is home.</em>', 'Built together, for the buyer.']];
+const h1 = document.getElementById('h'), sub = document.getElementById('s'), out = document.getElementById('time');
+let hour = reduce ? 20.5 : 6, goal = hour, auto = !reduce, phase = -1, drag = null;
+slider.value = goal;
+slider.addEventListener('input', () => { auto = false; goal = +slider.value; });
+canvas.onpointerdown = e => { auto = false; drag = { x: e.clientX, v: goal }; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => { if (drag) { goal = clamp(drag.v + (e.clientX - drag.x) / innerWidth * 18, 6, 22); slider.value = goal; } };
+canvas.onpointerup = canvas.onpointercancel = () => drag = null;
+let mx = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !reduce) mx = e.clientX / innerWidth - .5; });
+let cx = 0;
+loop((dt, now) => {
+  if (auto) { goal = Math.min(22, goal + dt * 1.25); slider.value = goal; if (goal >= 22) auto = false; }
+  hour += (goal - hour) * Math.min(1, dt * 6);
+  info.forEach((c, i) => {
+    const up = smooth(0, 1, (hour - 6 - c.k * 3.6 - c.r * .5) / .7);                      // structure rises bottom-up
+    set(body, i, c.x, c.y + (1 - up) * 9, 0, U * .96 * up, U * .96 * up, U * 2.2 * up);
+    const fit = smooth(0, 1, (hour - 11 - c.r * 3.5) / .6);                               // glazing flies in from the front
+    set(wins, i, c.x, c.y, U * 1.1 + (1 - fit) * 10, U * .56 * fit, U * .62 * fit, .06 * fit);
+    wins.setColorAt(i, col.set(hour > 15.5 && c.x > 6 ? '#8a6a2a' : '#24406a'));
+    const lit = c.r > .22 && hour > 18.2 + c.r * 2.4;
+    set(lights, i, c.x, c.y, U * 1.1 + .045, lit ? U * .52 : 0, lit ? U * .58 : 0, 1);
+    lights.setColorAt(i, col.set(c.r > .6 ? '#ffd27a' : '#ffb257'));
+  });
+  for (const m of [body, wins, lights]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  sky(hour); scene.fog = scene.fog || new THREE.Fog('#000', 60, 190); scene.fog.color.copy(scene.background);
+  const a = (hour - 6) / 16 * Math.PI, night = smooth(17.5, 20, hour);
+  sun.position.set(-Math.cos(a) * 45, 6 + Math.sin(a) * 34, 24);
+  sun.intensity = 2.6 - 2.3 * night; sun.color.set('#fff2d8').lerp(col.set('#ff8a50'), smooth(15, 18.5, hour) + (1 - smooth(6, 8.5, hour)));
+  hemi.intensity = 1.1 - .75 * night;
+  let p = 0; PHASES.forEach((q, i) => { if (hour >= q[0]) p = i; });
+  if (p !== phase) { phase = p; h1.innerHTML = PHASES[p][1]; sub.textContent = PHASES[p][2]; }
+  const hh = Math.floor(hour), mm = Math.floor((hour % 1) * 60); out.textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  cx += (mx - cx) * Math.min(1, dt * 3);
+  const dist = tall ? Math.max(40, 22 / (camera.aspect * .54)) : Math.max(40, 37 / (camera.aspect * .54));
+  const az = -.22 + cx * .35 + (hour - 14) * .012;
+  camera.position.set(Math.sin(az) * dist, dist * .2, Math.cos(az) * dist); camera.lookAt(0, tall ? 9 : 7, 0);
+  scene.fog.near = dist + 8; scene.fog.far = dist + 150;
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

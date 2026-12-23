@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B2B4C — از زمین تا کلید</title>
+<title>B2B4C — From ground to key</title>
 <link rel="stylesheet" href="common.css">
 <style>
 :root { --accent: #ffd48a; }
 .track { height: 620vh; }
 .view { position: fixed; inset: 0; }
-.big { position: fixed; z-index: 1; left: 2vw; bottom: -4vh; direction: ltr; font: 900 clamp(96px, 22vw, 380px)/1 "Arch", sans-serif; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px #f2f0e845; pointer-events: none; }
-.step { position: fixed; z-index: 3; right: clamp(16px, 5vw, 80px); top: 50%; width: min(440px, calc(100% - 32px)); translate: 0 calc(-50% + 30px); opacity: 0; transition: opacity .5s, translate .7s cubic-bezier(.2,.8,.2,1); pointer-events: none; text-shadow: 0 2px 24px #0b0d16; }
+.big { position: fixed; z-index: 1; right: 2vw; bottom: -4vh; direction: ltr; font: 900 clamp(96px, 22vw, 380px)/1 "Arch", sans-serif; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px #f2f0e845; pointer-events: none; }
+.step { position: fixed; z-index: 3; left: clamp(16px, 5vw, 80px); top: 50%; width: min(440px, calc(100% - 32px)); translate: 0 calc(-50% + 30px); opacity: 0; transition: opacity .5s, translate .7s cubic-bezier(.2,.8,.2,1); pointer-events: none; text-shadow: 0 2px 24px #0b0d16; }
 .step.on { opacity: 1; translate: 0 -50%; }
 .step small { display: block; font-size: 13px; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
-.bar { position: fixed; z-index: 4; inset-inline: 0; bottom: 0; height: 4px; background: var(--accent); transform-origin: right; scale: 0 1; }
+.bar { position: fixed; z-index: 4; inset-inline: 0; bottom: 0; height: 4px; background: var(--accent); transform-origin: left; scale: 0 1; }
 .cue { position: fixed; z-index: 4; bottom: 22px; left: 50%; translate: -50% 0; font-size: 12px; opacity: .8; text-align: center; transition: opacity .3s; }
 .cue::after { content: ""; display: block; width: 1px; height: 34px; margin: 6px auto 0; background: linear-gradient(#f2f0e8, transparent); }
 @media (max-width: 700px) { .step { top: auto; bottom: 7vh; translate: 0 30px; } .step.on { translate: 0 0; } }
@@ -20,17 +20,17 @@
 </head>
 <body>
 <canvas id="c" class="gl view"></canvas>
-<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>Collaboration in construction</span></div>
 <div class="big" id="big" aria-hidden="true">B2B</div>
-<section class="step on"><small>پیش از ساخت</small><h1>هر خانه اول<br>یک <em>همکاری</em> است.</h1><p class="sub">اسکرول کنید و ببینید از زمین خالی تا روشن‌شدن چراغ خانه چه کسانی کنار هم قرار می‌گیرند.</p></section>
-<section class="step"><small>B · سازنده</small><h1>اسکلت بالا می‌رود.</h1><p class="sub">سازنده می‌داند پروژه چه می‌خواهد.</p></section>
-<section class="step"><small>2B · فروشنده</small><h1>محصول سر جایش می‌نشیند.</h1><p class="sub">فروشنده می‌داند کدام محصول متناسب با پروژه است.</p></section>
-<section class="step"><small>4 · برای</small><h1>آخرین قطعه، با هم.</h1><p class="sub">این همکاری با توجه به نیاز خریدار شکل می‌گیرد.</p></section>
-<section class="step"><small>C · خریدار</small><h1>چراغ <em>خانه‌ی شما</em> روشن می‌شود.</h1><p class="sub">خریدار نتیجه‌ی این تصمیم را در ساختمانی که تحویل می‌گیرد تجربه می‌کند.</p></section>
+<section class="step on"><small>Before the build</small><h1>Every home starts<br>as a <em>partnership</em>.</h1><p class="sub">Scroll to see who comes together between an empty plot and the first light at home.</p></section>
+<section class="step"><small>B · Builder</small><h1>The frame goes up.</h1><p class="sub">The builder knows what the project needs.</p></section>
+<section class="step"><small>2B · Supplier</small><h1>The right product clicks in.</h1><p class="sub">The supplier knows which product fits this project.</p></section>
+<section class="step"><small>4 · For</small><h1>The last piece, together.</h1><p class="sub">The partnership is shaped by the buyer's needs.</p></section>
+<section class="step"><small>C · Consumer</small><h1>The light in <em>your home</em> comes on.</h1><p class="sub">The buyer lives with those decisions, in the building they receive.</p></section>
 <div class="bar" id="bar"></div>
-<div class="cue" id="cue">اسکرول کنید</div>
+<div class="cue" id="cue">Scroll</div>
 <div class="track"></div>
-<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<p class="nogl">Your browser has no WebGL. B2B4C: built together, for the buyer.</p>
 <script type="module">
 import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
 const { renderer, scene, camera } = stage(document.getElementById('c'), { fov: 34 });
@@ -119,7 +119,7 @@ function cam(t) {
   return A.map((v, j) => v + (B[j] - v) * k);
 }
 loop((dt, now) => {
-  const goal = clamp(scrollY / (document.documentElement.scrollHeight - innerHeight));
+  const goal = clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
   p += (goal - p) * (reduce ? 1 : Math.min(1, dt * 6));
   let idx = 0; CUTS.forEach((c, i) => { if (p >= c) idx = i; });
   steps.forEach((s, i) => s.classList.toggle('on', i === idx));
@@ -152,9 +152,9 @@ loop((dt, now) => {
   const a = az + mx * .22;
   camera.position.set(Math.sin(a) * dist * far, h - my * 3, Math.cos(a) * dist * far);
   camera.lookAt(0, ly - (narrow ? 4 * (dist / 34) : 0), 0);
-  // text sits on the right: slide the building to the left on wide screens
+  // text sits on the left: slide the building to the right on wide screens
   const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
-  if (!narrow) camera.setViewOffset(W, H, W * .17, 0, W, H); else camera.clearViewOffset();
+  if (!narrow) camera.setViewOffset(W, H, -W * .17, 0, W, H); else camera.clearViewOffset();
   renderer.render(scene, camera);
 });
 </script>
