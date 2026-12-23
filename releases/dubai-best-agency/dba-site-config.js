@@ -33,6 +33,7 @@ window.SITE_UI = {
       { code: 'zh', name: '中文', dir: 'ltr', hint: '选择语言' }
     ],
     roles: [{ key: 'developer', icon: 'building' }, { key: 'agency', icon: 'key' }, { key: 'buyer', icon: 'user' }, { key: 'seller', icon: 'tag' }, { key: 'rent', icon: 'home', badge: true }],
+    photoFit: { box: '.dba-market .dba-photo' },
     deck: { max: 9, dockDelay: 5000 },                          /* >= 921px: the real listings fill the hero (3 x 3); after ~5 s the role cards rise from the bottom. Delete `deck` to go back to the plain role cards */
     searchRoles: ['buyer', 'rent'],                             /* roles whose panel starts with the real search form + three listings */
     actions: {

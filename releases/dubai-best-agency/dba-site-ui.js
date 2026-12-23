@@ -2083,7 +2083,24 @@
     if (h && !h.classList.contains('ui-intro-on')) h.classList.add('ui-intro-off');
   }
 
-  function start() { zoomFeature(); init(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); introFeature(); heroReveal(); renameFeature(); homeFeature(); }
+  /* ---- photo fit: show a listing photo WHOLE inside its frame, whatever its shape. The <img> becomes object-fit: contain (CSS) and the free bands are filled with a blurred copy of the same photo:
+     this script copies each photo's URL into `--ui-ph` on its frame, a CSS ::before paints it blurred behind the <img>. Config: photoFit: { box: '<frame selector>' } (omit = off). Follows gallery arrows / re-renders. */
+  function photoFitFeature() {
+    var P = cfg.photoFit; if (!P || !P.box) return;
+    function one(box) {
+      var im = box.querySelector('img'); if (!im) return;
+      var u = im.currentSrc || im.getAttribute('src') || '';
+      if (u && box.__uiph !== u) { box.__uiph = u; box.style.setProperty('--ui-ph', 'url("' + u.replace(/["\\\n]/g, encodeURIComponent) + '")'); }
+    }
+    var raf = 0;
+    function all() { raf = 0; Array.prototype.forEach.call(document.querySelectorAll(P.box), one); }
+    function queue() { if (!raf) raf = requestAnimationFrame(all); }
+    all();
+    document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') queue(); }, true);
+    if (window.MutationObserver) new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });
+  }
+
+  function start() { zoomFeature(); init(); photoFitFeature(); halo(); listTransition(); mapFeature(); guideFeature(); revealFeature(); galleryFeature(); filtersFeature(); menuFeature(); viewFeature(); tabbarFeature(); refractFeature(); photoBgFeature(); heroFeature(); rolesFeature(); dialogActionsFeature(); showcaseFeature(); emptyCtaFeature(); introFeature(); heroReveal(); renameFeature(); homeFeature(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.__siteUI = { update: update, refresh: init };
 })();

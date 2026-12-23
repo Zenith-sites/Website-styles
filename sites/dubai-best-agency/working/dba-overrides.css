@@ -1406,3 +1406,16 @@ html .dba-home .zen-hero .zen-kicker { display: none; }
   .dba-home .dba-market .dba-list-name { font-size: clamp(18px, 1.05vw, 32px); }
   .dba-home .dba-market .dba-property-meta, .dba-home .dba-market .dba-card-body { font-size: clamp(14px, .72vw, 22px); }
 }
+
+
+/* ---- 33. Listing photos are shown whole (R46) ------------------------------------------------------------------------
+   Why: photos come in every shape (tall tower shots, wide interiors) and the frames are cropped with object-fit: cover, so a vertical photo lost its top/bottom in a wide frame (and the reverse).
+   Now the <img> is `contain` (the whole photo, nothing cut) and the free bands are filled with a blurred copy of the same photo (site-ui.js `photoFit` writes the URL into --ui-ph; no markup change).
+   Photos whose shape is close to the frame look exactly as before. */
+.dba-home .dba-market .dba-photo > img { object-fit: contain; }
+.dba-home .dba-market .dba-photo::before {
+  content: ""; display: block; position: absolute; inset: -26px; clip-path: inset(26px); pointer-events: none;
+  background: var(--ui-ph, none) center / cover no-repeat; filter: blur(14px) saturate(1.2) brightness(.82); opacity: 1;
+}
+.dba-home .dba-market .dba-property:is(:hover, [data-ui-hover]) .dba-photo > img { scale: 1.03; }
+@media (forced-colors: active) { .dba-home .dba-market .dba-photo::before { display: none; } }
