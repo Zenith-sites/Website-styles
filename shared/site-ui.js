@@ -1784,6 +1784,7 @@
     function total() { var st = document.querySelector(((I.search || {}).status) || '.dba-sort [role="status"]'), m = st && /\bof\s+([\d,]+)/i.exec(st.textContent); return m ? m[1] : ''; }
 
     if (I.photo === false || /[?&]bg=none\b/.test(location.search)) hero.classList.add('ui-nophoto');      // intro.photo:false (or ?bg=none in a preview) = hero without its photograph
+    if (I.calm || hero.classList.contains('ui-nophoto')) { var cb = el('div', 'ui-calm-bg'); cb.setAttribute('aria-hidden', 'true'); hero.insertBefore(cb, hero.firstChild); }   // quiet backdrop (navy at night, light grey by day) under the photo: intro.calm fades the photo out onto it
     hero.classList.add('ui-intro-on'); hero.setAttribute('data-intro', 'wait');
     var box = el('div', 'ui-intro'), lead = el('p', 'ui-lead'), roles = el('div', 'ui-roles'), tabs = el('div', 'ui-rtabs'), panel = el('div', 'ui-panel'), chip = el('button', 'ui-langchip');
     var D = I.deck || null, deckOn = !!D, deckChecked = false, wideMQ = window.matchMedia('(min-width:921px)'), deck = el('section', 'ui-deck'), xbtn = el('button', 'ui-pclose'), dockTimer = 0, dockUp = false, deckIv = 0;   // >= 921px: the real listings fill the hero, the role cards rise from the bottom after a few seconds
@@ -2002,7 +2003,7 @@
         var dx = (hero.getAttribute('dir') === 'rtl' ? first.right - last.right : first.left - last.left), dy = first.top - last.top;
         h1.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.65,0,.2,1)' });
       }
-      setTimeout(function () { hero.setAttribute('data-s-in', '1'); if (useDeck()) { box.setAttribute('data-s', 'deck'); fillDeck(); armDock(); } else { dockUp = true; box.setAttribute('data-s', 'pick'); } }, reduce.matches ? 0 : (useDeck() ? 700 : 520));
+      setTimeout(function () { hero.setAttribute('data-s-in', '1'); if (I.calm && useDeck()) hero.classList.add('ui-calm'); if (useDeck()) { box.setAttribute('data-s', 'deck'); fillDeck(); armDock(); } else { dockUp = true; box.setAttribute('data-s', 'pick'); } }, reduce.matches ? 0 : (useDeck() ? 700 : 520));
     }
     function begin(delay) { setU(); applyLang(); hero.setAttribute('data-intro', 'title'); setTimeout(moveTitle, reduce.matches ? 0 : (delay != null ? delay : (I.hold || 1300))); }
 
