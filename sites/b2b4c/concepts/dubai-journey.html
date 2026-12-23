@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>B2B4C — A walk through Dubai</title>
+<meta name="description" content="B2B4C: builders and suppliers deciding together, for the buyer.">
 <link rel="stylesheet" href="common.css">
 <style>
 :root { --accent: #fff; --panel: #161616; }
@@ -62,6 +63,13 @@ main { position: relative; z-index: 2; }
 .anim .panel li:nth-child(3) { transition-delay: .32s; }
 @media (prefers-reduced-motion: reduce) { .btn, .btn::before, .roll i { transition: none; } .btn:hover { translate: 0 0; } }
 @media (forced-colors: active) { .btn::before { display: none; } .roll i { translate: none !important; } }
+.cur { position: fixed; left: 0; top: 0; z-index: 100; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.cur.show { opacity: 1; }
+.cur i { position: absolute; left: 0; top: 0; border-radius: 50%; translate: -50% -50%; }
+.cur .dot { width: 8px; height: 8px; background: #fff; box-shadow: 0 0 0 1px #0007, 0 0 6px #0006; }
+.cur .ring { width: 46px; height: 46px; border: 1px solid #ffffff59; background: #ffffff14; box-shadow: 0 0 8px #0003; transition: width .3s, height .3s; }
+.cur.over .ring { width: 62px; height: 62px; }
+html.has-cur, html.has-cur * { cursor: none !important; }
 </style>
 </head>
 <body>
@@ -86,6 +94,7 @@ main { position: relative; z-index: 2; }
   <section class="end" id="end" data-name="Buyer"><p>Built together, for the buyer.</p></section>
 </main>
 <nav class="dock" id="dock" aria-label="Chapters"><ul id="menu" hidden><li><a class="btn" data-roll href="#top">B2B4C</a></li><li><a class="btn" data-roll href="#builder">Builder</a></li><li><a class="btn" data-roll href="#supplier">Supplier</a></li><li><a class="btn" data-roll href="#together">Together</a></li><li><a class="btn" data-roll href="#buyer">Buyer</a></li></ul><button class="btn" type="button" id="now" aria-expanded="false" aria-controls="menu"><span data-roll>B2B4C</span><span aria-hidden="true">≡</span></button></nav>
+<div class="cur" id="cur" aria-hidden="true"><i class="ring"></i><i class="dot"></i></div>
 <p class="nogl">Your browser has no WebGL.</p>
 <script>window.SECTION_GLIDE = { selector: 'main > section', minDuration: 850, maxDuration: 1150 };</script>
 <script src="section-glide.js" defer></script>
@@ -178,10 +187,10 @@ const stir = new THREE.ShaderMaterial({ depthTest: false, uniforms: { t: { value
   fragmentShader: `uniform sampler2D t; uniform vec2 a, b; uniform float asp, decay; varying vec2 v;
   void main(){ vec2 old = texture2D(t, v).xy, d = texture2D(t, v - old * .3).xy * decay;
     vec2 k = vec2(asp, 1.), p = (v - a) * k, ab = (b - a) * k; float h = clamp(dot(p, ab) / max(dot(ab, ab), 1e-6), 0., 1.);
-    vec2 off = p - ab * h; float f = exp(-dot(off, off) / .008);
+    vec2 off = p - ab * h; float f = exp(-dot(off, off) / .0016);
     vec2 vel = b - a; float side = sign(ab.x * off.y - ab.y * off.x);
-    d += (vel + vec2(-vel.y, vel.x) * side * .7) * f * 2.6;
-    float len = length(d); if (len > .16) d *= .16 / len;
+    d += (vel + vec2(-vel.y, vel.x) * side * .7) * f * 3.2;
+    float len = length(d); if (len > 1e-5) d *= .09 * tanh(len / .09) / len;
     gl_FragColor = vec4(d, 0., 1.); }` });
 const stirScene = new THREE.Scene(); stirScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), stir));
 const geo = new THREE.BufferGeometry();
@@ -193,12 +202,13 @@ const cloud = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, u
     p = mix(vec3(p.x * 2. + sin(h * 40.) * 24., 8. + sin(h * 91.) * 30., p.z * 2. + cos(h * 63.) * 24.), p, k);
     p += vec3(sin(time * .8 + h * 30. + p.y * .4), sin(time * .6 + h * 50.), cos(time * .7 + h * 20.)) * (.05 + step(.93, h) * .5);
     vec4 mv = modelViewMatrix * vec4(p,1.); gl_Position = projectionMatrix * mv; float soft = step(1., size);
-    vec2 drag = texture2D(flow, gl_Position.xy / gl_Position.w * .5 + .5).xy;
-    gl_Position.xy += drag * (1.1 + h * 2.4) * gl_Position.w;
+    vec2 jit = vec2(fract(h * 17.31), fract(h * 41.77)) - .5;                 // every grain reads a slightly different spot
+    vec2 drag = texture2D(flow, gl_Position.xy / gl_Position.w * .5 + .5 + jit * .05).xy * (1. - soft);
+    gl_Position.xy += drag * (.2 + h * h * 3.6) * gl_Position.w;
     gl_PointSize = clamp(size * scale / -mv.z, 1., mix(9., 260., soft));
     float far = smoothstep(40., 140., -mv.z);
     vg = mix(clamp(g, .2, .68), .47, far * .75) * (1. + .1 * sin(time * 2. + h * 60.));
-    vg += min(length(drag), .16) * 1.1;
+    vg += min(length(drag), .09) * .5;
     va = a * mix(1., smoothstep(6., 22., -mv.z), soft); }`,
   fragmentShader: 'varying float vg, va; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; float soft = va < .1 ? smoothstep(.5, 0., d) : 1.; gl_FragColor = vec4(vec3(vg), va * soft); }' });
 const points = new THREE.Points(geo, cloud); points.frustumCulled = false; points.renderOrder = 1; scene.add(points);
@@ -211,10 +221,16 @@ scene.add(sky);
 const word = document.createElement('canvas'); word.width = 3072; word.height = 256;
 { const g = word.getContext('2d'); g.font = '400 232px Arch'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 22; for (let i = 0; i < 3; i++) g.fillText('B2B4C', 512 + i * 1024, 140, 800); }
 const wordTex = new THREE.CanvasTexture(word); wordTex.anisotropy = 8;
-const R = 7.6, ringMat = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { map: { value: wordTex }, alpha: { value: 0 } },
+const R = 7.6, ringAlpha = { value: 0 };
+const ringMaterial = (k, depthFunc) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthFunc, side: THREE.DoubleSide, uniforms: { map: { value: wordTex }, alpha: ringAlpha, k: { value: k } },
   vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: 'uniform sampler2D map; uniform float alpha; varying vec2 v; void main(){ vec4 t = texture2D(map, v); float a = t.a * alpha * (gl_FrontFacing ? 1. : .72); if (a < .01) discard; gl_FragColor = vec4(t.rgb, a); }' });
+  fragmentShader: 'uniform sampler2D map; uniform float alpha, k; varying vec2 v; void main(){ vec4 t = texture2D(map, v); float a = t.a * alpha * k * (gl_FrontFacing ? 1. : .38); if (a < .01) discard; gl_FragColor = vec4(t.rgb, a); }' });
+const ringMat = ringMaterial(1, THREE.LessEqualDepth);
+const hide = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true });
+city.traverse(m => { if (!m.isMesh) return; m.getWorldPosition(va); if (Math.hypot(va.x, va.z) < 6) { m.material = hide; m.renderOrder = 2; } else m.visible = false; });
+scene.add(city);
 const halo = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 2 * Math.PI * R / 12, 160, 1, true), ringMat); halo.renderOrder = 3;
+const ghost = new THREE.Mesh(halo.geometry, ringMaterial(.14, THREE.GreaterDepth)); ghost.renderOrder = 3; halo.add(ghost);
 const tilt = new THREE.Group(); tilt.add(halo); tilt.rotation.set(-.27, 0, -.06); scene.add(tilt);
 
 /* ---------- post: radial streaks while diving between chapters ---------- */
@@ -255,6 +271,16 @@ const feed = (x, y) => { if (reduce) return; if (ptr.x < 0) last.set(x / innerWi
 addEventListener('touchmove', ev => feed(ev.touches[0].clientX, ev.touches[0].clientY), { passive: true });
 addEventListener('touchend', () => ptr.set(-1, -1), { passive: true });
 addEventListener('pointermove', ev => { feed(ev.clientX, ev.clientY); if (ev.pointerType === 'mouse' && !reduce) { mx = ev.clientX / innerWidth - .5; my = ev.clientY / innerHeight - .5; } });
+/* pointer (mouse only) */
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
+  const cur = document.getElementById('cur'), [ringEl, dotEl] = cur.children;
+  let x = 0, y = 0, rx = 0, ry = 0, seen = false;
+  addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse') return; x = ev.clientX; y = ev.clientY; if (!seen) { seen = true; rx = x; ry = y; document.documentElement.classList.add('has-cur'); } cur.classList.add('show'); cur.classList.toggle('over', !!ev.target.closest?.('a, button')); });
+  document.documentElement.addEventListener('mouseleave', () => cur.classList.remove('show'));
+  let then = performance.now();
+  const follow = now => { const k = 1 - Math.exp(-(now - then) / 90); then = now; rx += (x - rx) * k; ry += (y - ry) * k; dotEl.style.transform = `translate(${x}px, ${y}px)`; ringEl.style.transform = `translate(${rx}px, ${ry}px)`; requestAnimationFrame(follow); };
+  requestAnimationFrame(follow);
+}
 const pos = new THREE.Vector3(), look = new THREE.Vector3(), size = new THREE.Vector2();
 let W = 0, H = 0;
 loop((dt, now) => {
@@ -281,8 +307,8 @@ loop((dt, now) => {
   if (i > 0 && i < 5 && !narrow) camera.setViewOffset(w, h, -w * .17, 0, w, h); else camera.clearViewOffset();
   camera.lookAt(look);
   intro.style.opacity = 1 - clamp(scrollY / (innerHeight * .4));
-  ringMat.uniforms.alpha.value = i === 0 ? smooth(1.6, 3, age) * (1 - smooth(.1, .5, leave)) : i === 5 ? smooth(0, .5, enter) : 0;
-  tilt.position.set(0, i === 5 ? 21 : 17 + leave * 5, 0); tilt.scale.setScalar(i === 5 ? 1.7 : camera.aspect < .8 ? .95 : 1.18); halo.rotation.y = turn * .34 - .75; tilt.visible = ringMat.uniforms.alpha.value > .01;
+  ringAlpha.value = i === 0 ? smooth(1.6, 3, age) * (1 - smooth(.1, .5, leave)) : i === 5 ? smooth(0, .5, enter) : 0;
+  tilt.position.set(0, i === 5 ? 21 : 17 + leave * 5, 0); tilt.scale.setScalar(i === 5 ? 1.7 : camera.aspect < .8 ? .95 : 1.18); halo.rotation.y = -turn * .34 + .3; tilt.visible = ringAlpha.value > .01;
   if (i !== current) { current = i; const name = chapters[i].dataset.name; setRoll(now_.firstElementChild, name); links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + name.toLowerCase() || (name === 'B2B4C' && a.getAttribute('href') === '#top'))); }
   dock.classList.toggle('on', scrollY > innerHeight * .35); if (scrollY <= innerHeight * .35) open(false);
   renderer.getDrawingBufferSize(size);
