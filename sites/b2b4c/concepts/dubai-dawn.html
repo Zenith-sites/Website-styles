@@ -5,10 +5,10 @@
 <title>B2B4C — Dubai in light</title>
 <link rel="stylesheet" href="common.css">
 <style>
-:root { --accent: #ffe0a3; }
-html, body { height: 100%; overflow: hidden; background: #1a1730; }
+:root { --accent: #ffffff; }
+html, body { height: 100%; overflow: hidden; background: #575757; }
 #c { position: fixed; inset: 0; touch-action: none; cursor: grab; }
-.shade { position: fixed; z-index: 2; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, #0b1214e6); pointer-events: none; }
+.shade { position: fixed; z-index: 2; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, #262626d9); pointer-events: none; }
 .foot { position: fixed; z-index: 4; inset: auto 0 16px; display: flex; flex-wrap: wrap; gap: 14px 40px; justify-content: center; align-items: end; padding: 0 16px; }
 .foot p { margin: 0; max-width: 22em; font-size: 15px; line-height: 1.45; text-shadow: 0 1px 10px #000; }
 .foot ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
@@ -126,7 +126,7 @@ const geo = new THREE.BufferGeometry();
 geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setAttribute('size', new THREE.Float32BufferAttribute(S, 1));
 const cloud = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { time: { value: 0 }, form: { value: 0 }, scale: { value: 1 }, warp: { value: 0 } },
   vertexShader: `attribute float size; uniform float time, form, scale, warp; varying vec3 c; varying float fade;
-  void main(){ c = color; vec3 p = position;
+  void main(){ float l = pow(dot(color, vec3(.2126,.7152,.0722)), .4545); c = vec3(mix(.27, .56, clamp(l * 1.05, 0., 1.))); vec3 p = position;
     float h = fract(sin(dot(position.xz + position.y, vec2(12.9898,78.233))) * 43758.5453);
     float k = clamp(form * 1.9 - h * .5 - abs(p.y) * .016, 0., 1.); k = 1. - pow(1. - k, 3.);
     vec3 from = vec3(p.x * 2.4 + sin(h * 40.) * 30., 8. + sin(h * 91.) * 34., p.z * 2.4 + cos(h * 63.) * 30.);
@@ -136,11 +136,11 @@ const cloud = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { time: {
     gl_PointSize = clamp(size * scale / -mv.z, 1., 22.);
     fade = smoothstep(45., 150., -mv.z); }`,
   fragmentShader: `varying vec3 c; varying float fade; void main(){ vec2 q = gl_PointCoord - .5; if (dot(q,q) > .25) discard; gl_FragColor = vec4(mix(c, vec3(.36,.24,.40), fade * .75), 1.); #include <colorspace_fragment>
-  }`.replace('gl_FragColor = vec4(mix(c, vec3(.36,.24,.40), fade * .75), 1.); #include <colorspace_fragment>', 'gl_FragColor = vec4(mix(c, vec3(.12,.07,.16), fade * .75), 1.);\n#include <colorspace_fragment>\n') });
+  }`.replace('gl_FragColor = vec4(mix(c, vec3(.36,.24,.40), fade * .75), 1.); #include <colorspace_fragment>', 'gl_FragColor = vec4(mix(c, vec3(.46), fade * .8), 1.);') });
 const points = new THREE.Points(geo, cloud); points.frustumCulled = false; scene.add(points);
 const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
   vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: 'varying vec3 p; void main(){ float h = normalize(p).y; vec3 c = mix(vec3(.06,.13,.14), vec3(.66,.43,.47), smoothstep(-.06,.05,h)); c = mix(c, vec3(.33,.27,.46), smoothstep(.05,.3,h)); c = mix(c, vec3(.08,.08,.19), smoothstep(.3,.8,h)); gl_FragColor = vec4(c,1.); }' }));
+  fragmentShader: 'varying vec3 p; void main(){ float h = normalize(p).y; vec3 c = mix(vec3(.31), vec3(.50), smoothstep(-.06,.05,h)); c = mix(c, vec3(.42), smoothstep(.05,.3,h)); c = mix(c, vec3(.33), smoothstep(.3,.8,h)); gl_FragColor = vec4(c,1.); }' }));
 scene.add(sky);
 
 /* ---------- the words: one ring per idea, written while it turns ---------- */
@@ -156,7 +156,7 @@ const split = s => { const w = s.trim().split(' '); let best = 1; for (let k = 1
 const rings = IDEAS.map(([, text], i) => {
   const lines = i && narrow ? split(text) : [narrow ? text.repeat(3) : text];
   const w = Math.min(4096, Math.ceil(Math.max(...lines.map(l => measure.measureText(l).width))) + 8), h = PX * lines.length;
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.font = '400 120px Arch'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#fff';
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.font = '400 120px Arch'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 16;
   lines.forEach((l, k) => g.fillText(l, w / 2, PX * k + PX / 2 + 6, w));
   const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
   // B2B4C closes the circle; a sentence takes an arc that fits inside the frame and appears twice, front and back
@@ -164,7 +164,7 @@ const rings = IDEAS.map(([, text], i) => {
   const g3 = new THREE.CylinderGeometry(R, R, H, 200, 1, true, 0, span);
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, uniforms: { map: { value: tex }, shown: { value: 0 }, alpha: { value: 0 }, rows: { value: lines.length } },
     vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform sampler2D map; uniform float shown, alpha, rows; varying vec2 v; void main(){ float row = rows > 1.5 && v.y < .5 ? 1. : 0.; if (v.x > clamp(shown * rows - row, 0., 1.)) discard; float t = texture2D(map, v).a; float a = t * alpha * (gl_FrontFacing ? 1. : .22); if (a < .01) discard; gl_FragColor = vec4(1.,.99,.96, a); }' });
+    fragmentShader: 'uniform sampler2D map; uniform float shown, alpha, rows; varying vec2 v; void main(){ float row = rows > 1.5 && v.y < .5 ? 1. : 0.; if (v.x > clamp(shown * rows - row, 0., 1.)) discard; vec4 t = texture2D(map, v); float a = t.a * alpha * (gl_FrontFacing ? 1. : .22); if (a < .01) discard; gl_FragColor = vec4(t.rgb, a); }' });
   const m = new THREE.Mesh(g3, mat); m.renderOrder = 2; scene.add(m);
   if (i) { const twin = new THREE.Mesh(g3, mat); twin.rotation.y = Math.PI; twin.renderOrder = 2; m.add(twin); }
   return { m, mat, span };
