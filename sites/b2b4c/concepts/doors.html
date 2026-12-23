@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — سه در</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root { --accent: #ffcf7d; }
+.track { height: 600vh; }
+.view { position: fixed; inset: 0; }
+.cap { position: fixed; z-index: 3; inset-inline: 16px; bottom: 8vh; text-align: center; opacity: 0; translate: 0 26px; transition: opacity .45s, translate .6s cubic-bezier(.2,.8,.2,1); pointer-events: none; text-shadow: 0 2px 24px #000, 0 0 8px #000; }
+.cap .sub { margin-inline: auto; opacity: .9; }
+.cap.on { opacity: 1; translate: 0 0; }
+.skip { position: fixed; z-index: 4; left: 16px; bottom: 16px; font-size: 12px; opacity: .7; }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl view"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
+<div class="cap on"><h1>سه در تا <em>خانه</em></h1><p class="sub">اسکرول کنید و وارد شوید.</p></div>
+<div class="cap"><h1>درِ اول: سازنده</h1><p class="sub">پشت آن اسکلت، ستون و نقشه است.</p></div>
+<div class="cap"><h1>درِ دوم: فروشنده</h1><p class="sub">پشت آن محصولی که به این پروژه می‌خورد.</p></div>
+<div class="cap"><h1>درِ سوم: <em>خانه‌ی شما</em></h1><p class="sub">همکاری برای خریدار.</p></div>
+<div class="track"></div>
+<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
+await document.fonts.load('900 200px Arch').catch(() => {});
+const { renderer, scene, camera } = stage(document.getElementById('c'), { fov: 55 });
+scene.background = new THREE.Color('#05060c'); scene.fog = new THREE.Fog('#05060c', 14, 44);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1c2c, .9));
+let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const unit = new THREE.BoxGeometry(1, 1, 1);
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .75, ...o });
+const box = (mat, sx, sy, sz, x, y, z, parent = scene) => { const m = new THREE.Mesh(unit, mat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); parent.add(m); return m; };
+const glyph = (text, color) => {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = color; g.font = '900 290px Arch'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 276, 470);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+const DOORS = [], DZ = [-4, -30, -56];
+function door(z, color, leaf, label) {
+  const frame = M(color, { emissive: color, emissiveIntensity: .9 });
+  box(frame, .18, 6.2, .5, -2.3, 3.1, z); box(frame, .18, 6.2, .5, 2.3, 3.1, z); box(frame, 4.78, .18, .5, 0, 6.2, z);
+  const wall = M('#171a29'); box(wall, 9, 10, .4, -6.9, 5, z); box(wall, 9, 10, .4, 6.9, 5, z); box(wall, 4.8, 4, .4, 0, 8.3, z);
+  const sides = [-1, 1].map(s => {
+    const h = new THREE.Group(); h.position.set(s * 2.21, 0, z); scene.add(h);
+    box(M(leaf), 2.2, 6.1, .14, -s * 1.1, 3.05, 0, h);
+    box(M(color), .08, .9, .12, -s * 1.98, 2.9, .12, h);
+    return h;
+  });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: glyph(label, color), transparent: true, depthWrite: false })); sign.position.set(0, 7.6, z + .25); scene.add(sign);
+  const light = new THREE.PointLight(color, 40, 20, 1.6); light.position.set(0, 4.5, z - 5); scene.add(light);
+  DOORS.push({ z, sides });
+}
+door(DZ[0], '#7f93ff', '#2a3264', 'B'); door(DZ[1], '#ff8a4c', '#5b2f22', '2B'); door(DZ[2], '#ffd48a', '#6b4a2c', '4C');
+for (const [z, c] of [[8, '#10121f'], [-17, '#1b2447'], [-43, '#3a2118'], [-70, '#4a3826']]) box(M(c), 16, .2, 26, 0, -.1, z);
+for (let z = 12; z > -82; z -= 4) for (const x of [-7.6, 7.6]) box(M('#20243a'), .2, 9, .2, x, 4.5, z);
+// room 1: the builder's frame
+const steel = M('#8d9be8', { metalness: .4, roughness: .4 });
+for (let z = -8; z > -28; z -= 5) { for (const x of [-4.6, 4.6]) { box(steel, .3, 8, .3, x, 4, z); box(steel, .5, .1, .5, x, .05, z); } box(steel, 9.5, .3, .3, 0, 8, z); }
+for (let i = 0; i < 26; i++) box(M('#aeb6d8'), 1.2, .4, .6, (rnd() < .5 ? -1 : 1) * (3 + rnd() * 1.2), .2 + (i % 3) * .42, -9 - rnd() * 17);
+const plan = new THREE.GridHelper(12, 24, 0x7f93ff, 0x39428a); plan.position.set(0, .02, -17); plan.scale.z = 2; scene.add(plan);
+// room 2: the seller's shelves of products
+const cols = ['#ff8a4c', '#e9d9c0', '#2f8f8a', '#c2452d', '#d8b06a'];
+for (const s of [-1, 1]) for (let y = .9; y < 7; y += 1.5) {
+  box(M('#2a1c16'), 1.3, .1, 22, s * 4.9, y - .05, -43);
+  for (let z = -34; z > -53; z -= 1.25) if (rnd() < .82) box(M(cols[(rnd() * 5) | 0], { emissive: '#1a0c06' }), .7, .4 + rnd() * .8, .7 + rnd() * .3, s * 4.9, y + .35, z);
+}
+const floating = [];
+for (let i = 0; i < 9; i++) { const m = box(M(cols[i % 5], { roughness: .3 }), .7, .7, .7, (i % 2 ? 1 : -1) * (2.4 + rnd()), 1.5 + rnd() * 3.5, -34 - i * 2.1); floating.push(m); }
+// room 3: home
+const sofa = M('#31407e'); box(sofa, 4.6, .8, 1.7, -1.2, .7, -69); box(sofa, 4.6, 1.4, .5, -1.2, 1.6, -69.8); box(sofa, .5, 1.2, 1.7, -3.7, .9, -69); box(sofa, .5, 1.2, 1.7, 1.3, .9, -69); box(M('#ffd48a'), 1.2, .9, .3, -2.5, 1.55, -69.3); box(M('#6b4a33'), 2.2, .14, 1.1, -1.2, .65, -66.8);
+const sky = document.createElement('canvas'); sky.width = 4; sky.height = 256; const sg = sky.getContext('2d'); const gr = sg.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#3b4fb0'); gr.addColorStop(.6, '#f08f6a'); gr.addColorStop(1, '#ffe0a3'); sg.fillStyle = gr; sg.fillRect(0, 0, 4, 256);
+const skyT = new THREE.CanvasTexture(sky); skyT.colorSpace = THREE.SRGBColorSpace;
+const win = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), new THREE.MeshBasicMaterial({ map: skyT, fog: false })); win.position.set(0, 4, -74); scene.add(win);
+for (const x of [-4.5, -1.5, 1.5, 4.5]) box(M('#4a3522'), .2, 6, .2, x, 4, -73.9);
+box(M('#4a3522'), 9.2, .2, .2, 0, 4, -73.9); box(M('#c7643f'), 4, 7, .3, -6.5, 3.5, -74); box(M('#c7643f'), 4, 7, .3, 6.5, 3.5, -74); box(M('#c7643f'), 9, 2, .3, 0, 8, -74);
+box(M('#d8cfc0'), .8, .7, .8, 3, .35, -69);
+for (let i = 0; i < 18; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), M('#3f8a62')); l.position.set(3 + (rnd() - .5) * .9, 1 + rnd() * 1.5, -69 + (rnd() - .5) * .6); l.scale.set(.6, 1.3, .35); l.rotation.z = (rnd() - .5) * 1.7; scene.add(l); }
+box(M('#222'), .08, 3, .08, -4.4, 1.5, -69); box(M('#f6e3b8', { emissive: '#ffc56b', emissiveIntensity: 1 }), .9, .6, .9, -4.4, 3.2, -69);
+const lamp = new THREE.PointLight('#ffc56b', 60, 18, 1.5); lamp.position.set(2, 4.5, -66); scene.add(lamp);
+// dust in the light
+const dg = new THREE.BufferGeometry(), dp = new Float32Array(1500);
+for (let i = 0; i < 500; i++) dp.set([(rnd() - .5) * 12, rnd() * 8, 8 - rnd() * 80], i * 3);
+dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: '#ffe3b0', size: .045, transparent: true, opacity: .7 })); scene.add(dust);
+
+const caps = [...document.querySelectorAll('.cap')];
+let p = 0, mx = 0, my = 0;
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || reduce) return; mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+loop((dt, now) => {
+  const goal = clamp(scrollY / (document.documentElement.scrollHeight - innerHeight));
+  p += (goal - p) * (reduce ? 1 : Math.min(1, dt * 4));
+  const z = 9 - p * 68;
+  camera.position.set(mx * 1.6, 3.3 - my * 1.2 + (reduce ? 0 : Math.sin(p * 90) * .05), z);
+  camera.lookAt(mx * .4, 3.6 - smooth(.86, 1, p) * 1.2, z - 10);
+  for (const d of DOORS) { const open = smooth(10, 2.2, z - d.z); d.sides[0].rotation.y = open * 1.9; d.sides[1].rotation.y = -open * 1.9; }
+  const idx = z > 2 ? 0 : z > DZ[1] + 9 ? 1 : z > DZ[2] + 9 ? 2 : 3;
+  caps.forEach((c, i) => c.classList.toggle('on', i === idx));
+  if (!reduce) { floating.forEach((m, i) => { m.rotation.x = now * .4 + i; m.rotation.y = now * .3 + i; }); dust.position.y = Math.sin(now * .2) * .3; }
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

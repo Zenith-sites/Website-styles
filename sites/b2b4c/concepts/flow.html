@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — دو رود</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root { --accent: #ffcf7d; }
+html, body { height: 100%; overflow: hidden; background: #05060d; }
+#c { position: fixed; inset: 0; touch-action: none; }
+.copy { position: fixed; z-index: 4; inset-inline: 16px; bottom: 92px; text-align: center; pointer-events: none; text-shadow: 0 0 20px #05060d; }
+.copy .sub { margin-inline: auto; }
+.steps { position: fixed; z-index: 5; bottom: 22px; inset-inline: 0; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.steps button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid #ffffff38; background: #05060daa; font-size: 13px; }
+.steps button[aria-pressed="true"] { background: #f2f0e8; color: #05060d; }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl" role="img" aria-label="دو رود ذره‌ای آبی و نارنجی که به هم می‌پیوندند و خانه، کلید و عبارت B2B4C را می‌سازند"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
+<div class="copy" aria-live="polite"><h1 id="h"></h1><p class="sub" id="s"></p></div>
+<div class="steps" id="steps"><button data-i="0">دو رود</button><button data-i="1">خانه</button><button data-i="2">کلید</button><button data-i="3">B2B4C</button></div>
+<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp } from './common.js';
+await document.fonts.load('900 200px Arch').catch(() => {});
+const canvas = document.getElementById('c');
+const { renderer, scene, camera } = stage(canvas, { fov: 40 });
+scene.background = new THREE.Color('#05060d');
+const N = matchMedia('(max-width: 700px)').matches ? 14000 : 34000;
+let sd = 3; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+// sample a drawing into N points; world width 20
+function shape(draw) {
+  const c = document.createElement('canvas'); c.width = 800; c.height = 500; const g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; draw(g);
+  const d = g.getImageData(0, 0, 800, 500).data, pts = [];
+  for (let y = 0; y < 500; y += 2) for (let x = 0; x < 800; x += 2) if (d[(y * 800 + x) * 4 + 3] > 128) pts.push([(x - 400) / 40, (250 - y) / 40]);
+  const out = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const [x, y] = pts[(rnd() * pts.length) | 0]; out.set([x + (rnd() - .5) * .07, y + (rnd() - .5) * .07, (rnd() - .5) * 1.1], i * 3); }
+  return out;
+}
+const house = shape(g => { g.lineWidth = 24; g.beginPath(); g.moveTo(180, 240); g.lineTo(400, 60); g.lineTo(620, 240); g.stroke(); g.strokeRect(230, 240, 340, 220); g.fillRect(365, 340, 70, 120); [[265, 275], [475, 275]].forEach(([x, y]) => g.fillRect(x, y, 60, 56)); g.fillRect(500, 90, 36, 80); });
+const key = shape(g => { g.lineWidth = 42; g.beginPath(); g.arc(250, 250, 105, 0, 7); g.stroke(); g.beginPath(); g.moveTo(355, 250); g.lineTo(670, 250); g.moveTo(570, 250); g.lineTo(570, 335); g.moveTo(655, 250); g.lineTo(655, 360); g.stroke(); });
+const word = shape(g => { g.font = '900 250px Arch'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('B2B4C', 400, 260, 780); });
+const seed = new Float32Array(N * 4); for (let i = 0; i < N; i++) seed.set([rnd(), rnd(), rnd(), i % 2], i * 4);
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(house, 3));
+geo.setAttribute('key', new THREE.BufferAttribute(key, 3));
+geo.setAttribute('word', new THREE.BufferAttribute(word, 3));
+geo.setAttribute('seed', new THREE.BufferAttribute(seed, 4));
+const U = { uT: { value: 0 }, uW: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector3(99, 99, 0) }, uSize: { value: 1 } };
+const mat = new THREE.ShaderMaterial({
+  uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `
+    attribute vec4 seed; attribute vec3 key, word; uniform float uT, uSize; uniform vec3 uW, uMouse; varying vec3 vC; varying float vA;
+    void main(){
+      float side = seed.w * 2.0 - 1.0;                        // -1 builder (left), +1 seller (right)
+      float f = fract(seed.x + uT * (0.035 + seed.y * 0.02)); // position along the river, outer -> centre
+      float x = side * (1.0 - f) * 24.0;
+      float spread = 0.35 + (1.0 - f) * 1.7;
+      vec3 river = vec3(x, side * sin((1.0 - f) * 3.4) * 4.2 + (seed.y - 0.5) * spread * 2.0 + sin(f * 18.0 + uT + seed.z * 6.0) * 0.25, (seed.z - 0.5) * spread * 3.0);
+      // weights morph the river into a shape, particle by particle
+      float a = smoothstep(seed.z * 0.45, seed.z * 0.45 + 0.55, uW.x), b = smoothstep(seed.z * 0.45, seed.z * 0.45 + 0.55, uW.y), c = smoothstep(seed.z * 0.45, seed.z * 0.45 + 0.55, uW.z);
+      vec3 p = mix(mix(mix(river, position, a), key, b), word, c);
+      p += vec3(sin(uT * 1.3 + seed.x * 40.0), cos(uT * 1.1 + seed.y * 40.0), 0.0) * 0.04;
+      vec2 d = p.xy - uMouse.xy; float push = exp(-dot(d, d) * 0.35); p.xy += normalize(d + 0.001) * push * 1.8; p.z += push * 2.0;
+      vec3 blue = vec3(0.30, 0.45, 1.0), orange = vec3(1.0, 0.45, 0.18), gold = vec3(1.0, 0.80, 0.45);
+      float shaped = max(a, max(b, c));
+      vC = mix(side < 0.0 ? blue : orange, gold, shaped * smoothstep(0.55, 1.0, seed.y));
+      vA = mix(smoothstep(0.0, 0.12, f) * (1.0 - smoothstep(0.93, 1.0, f)), 1.0, shaped);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
+      gl_PointSize = uSize * (1.0 + seed.y * 2.2) * 30.0 / -mv.z;
+    }`,
+  fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vC, (1.0 - d * 2.0) * vA * 0.8); }`
+});
+const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+const TEXT = [
+  ['دو رود، دو دانش.', 'آبی سازنده است و نارنجی فروشنده.'],
+  ['وقتی به هم می‌رسند، <em>خانه</em> می‌شود.', 'انتخاب محصول متناسب با پروژه.'],
+  ['و خانه <em>تحویل</em> می‌شود.', 'خریدار نتیجه‌ی این تصمیم را تجربه می‌کند.'],
+  ['همکاری برای <em>خریدار</em>', 'Business to Business for Consumer']];
+const h = document.getElementById('h'), s = document.getElementById('s'), btns = [...document.querySelectorAll('#steps button')];
+let step = 0, stepAt = 0, manual = false;
+function set(i, now) { step = i; stepAt = now; h.innerHTML = TEXT[i][0]; s.textContent = TEXT[i][1]; btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
+btns.forEach(b => b.onclick = () => { manual = true; set(+b.dataset.i, performance.now() / 1000); });
+set(reduce ? 3 : 0, performance.now() / 1000);
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), m = new THREE.Vector3(99, 99, 0);
+const point = e => { ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); ray.ray.intersectPlane(plane, m); };
+canvas.onpointermove = canvas.onpointerdown = point; canvas.onpointerleave = canvas.onpointerup = e => { if (e.type === 'pointerleave' || e.pointerType !== 'mouse') m.set(99, 99, 0); };
+const W = U.uW.value;
+loop((dt, now) => {
+  if (!manual && !reduce && now - stepAt > (step === 0 ? 4 : 5)) set((step + 1) % 4, now);
+  U.uT.value = reduce ? 4 : now; U.uMouse.value.lerp(m, .2); U.uSize.value = renderer.getPixelRatio() * innerHeight / 900 * Math.max(1, Math.max(22, 30 / camera.aspect) / 30);
+  const k = Math.min(1, dt * 1.8);
+  W.x += ((step >= 1 ? 1 : 0) - W.x) * k; W.y += ((step >= 2 ? 1 : 0) - W.y) * k; W.z += ((step === 3 ? 1 : 0) - W.z) * k;
+  if (reduce) W.set(1, 1, 1);
+  const d = Math.max(22, 30 / camera.aspect);
+  camera.position.set(reduce ? 0 : Math.sin(now * .15) * d * .16, 0, d); camera.lookAt(0, -d * .1, 0);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

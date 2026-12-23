@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — خودت بکش</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root { --accent: #2f4fe0; }
+html, body { height: 100%; overflow: hidden; background: #eef0f6; color: #151a33; }
+#c { position: fixed; inset: 0; touch-action: none; cursor: crosshair; }
+.head { position: fixed; z-index: 4; right: clamp(16px, 4vw, 56px); top: 70px; max-width: min(520px, 90%); pointer-events: none; text-shadow: 0 0 18px #eef0f6, 0 0 6px #eef0f6; }
+.foot { position: fixed; z-index: 5; bottom: 18px; inset-inline: 0; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; padding: 0 12px; font-size: 13px; }
+.foot .pill, .foot label { background: #fff; border: 1px solid #c5cbe3; }
+.foot label { min-height: 44px; border-radius: 99px; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
+.foot input { width: 110px; accent-color: #2f4fe0; }
+.phase { position: fixed; z-index: 4; left: clamp(16px, 4vw, 56px); bottom: 84px; display: grid; gap: 6px; font-size: 13px; }
+.phase span { opacity: .35; transition: opacity .3s, translate .3s; }
+.phase span.on { opacity: 1; translate: 8px 0; font-weight: 700; }
+.phase i { display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; background: var(--c); }
+@media (max-width: 700px) { .phase { bottom: 130px; } }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl" role="img" aria-label="زمین نقشه‌کشی؛ با کشیدن یک مستطیل خانه ساخته می‌شود"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
+<div class="head"><h1>شما بکشید.<br><em>ما با هم می‌سازیم.</em></h1><p class="sub" id="say" aria-live="polite">روی زمین یک مستطیل بکشید تا خانه‌ی خودتان قد بکشد.</p></div>
+<div class="phase"><span data-p="0"><i style="--c:#2f4fe0"></i>سازنده: اسکلت</span><span data-p="1"><i style="--c:#ff7a3d"></i>فروشنده: پنجره و نما</span><span data-p="2"><i style="--c:#f2b51d"></i>خریدار: چراغ خانه</span></div>
+<div class="foot"><label>طبقات <input type="range" id="floors" min="1" max="7" value="3"><b id="fv">۳</b></label><button class="pill" id="auto">یک خانه برایم بساز</button><button class="pill" id="clear">پاک کردن</button></div>
+<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
+const canvas = document.getElementById('c');
+const { renderer, scene, camera } = stage(canvas, { fov: 30 });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+scene.background = new THREE.Color('#eef0f6'); scene.fog = new THREE.Fog('#eef0f6', 80, 170);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9bfd8, 2.1));
+const sun = new THREE.DirectionalLight(0xfff3da, 1.6); sun.position.set(12, 24, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22 }); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({ color: '#e6e9f4' })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.02; ground.receiveShadow = true; scene.add(ground);
+scene.add(new THREE.GridHelper(60, 60, 0x9aa5d6, 0xc3c9e4));
+const unit = new THREE.BoxGeometry(1, 1, 1);
+const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .7 });
+const mats = { frame: M('#2f4fe0'), wall: M('#fffaf2'), win: M('#ff7a3d'), roof: M('#1d2352'), tree: M('#5c9a72') };
+const marker = new THREE.Mesh(unit, new THREE.MeshBasicMaterial({ color: '#2f4fe0', transparent: true, opacity: .25 })); marker.visible = false; scene.add(marker);
+const towns = [];
+const G = 1.5;   // bay size
+function build(x0, z0, nx, nz, floors) {
+  const root = new THREE.Group(); scene.add(root);
+  const parts = [], glass = M('#27305c'); glass.emissive.set('#ffbe45'); glass.emissiveIntensity = 0;
+  const add = (mat, sx, sy, sz, x, y, z, a, dy = 6, parent = root) => {
+    const m = new THREE.Mesh(unit, mat); m.scale.set(sx, sy, sz); m.castShadow = m.receiveShadow = true; parent.add(m);
+    parts.push({ m, x, y, z, a, dy }); return m;
+  };
+  const W = nx * G, D = nz * G, FH = 1.15;
+  for (let f = 0; f < floors; f++) {
+    const a = f / floors * .34;
+    for (let i = 0; i <= nx; i++) for (let k = 0; k <= nz; k++) if (i === 0 || i === nx || k === 0 || k === nz) add(mats.frame, .12, FH, .12, x0 + i * G, f * FH + FH / 2, z0 + k * G, a);
+    add(mats.frame, W + .2, .1, D + .2, x0 + W / 2, (f + 1) * FH, z0 + D / 2, a + .04);
+    const side = (count, at) => { for (let i = 0; i < count; i++) {
+      const [x, z, along] = at(i), b = .42 + (f / floors + i / count * .2) * .28;
+      add(mats.wall, along ? G - .14 : .08, FH - .12, along ? .08 : G - .14, x, f * FH + FH / 2, z, b, 3);
+      add(mats.win, along ? .8 : .12, .72, along ? .12 : .8, x, f * FH + FH / 2, z, b + .03, 3);
+      add(glass, along ? .68 : .16, .6, along ? .16 : .68, x, f * FH + FH / 2, z, b + .05, 3);
+    } };
+    side(nx, i => [x0 + (i + .5) * G, z0 + D + .08, true]); side(nx, i => [x0 + (i + .5) * G, z0 - .08, true]);
+    side(nz, i => [x0 + W + .08, z0 + (i + .5) * G, false]); side(nz, i => [x0 - .08, z0 + (i + .5) * G, false]);
+  }
+  add(mats.roof, W + .5, .22, D + .5, x0 + W / 2, floors * FH + .16, z0 + D / 2, .76, 8);
+  add(mats.wall, G * .8, .5, G * .8, x0 + G * .6, floors * FH + .5, z0 + G * .6, .8, 8);
+  for (let i = 0; i < 4; i++) add(mats.tree, .55, .8 + Math.random() * .5, .55, x0 + Math.random() * W, .5, z0 + D + 1 + Math.random() * .6, .84 + i * .02, 2);
+  towns.push({ root, parts, glass, t: reduce ? 1 : 0 });
+}
+const say = document.getElementById('say'), fl = document.getElementById('floors'), fv = document.getElementById('fv');
+const fa = n => n.toLocaleString('fa-IR');
+fl.oninput = () => fv.textContent = fa(+fl.value);
+let count = 0, mine = 0;
+function place(x0, z0, nx, nz, floors) {
+  if (towns.length > 7) scene.remove(towns.shift().root);
+  build(x0, z0, nx, nz, floors); count++;
+}
+const demo = () => { const spots = [[-3, -1.5], [4.5, -5], [-9, -4.5], [3, 4.5], [-7.5, 4.5], [9, 0], [-12, 1.5], [-1.5, -9]]; const [x, z] = spots[mine++ % spots.length]; place(x, z, 2 + (mine % 2), 2, +fl.value); };
+document.getElementById('auto').onclick = demo;
+document.getElementById('clear').onclick = () => { towns.splice(0).forEach(t => scene.remove(t.root)); count = 0; mine = 0; say.textContent = 'زمین خالی است. یک مستطیل بکشید.'; };
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+const at = e => { ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera); return ray.ray.intersectPlane(plane, hit) && { x: clamp(Math.round(hit.x / G), -10, 10), z: clamp(Math.round(hit.z / G), -10, 10) }; };
+let start = null, end = null, used = false;
+const area = () => ({ x: Math.min(start.x, end.x), z: Math.min(start.z, end.z), nx: clamp(Math.abs(end.x - start.x), 1, 5), nz: clamp(Math.abs(end.z - start.z), 1, 5) });
+canvas.onpointerdown = e => { const p = at(e); if (!p) return; used = true; start = end = p; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => { if (!start) return; end = at(e) || end; };
+canvas.onpointerup = () => { if (!start) return; const a = area(); place(a.x * G, a.z * G, a.nx, a.nz, +fl.value); start = null; };
+canvas.onpointercancel = () => start = null;
+const phases = [...document.querySelectorAll('.phase span')];
+const t0 = performance.now(); let angle = .65, shownPhase = -1;
+loop(dt => {
+  if (!used && !count && performance.now() - t0 > 2500) { used = true; demo(); }
+  marker.visible = !!start;
+  if (start) { const a = area(); marker.scale.set(a.nx * G, +fl.value * 1.15, a.nz * G); marker.position.set((a.x + a.nx / 2) * G, +fl.value * 1.15 / 2, (a.z + a.nz / 2) * G); }
+  for (const town of towns) {
+    town.t = Math.min(1, town.t + dt / 4.2);
+    for (const p of town.parts) { const k = smooth(p.a, p.a + .14, town.t); p.m.visible = k > 0; p.m.position.set(p.x, p.y + (1 - k) * p.dy, p.z); }
+    town.glass.emissiveIntensity = smooth(.86, 1, town.t) * .95;
+  }
+  const last = towns[towns.length - 1], ph = !last ? -1 : last.t < .42 ? 0 : last.t < .86 ? 1 : 2;
+  if (ph !== shownPhase) { shownPhase = ph; phases.forEach((s, i) => s.classList.toggle('on', i === ph)); if (ph === 2) say.textContent = `چراغ روشن شد. ${fa(count)} خانه از همکاری ساخته‌اید؛ یکی دیگر بکشید.`; else if (ph === 0) say.textContent = 'اسکلت بالا می‌رود…'; }
+  if (!start && !reduce) angle += dt * .04;
+  const d = Math.max(36, 31 / camera.aspect);
+  camera.position.set(Math.sin(angle) * d * .72, d * .6, Math.cos(angle) * d * .72); camera.lookAt(0, camera.aspect < .9 ? 6 : 3, 0);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
