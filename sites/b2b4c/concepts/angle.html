@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — زاویه‌ی خریدار</title>
+<link rel="stylesheet" href="common.css">
+<style>
+html, body { height: 100%; overflow: hidden; }
+#c { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+#c:active { cursor: grabbing; }
+.copy { position: fixed; z-index: 5; inset-inline: clamp(16px, 4vw, 56px); bottom: clamp(108px, 17vh, 170px); pointer-events: none; }
+.copy > div { text-shadow: 0 2px 18px #0b0d16, 0 0 40px #0b0d16; transition: opacity .6s, translate .8s cubic-bezier(.2,.8,.2,1); }
+.copy .after { position: absolute; bottom: 0; opacity: 0; translate: 0 22px; }
+.locked .copy .after { opacity: 1; translate: 0 0; }
+.locked .copy .before { opacity: 0; translate: 0 -22px; }
+.dial { position: fixed; z-index: 6; left: 50%; translate: -50% 0; bottom: 26px; width: min(560px, calc(100% - 32px)); direction: ltr; text-align: center; }
+.dial input { width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; cursor: ew-resize; }
+.dial input::-webkit-slider-runnable-track { height: 14px; background: repeating-linear-gradient(90deg, #f2f0e870 0 1px, transparent 1px 14px); }
+.dial input::-moz-range-track { height: 14px; background: repeating-linear-gradient(90deg, #f2f0e870 0 1px, transparent 1px 14px); }
+.dial input::-webkit-slider-thumb { appearance: none; width: 4px; height: 34px; margin-top: -10px; background: #ffd48a; box-shadow: 0 0 18px #ffd48a; border: 0; }
+.dial input::-moz-range-thumb { width: 4px; height: 34px; background: #ffd48a; border: 0; border-radius: 0; }
+.dial .mark { position: absolute; top: -18px; left: var(--at); translate: -50% 0; font-size: 12px; color: #ffd48a; white-space: nowrap; }
+.dial .mark::after { content: "▼"; display: block; font-size: 8px; }
+.legend { display: flex; gap: 18px; justify-content: center; font-size: 12px; direction: rtl; opacity: .85; }
+.legend i { display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px; background: var(--c); }
+.flash { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(60% 40% at 50% 40%, #ffd48a44, transparent); opacity: 0; transition: opacity 1.2s; }
+.locked .flash { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl" aria-label="قطعه‌های پراکنده‌ای که از زاویه‌ی خریدار عبارت B2B4C را می‌سازند" role="img"></canvas>
+<div class="flash"></div>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
+<div class="copy">
+  <div class="before"><h1>از اینجا فقط قطعه می‌بینید.</h1><p class="sub">ماوس را حرکت دهید، بکشید، یا درجه را بچرخانید تا <em style="color:#ffd48a;font-style:normal">زاویه‌ی خریدار</em> را پیدا کنید.</p></div>
+  <div class="after"><h1>همکاری برای <em style="color:#ffd48a">خریدار</em></h1><p class="sub">سازنده و فروشنده هرکدام قطعه‌ای دارند. معنا وقتی کامل می‌شود که از نگاه خریدار کنار هم بنشینند.</p></div>
+</div>
+<div class="dial" style="--at:50%">
+  <span class="mark">نگاه خریدار</span>
+  <input id="ang" type="range" min="-100" max="100" value="-78" aria-label="زاویه‌ی دید">
+  <div class="legend"><span><i style="--c:#6f86ff"></i>سازنده</span><span><i style="--c:#ff8a4c"></i>فروشنده</span><span><i style="--c:#ffd48a"></i>خریدار</span></div>
+</div>
+<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp } from './common.js';
+const canvas = document.getElementById('c'), input = document.getElementById('ang'), body = document.body;
+const COL = { a: new THREE.Color('#6f86ff'), b: new THREE.Color('#ff8a4c'), w: new THREE.Color('#e9ebff'), c: new THREE.Color('#ffd48a') };
+await document.fonts.load('900 200px Arch').catch(() => {});
+
+let mesh, D = 40, built = '';
+const dummy = new THREE.Object3D();
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+
+// Sample the word on a 2D canvas, then push every sample along the ray from the "buyer's eye":
+// from that one point the cloud projects back exactly onto the letters; from anywhere else it is rubble.
+function sample(lines) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+  const W = 900, LH = 300; cv.width = W; cv.height = LH * lines.length;
+  g.textBaseline = 'middle'; g.font = `900 ${lines.length > 1 ? 330 : 250}px Arch, Arial`;
+  const pts = [];
+  lines.forEach((text, li) => {
+    const widths = [...text].map(ch => g.measureText(ch).width), total = widths.reduce((a, b) => a + b, 0), fit = Math.min(1, (W - 20) / total);
+    let x = (W - total * fit) / 2;
+    [...text].forEach((ch, i) => {
+      g.clearRect(0, 0, W, cv.height); g.save(); g.translate(x, LH * li + LH / 2); g.scale(fit, 1); g.fillStyle = '#fff'; g.fillText(ch, 0, 0); g.restore();
+      const data = g.getImageData(0, 0, W, cv.height).data, step = 11;
+      const who = lines.join('').length && (li * lines[0].length + i);   // 0:B 1:2 2:B 3:4 4:C
+      for (let py = step / 2; py < cv.height; py += step) for (let px = step / 2; px < W; px += step)
+        if (data[((py | 0) * W + (px | 0)) * 4 + 3] > 128) pts.push({ x: px - W / 2, y: cv.height / 2 - py, who });
+      x += widths[i] * fit;
+    });
+  });
+  return { pts, W };
+}
+
+const { renderer, scene, camera } = stage(canvas, { fov: 35, onResize: build });
+scene.background = new THREE.Color('#0b0d16');
+scene.add(new THREE.HemisphereLight(0xffffff, 0x1b1f3a, 1.5));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(8, 14, 20); scene.add(sun);
+const grid = new THREE.GridHelper(400, 100, 0x2b3466, 0x1a2044); grid.position.y = -11; scene.add(grid);
+
+function build(w, h) {
+  const narrow = w / h < 0.9, aspect = w / h;
+  const worldW = narrow ? 14 : 22;
+  D = Math.max(34, (worldW * (narrow ? 1.12 : 1.22)) / (2 * Math.tan(THREE.MathUtils.degToRad(17.5)) * aspect));
+  scene.fog = new THREE.Fog('#0b0d16', D * 0.9, D * 1.9);
+  const key = narrow + ':' + Math.round(D);
+  if (key === built) return; built = key;
+  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
+  const { pts, W } = sample(narrow ? ['B2B', '4C'] : ['B2B4C']);
+  const u = worldW / W, eye = new THREE.Vector3(0, 0, D);
+  mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .55, metalness: .15 }), pts.length);
+  pts.forEach((p, i) => {
+    const t = new THREE.Vector3(p.x * u, p.y * u + (narrow ? 2.5 : 1.8), 0);
+    const k = 0.5 + rnd() * 0.9;                                       // depth along the sight line
+    const pos = t.sub(eye).multiplyScalar(k).add(eye), s = 11 * u * 0.9 * k;
+    dummy.position.copy(pos); dummy.scale.set(s, s, s * (0.4 + rnd() * rnd() * 2.2)); dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    const c = p.who === 0 ? COL.a : p.who === 2 ? COL.b : p.who === 4 ? COL.c : p.who === 1 ? (rnd() < .5 ? COL.a : COL.b) : COL.w;
+    mesh.setColorAt(i, c);
+  });
+  scene.add(mesh);
+}
+
+let value = -0.78, target = -0.78, touched = false, drag = null, lockedAt = 0;
+const set = v => { target = clamp(v, -1, 1); touched = true; };
+input.addEventListener('input', () => set(input.value / 100));
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse' && !drag) set((e.clientX / innerWidth - 0.5) * 2.2);
+  else if (drag) set(drag.v + (e.clientX - drag.x) / innerWidth * 2.2);
+});
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, v: target }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerup', () => drag = null);
+if (reduce) { value = target = 0; }
+
+const start = performance.now();
+loop((dt, now) => {
+  if (!touched && !reduce && performance.now() - start > 4200) target = 0;       // idle: the answer shows itself
+  if (Math.abs(target) < 0.06) target = 0;                                        // magnetic sweet spot
+  value += (target - value) * Math.min(1, dt * (touched ? 7 : 1.6));
+  if (Math.abs(value) < 0.004) value = 0;
+  input.value = Math.round(value * 100);
+  const locked = Math.abs(value) < 0.035;
+  body.classList.toggle('locked', locked);
+  lockedAt = locked ? lockedAt || now : 0;
+  const a = value * 1.15;
+  camera.position.set(Math.sin(a) * D, Math.abs(value) * 9, Math.cos(a) * D);
+  camera.lookAt(0, 0, 0);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

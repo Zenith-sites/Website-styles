@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — از زمین تا کلید</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root { --accent: #ffd48a; }
+.track { height: 620vh; }
+.view { position: fixed; inset: 0; }
+.big { position: fixed; z-index: 1; left: 2vw; bottom: -4vh; direction: ltr; font: 900 clamp(96px, 22vw, 380px)/1 "Arch", sans-serif; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px #f2f0e845; pointer-events: none; }
+.step { position: fixed; z-index: 3; right: clamp(16px, 5vw, 80px); top: 50%; width: min(440px, calc(100% - 32px)); translate: 0 calc(-50% + 30px); opacity: 0; transition: opacity .5s, translate .7s cubic-bezier(.2,.8,.2,1); pointer-events: none; text-shadow: 0 2px 24px #0b0d16; }
+.step.on { opacity: 1; translate: 0 -50%; }
+.step small { display: block; font-size: 13px; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+.bar { position: fixed; z-index: 4; inset-inline: 0; bottom: 0; height: 4px; background: var(--accent); transform-origin: right; scale: 0 1; }
+.cue { position: fixed; z-index: 4; bottom: 22px; left: 50%; translate: -50% 0; font-size: 12px; opacity: .8; text-align: center; transition: opacity .3s; }
+.cue::after { content: ""; display: block; width: 1px; height: 34px; margin: 6px auto 0; background: linear-gradient(#f2f0e8, transparent); }
+@media (max-width: 700px) { .step { top: auto; bottom: 7vh; translate: 0 30px; } .step.on { translate: 0 0; } }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl view"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
+<div class="big" id="big" aria-hidden="true">B2B</div>
+<section class="step on"><small>پیش از ساخت</small><h1>هر خانه اول<br>یک <em>همکاری</em> است.</h1><p class="sub">اسکرول کنید و ببینید از زمین خالی تا روشن‌شدن چراغ خانه چه کسانی کنار هم قرار می‌گیرند.</p></section>
+<section class="step"><small>B · سازنده</small><h1>اسکلت بالا می‌رود.</h1><p class="sub">سازنده می‌داند پروژه چه می‌خواهد.</p></section>
+<section class="step"><small>2B · فروشنده</small><h1>محصول سر جایش می‌نشیند.</h1><p class="sub">فروشنده می‌داند کدام محصول متناسب با پروژه است.</p></section>
+<section class="step"><small>4 · برای</small><h1>آخرین قطعه، با هم.</h1><p class="sub">این همکاری با توجه به نیاز خریدار شکل می‌گیرد.</p></section>
+<section class="step"><small>C · خریدار</small><h1>چراغ <em>خانه‌ی شما</em> روشن می‌شود.</h1><p class="sub">خریدار نتیجه‌ی این تصمیم را در ساختمانی که تحویل می‌گیرد تجربه می‌کند.</p></section>
+<div class="bar" id="bar"></div>
+<div class="cue" id="cue">اسکرول کنید</div>
+<div class="track"></div>
+<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
+const { renderer, scene, camera } = stage(document.getElementById('c'), { fov: 34 });
+const V = (x, y, z) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h);
+const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+scene.fog = new THREE.Fog('#1b2a6b', 45, 150); scene.background = C('#1b2a6b');
+const hemi = new THREE.HemisphereLight(0xdfe6ff, 0x202446, 1.7); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.2); sun.position.set(14, 22, 10); scene.add(sun);
+sun.castShadow = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 24, bottom: -6 }); sun.shadow.mapSize.set(1024, 1024);
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, ...o });
+const box = (w, h, d, mat, x = 0, y = 0, z = 0, parent = scene) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+};
+
+// ground: blueprint sheet + glowing footprint
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), std('#141d4d')); ground.rotation.x = -Math.PI / 2; ground.position.y = -.02; ground.receiveShadow = true; scene.add(ground);
+const grid = new THREE.GridHelper(120, 80, 0x4a5fc7, 0x2a3784); scene.add(grid);
+const lineMat = new THREE.LineBasicMaterial({ color: 0xbcc8ff, transparent: true });
+const rect = (w, d, y) => { const g = new THREE.BufferGeometry().setFromPoints([V(-w, y, -d), V(w, y, -d), V(w, y, d), V(-w, y, d), V(-w, y, -d)]); const l = new THREE.Line(g, lineMat); scene.add(l); return l; };
+rect(4, 3, .04); rect(4.6, 3.6, .04);
+// ghost of the finished building, drawn in lines before anything is built
+const ghost = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(8, 12.6, 6)), new THREE.LineBasicMaterial({ color: 0x9fb0ff, transparent: true, opacity: .45 })); ghost.position.y = 6.3; scene.add(ghost);
+
+const FLOORS = 7, FH = 1.75;
+const pieces = [];   // {m, from, to, a, b, spin}
+const add = (m, offset, a, b, spin = 0) => { pieces.push({ m, to: m.position.clone(), from: m.position.clone().add(offset), a, b, spin }); };
+// stage 1: the builder's frame
+const concrete = std('#aab4e8');
+for (let f = 0; f < FLOORS; f++) {
+  const t = .17 + f * .032;
+  for (const x of [-3.8, 0, 3.8]) for (const z of [-2.8, 2.8]) add(box(.28, FH, .28, concrete, x, f * FH + FH / 2, z), V(0, 16, 0), t, t + .05);
+  add(box(8.1, .18, 6.1, std('#6f86ff'), 0, (f + 1) * FH, 0), V(0, 18, 0), t + .015, t + .065);
+}
+// stage 2: the seller's products — facade panels and windows fly in from both sides
+const lit = [];
+const frame = std('#ff8a4c'), wall = std('#eee7da');
+for (let f = 0; f < FLOORS; f++) for (let i = 0; i < 4; i++) for (const side of [1, -1]) {
+  const x = -3 + i * 2, y = f * FH + FH / 2 + .08, z = side * 3.02;
+  const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  box(1.86, FH - .2, .1, wall, 0, 0, 0, g);
+  box(1.16, 1.14, .14, frame, 0, -.02, side * .02, g);
+  const glass = std('#1d2a55', { roughness: .15, metalness: .6, emissive: '#000000' });
+  box(1.0, .98, .18, glass, 0, -.02, side * .03, g);
+  box(.05, .98, .2, frame, 0, -.02, side * .03, g);
+  lit.push({ glass, f, i, side, r: rnd() });
+  const t = .42 + rnd() * .15;
+  add(g, V((rnd() - .5) * 30 + (i < 2 ? -18 : 18), rnd() * 10, side * (10 + rnd() * 14)), t, t + .07, 1);
+}
+for (const side of [1, -1]) for (let f = 0; f < FLOORS; f++) {
+  const m = box(.12, FH - .2, 5.9, wall, side * 4.02, f * FH + FH / 2 + .08, 0); const t = .46 + f * .016; add(m, V(side * 22, 0, 0), t, t + .06);
+}
+// stage 3: crane + the last piece
+const craneMat = std('#ffd48a'); const crane = new THREE.Group(); scene.add(crane);
+box(.34, 17, .34, craneMat, 0, 8.5, 0, crane);
+for (let y = .6; y < 16.6; y += .8) box(.5, .06, .5, craneMat, 0, y, 0, crane);
+box(12, .3, .3, craneMat, -4, 17, 0, crane); box(1.4, .9, .7, concrete, 1.8, 16.7, 0, crane);
+crane.position.set(7.5, 0, -1);
+const cable = box(.04, 1, .04, craneMat, 0, 0, -1);
+const roof = new THREE.Group(); scene.add(roof);
+box(8.6, .35, 6.6, std('#ff8a4c'), 0, 0, 0, roof); box(3, .9, 2.4, wall, -1.6, .6, 0, roof); box(1.4, .4, 1.4, std('#6f86ff'), 2.2, .35, .8, roof);
+const roofY = FLOORS * FH + .3;
+// stage 4: the buyer — one window glows first, then the neighbourhood
+const home = lit.find(l => l.f === 3 && l.i === 1 && l.side === 1);
+const homeLight = new THREE.PointLight('#ffc56b', 0, 14, 1.6); homeLight.position.set(-1, 3 * FH + .9, 4); scene.add(homeLight);
+const door = box(1.3, 1.5, .2, std('#ffd48a', { emissive: '#ffb347', emissiveIntensity: 0 }), -1, .78, 3.14);
+// city in depth: real parallax, windows lit at dusk
+const cityWin = new THREE.MeshBasicMaterial({ color: '#ffd48a', transparent: true, opacity: 0 });
+for (let i = 0; i < 90; i++) {
+  const a = rnd() * Math.PI * 2, r = 22 + rnd() * 60, h = 2 + rnd() * rnd() * 18, w = 2 + rnd() * 3, x = Math.cos(a) * r, z = Math.sin(a) * r;
+  if (z > 6 && Math.abs(x) < 26) continue;
+  box(w, h, w, std('#25347d'), x, h / 2, z);
+  for (let k = 0; k < h * 1.2; k++) if (rnd() < .5) { const q = new THREE.Mesh(new THREE.PlaneGeometry(.25, .35), cityWin); q.position.set(x + (rnd() - .5) * (w - .4), .5 + rnd() * (h - 1), z + w / 2 + .02); scene.add(q); }
+}
+
+const steps = [...document.querySelectorAll('.step')], big = document.getElementById('big'), bar = document.getElementById('bar'), cue = document.getElementById('cue');
+const LETTERS = ['B2B4C', 'B', '2B', '4', 'C'], CUTS = [0, .15, .4, .62, .78];
+let p = 0, mx = 0, my = 0;
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || reduce) return; mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+const sky = [C('#1b2a6b'), C('#8c4a62'), C('#090b1c')];
+// camera keyframes: [progress, azimuth, height, distance, lookY]
+const KEYS = [[0, .7, 17, 38, 4], [.3, .45, 11, 34, 6], [.55, -.35, 9, 34, 6.5], [.72, -.1, 15, 36, 9], [.86, .25, 8, 33, 6], [1, .05, 7, 25, 6]];
+function cam(t) {
+  let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
+  const A = KEYS[i], B = KEYS[i + 1], k = smooth(A[0], B[0], t);
+  return A.map((v, j) => v + (B[j] - v) * k);
+}
+loop((dt, now) => {
+  const goal = clamp(scrollY / (document.documentElement.scrollHeight - innerHeight));
+  p += (goal - p) * (reduce ? 1 : Math.min(1, dt * 6));
+  let idx = 0; CUTS.forEach((c, i) => { if (p >= c) idx = i; });
+  steps.forEach((s, i) => s.classList.toggle('on', i === idx));
+  big.textContent = LETTERS[idx]; bar.style.scale = p + ' 1'; cue.style.opacity = p > .03 ? 0 : .8;
+  for (const q of pieces) {
+    const k = smooth(q.a, q.b, p);
+    q.m.visible = k > 0; q.m.position.lerpVectors(q.from, q.to, k);
+    if (q.spin) q.m.rotation.set((1 - k) * 3, (1 - k) * 4, (1 - k) * 2);
+  }
+  ghost.material.opacity = .45 * (1 - smooth(.2, .55, p));
+  const c = smooth(.56, .62, p), lower = smooth(.63, .76, p);
+  crane.position.y = -18 * (1 - c) - 19 * smooth(.8, .9, p);
+  crane.rotation.y = .5 * (1 - lower);
+  roof.visible = p > .57; roof.position.set(7 * (1 - smooth(.62, .7, p)), roofY + 6 * (1 - lower), 0);
+  cable.visible = roof.visible && p < .765; const top = 17 + crane.position.y, ry = roof.position.y + 1;
+  cable.position.set(roof.position.x, (top + ry) / 2, roof.position.x > 1 ? -.5 : 0); cable.scale.y = Math.max(.01, top - ry);
+  // dusk
+  const d1 = smooth(.7, .82, p), d2 = smooth(.82, .93, p);
+  scene.background.copy(sky[0]).lerp(sky[1], d1).lerp(sky[2], d2); scene.fog.color.copy(scene.background);
+  hemi.intensity = 1.7 - 1.2 * d2; sun.intensity = 2.2 - 1.9 * d2; sun.color.set('#fff1d6').lerp(C('#ff8a4c'), d1);
+  const mine = smooth(.8, .86, p);
+  for (const l of lit) {
+    const on = l === home ? mine : smooth(.88 + l.r * .1, .9 + l.r * .1, p) * (l.r > .35 ? 1 : 0);
+    l.glass.emissive.set('#ffbf5e'); l.glass.emissiveIntensity = on * (l === home ? 1.5 + (reduce ? 0 : Math.sin(now * 3) * .25) : .55);
+  }
+  door.visible = p > .5;
+  homeLight.intensity = mine * 26; door.material.emissiveIntensity = d2 * .8; cityWin.opacity = d2 * .9; grid.material.opacity = 1 - d2 * .7; grid.material.transparent = true;
+  const [, az, h, dist, ly] = cam(p);
+  const narrow = camera.aspect < .9, far = narrow ? 1.75 : 1;
+  const a = az + mx * .22;
+  camera.position.set(Math.sin(a) * dist * far, h - my * 3, Math.cos(a) * dist * far);
+  camera.lookAt(0, ly - (narrow ? 4 * (dist / 34) : 0), 0);
+  // text sits on the right: slide the building to the left on wide screens
+  const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
+  if (!narrow) camera.setViewOffset(W, H, W * .17, 0, W, H); else camera.clearViewOffset();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

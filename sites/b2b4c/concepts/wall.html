@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — پشت دیوار</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root { --accent: #63f0d2; }
+html, body { height: 100%; overflow: hidden; }
+#c { position: fixed; inset: 0; touch-action: none; }
+.head { position: fixed; z-index: 4; right: clamp(16px, 4vw, 56px); top: 74px; pointer-events: none; text-shadow: 0 2px 20px #000a; }
+.scrim { position: fixed; z-index: 2; inset: 0 0 auto; height: 42%; background: linear-gradient(#0b0d16e6 30%, transparent); pointer-events: none; }
+.ring { position: fixed; z-index: 3; left: 0; top: 0; border: 2px solid var(--accent); border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 7px #63f0d222, 0 0 50px #63f0d255, inset 0 0 40px #63f0d233; }
+.ring::after { content: "نگاه B2B4C"; padding: 2px 10px; border-radius: 99px; background: #071a1ce6; position: absolute; left: 50%; bottom: -30px; translate: -50% 0; font-size: 12px; white-space: nowrap; color: var(--accent); }
+.tag { position: fixed; z-index: 3; left: 0; top: 0; translate: -50% -120%; padding: 6px 12px; border-radius: 10px; background: #071a1cee; border: 1px solid #63f0d288; font-size: 12px; line-height: 1.7; white-space: nowrap; text-align: center; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.tag b { display: block; color: var(--accent); font-size: 13px; }
+.tag.on { opacity: 1; }
+.foot { position: fixed; z-index: 5; bottom: 22px; inset-inline: 0; display: flex; justify-content: center; gap: 12px; align-items: center; flex-wrap: wrap; padding: 0 16px; font-size: 13px; text-shadow: 0 1px 10px #000; }
+.foot .pill { background: #0b0d16cc; }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl" role="img" aria-label="یک اتاق تحویل‌شده؛ ذره‌بین لوله‌کشی، عایق، برق و گرمایش پشت سطح‌ها را نشان می‌دهد" tabindex="0"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>همکاری در صنعت ساختمان</span></div>
+<div class="scrim"></div>
+<div class="head"><h1>خریدار دیوار را می‌بیند.<br><em>همکاری پشت آن است.</em></h1><p class="sub">ذره‌بین را روی اتاق ببرید.</p></div>
+<div class="ring" id="ring"></div>
+<div id="tags"></div>
+<div class="foot"><button class="pill" id="all" aria-pressed="false">دیدن همه‌ی پشت دیوار</button><span>تصمیم‌هایی که سازنده و فروشنده با هم می‌گیرند</span></div>
+<p class="nogl">مرورگر شما WebGL ندارد. B2B4C: همکاری برای خریدار.</p>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp } from './common.js';
+const canvas = document.getElementById('c');
+const { renderer, scene, camera } = stage(canvas, { fov: 38 });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+scene.background = new THREE.Color('#0b0d16');
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const lens = { uLens: { value: new THREE.Vector2(-999, -999) }, uR: { value: 0 } };
+// Finished surfaces get a hole where the lens is: whatever is behind them shows through.
+function surface(color, o = {}) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: .85, ...o });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, lens);
+    s.fragmentShader = 'uniform vec2 uLens; uniform float uR;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (distance(gl_FragCoord.xy, uLens) < uR) discard;');
+  };
+  return m;
+}
+const solid = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .5, ...o });
+const glow = color => new THREE.MeshBasicMaterial({ color });
+const add = (geo, mat, x, y, z, shadow = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (shadow) m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+const box = (w, h, d, mat, x, y, z, s) => add(new THREE.BoxGeometry(w, h, d), mat, x, y, z, s);
+const tube = (pts, r, mat) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V(...p)), false, 'catmullrom', .08), 160, r, 10), mat, 0, 0, 0, false);
+
+scene.add(new THREE.HemisphereLight(0xfff6e8, 0x3a3f5c, 1.5));
+const sun = new THREE.DirectionalLight(0xffdcae, 2); sun.position.set(-7, 9, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); scene.add(sun);
+
+// ---- the finished room (back wall with a window, floor, side wall)
+const wall = surface('#e9e1d3'), accent = surface('#c7643f'), wood = surface('#a87a55');
+const panel = (w, h, x, y, m = wall) => box(w, h, .12, m, x, y, 0);
+panel(5.2, 7, -4.4, 3.5); panel(4.4, 1.6, .4, .8); panel(4.4, 1.4, .4, 6.3); panel(4.4, 7, 4.8, 3.5, accent);
+for (let i = 0; i < 18; i++) box(.76, .12, 7, wood, -6.6 + i * .78, -.06, 3.5);
+box(.12, 7, 7, wall, -7.06, 3.5, 3.5);
+// window + dusk city
+const frame = surface('#2b2f3f');
+[[.4, 5.6, 4.4, .12], [.4, 1.6, 4.4, .12]].forEach(([x, y, w, h]) => box(w, h, .3, frame, x, y, .06));
+[-1.8, .4, 2.6].forEach(x => box(.12, 4, .3, frame, x, 3.6, .06));
+const sky = document.createElement('canvas'); sky.width = 440; sky.height = 400; const g = sky.getContext('2d');
+const gr = g.createLinearGradient(0, 0, 0, 400); gr.addColorStop(0, '#2b3a8f'); gr.addColorStop(.6, '#c8707a'); gr.addColorStop(1, '#ffc98a'); g.fillStyle = gr; g.fillRect(0, 0, 440, 400);
+let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+for (let x = 0; x < 440;) { const w = 24 + r() * 40, h = 60 + r() * 190; g.fillStyle = '#1b1f45'; g.fillRect(x, 400 - h, w, h); g.fillStyle = '#ffd48a'; for (let y = 410 - h; y < 390; y += 14) for (let i = 6; i < w - 6; i += 10) if (r() < .25) g.fillRect(x + i, y, 4, 6); x += w + 3; }
+const tex = new THREE.CanvasTexture(sky); tex.colorSpace = THREE.SRGBColorSpace;
+add(new THREE.PlaneGeometry(4.4, 4), surface('#ffffff', { map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .75, color: '#000000' }), .4, 3.6, -.02, false);
+// furniture (stays solid: it is what the buyer lives with)
+const sofa = solid('#31407e', { roughness: .9 });
+box(4.2, .6, 1.5, sofa, -3.6, .65, 1.6); box(4.2, 1.1, .4, sofa, -3.6, 1.35, 1.05); box(.4, .95, 1.5, sofa, -5.7, .82, 1.6); box(.4, .95, 1.5, sofa, -1.5, .82, 1.6);
+box(1.1, .8, .25, solid('#ffd48a'), -4.6, 1.35, 1.35).rotation.x = -.2;
+box(1.8, .12, .9, solid('#5a3d2b'), -2.6, .7, 3.4); [-3.4, -1.8].forEach(x => box(.1, .65, .7, solid('#222'), x, .33, 3.4));
+add(new THREE.CylinderGeometry(.04, .04, 3.6), solid('#222'), 3.6, 1.8, 1.2);
+add(new THREE.CylinderGeometry(.35, .6, .7, 24, 1, true), solid('#f6e3b8', { emissive: '#ffc56b', emissiveIntensity: .8, side: THREE.DoubleSide }), 3.6, 3.7, 1.2);
+const lamp = new THREE.PointLight('#ffc56b', 7, 8, 1.8); lamp.position.set(3.6, 3.5, 1.5); scene.add(lamp);
+add(new THREE.CylinderGeometry(.35, .28, .7, 20), solid('#d8cfc0'), 5.6, .35, 1.6);
+for (let i = 0; i < 14; i++) { const l = add(new THREE.SphereGeometry(.28, 10, 8), solid('#2f7d5b'), 5.6 + (r() - .5) * .9, 1 + r() * 1.3, 1.6 + (r() - .5) * .6); l.scale.set(.6, 1.3, .35); l.rotation.z = (r() - .5) * 1.6; }
+box(1.7, 2.2, .1, solid('#f4efe4'), -4.2, 4.5, .12); box(1.4, 1.9, .12, solid('#6f86ff'), -4.2, 4.5, .13); add(new THREE.CircleGeometry(.45, 32), solid('#ffd48a'), -4.1, 4.7, .2);
+
+// ---- behind the surfaces
+box(14, 7.6, .1, solid('#062a30', { emissive: '#04181c' }), 0, 3.5, -1.1, false);
+const gridB = new THREE.GridHelper(14, 28, 0x1f7f76, 0x10484a); gridB.rotation.x = Math.PI / 2; gridB.position.set(0, 3.5, -1.03); scene.add(gridB);
+const steel = solid('#9fb3c8', { metalness: .7, roughness: .3 });
+for (let x = -6.8; x <= 6.8; x += 1.13) if (x < -1.9 || x > 2.7) box(.12, 7, .3, steel, x, 3.5, -.55, false);
+[.05, 3.5, 6.95].forEach(y => box(5, .12, .3, steel, -4.4, y, -.55, false));
+const wool = solid('#e7a94d', { roughness: 1 });
+for (let y = .5; y < 6.8; y += .52) for (let x = -6.25; x < -5; x += 1.13) box(.98, .44, .2, wool, x, y, -.75, false).rotation.z = (r() - .5) * .08;
+for (let y = .5; y < 6.8; y += .52) box(.98, .44, .2, wool, 6.2, y, -.75, false);
+tube([[-4.3, -.2, -.35], [-4.3, 2.6, -.35], [-3, 3, -.35], [3.4, 3, -.35], [3.4, 6.2, -.35]], .09, solid('#2f9bff', { emissive: '#0a3f80' }));
+tube([[-3.9, -.2, -.35], [-3.9, 2.2, -.35], [-2.6, 2.5, -.35], [2.4, 2.5, -.35], [3, 1.4, -.35], [6.4, 1.2, -.35]], .09, solid('#ff5c45', { emissive: '#7a1c10' }));
+const wire = glow('#ffe14d');
+tube([[6.9, 6.4, -.25], [1.5, 6.5, -.25], [-1.6, 5.9, -.25], [-2.6, 4.5, -.25], [-2.7, 1.2, -.25], [-5.8, 1.1, -.25]], .035, wire);
+tube([[3.6, 6.4, -.25], [3.9, 4.2, -.25], [5.6, 3.6, -.25], [5.7, 1.4, -.25]], .035, wire);
+[[-2.7, 1.2], [-5.8, 1.1], [5.7, 1.4]].forEach(([x, y]) => box(.34, .34, .18, glow('#ffe14d'), x, y, -.22, false));
+add(new THREE.BoxGeometry(2.6, .75, .5), steel, -4.4, 6.25, -.5, false); for (let i = 0; i < 9; i++) box(.08, .5, .54, solid('#33495e'), -5.4 + i * .25, 6.25, -.48, false);
+// floor heating loops under the planks
+box(14, .1, 7, solid('#0a3238'), 0, -.7, 3.5, false);
+const loopPts = []; for (let i = 0; i < 12; i++) { const x = -6.4 + i * 1.12, a = i % 2 ? 6.4 : .5, b = i % 2 ? .5 : 6.4; loopPts.push([x, -.35, a], [x, -.35, b]); }
+tube(loopPts, .07, glow('#ff7a45'));
+
+// ---- labels for what the lens finds
+const TAGS = [[V(6.2, 4.6, -.7), 'عایق', 'خانه گرم و ساکت می‌ماند'], [V(.6, 3, -.35), 'لوله‌کشی', 'آب سرد و گرم'], [V(-2.65, 4.3, -.25), 'برق', 'کلید و پریز سر جای درست'], [V(-4.4, 6.25, -.3), 'تهویه', 'هوای تازه'], [V(.3, -.35, 4.4), 'گرمایش از کف', 'آسایش زیر پا']];
+const tagEls = TAGS.map(([, t, d]) => { const e = document.createElement('div'); e.className = 'tag'; e.innerHTML = `<b>${t}</b>${d}`; document.getElementById('tags').append(e); return e; });
+
+const ring = document.getElementById('ring'), allBtn = document.getElementById('all');
+let px = null, py = 0, x = innerWidth * .62, y = innerHeight * .55, all = false, last = -10;
+const move = e => { px = e.clientX; py = e.clientY; last = performance.now() / 1000; };
+canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerdown', move);
+canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [-60, 0], ArrowRight: [60, 0], ArrowUp: [0, -60], ArrowDown: [0, 60] }[e.key]; if (!d) return; e.preventDefault(); px = clamp((px ?? x) + d[0], 0, innerWidth); py = clamp((px === null ? y : py || y) + d[1], 0, innerHeight); last = performance.now() / 1000; });
+allBtn.addEventListener('click', () => { all = !all; allBtn.setAttribute('aria-pressed', all); allBtn.textContent = all ? 'برگشت به خانه‌ی تحویلی' : 'دیدن همه‌ی پشت دیوار'; });
+let R = 0, mx = 0, my = 0;
+loop((dt, now) => {
+  const w = innerWidth, h = innerHeight, narrow = w / h < .9, base = Math.min(w, h) * (narrow ? .26 : .19);
+  // idle: the lens wanders by itself so the idea is visible without any input
+  const idle = now - last > 4 && !reduce;
+  const tx = idle || px === null ? w * (.5 + .27 * (reduce ? .4 : Math.sin(now * .45))) : px;
+  const ty = idle || px === null ? h * (.58 + .17 * (reduce ? 0 : Math.sin(now * .9))) : py;
+  x += (tx - x) * Math.min(1, dt * 9); y += (ty - y) * Math.min(1, dt * 9);
+  R += ((all ? Math.hypot(w, h) * 1.2 : base) - R) * Math.min(1, dt * 4);
+  if (!reduce) { mx += ((x / w - .5) - mx) * dt * 3; my += ((y / h - .5) - my) * dt * 3; }
+  const dist = narrow ? 25 : Math.max(14.5, 23 / camera.aspect);
+  camera.position.set(mx * 5, 4.6 - my * 2.5, dist); camera.lookAt(narrow ? 0 : 0, narrow ? 4 : 3.6, 0);
+  const dpr = renderer.getPixelRatio();
+  lens.uLens.value.set(x * dpr, (h - y) * dpr); lens.uR.value = R * dpr;
+  Object.assign(ring.style, { width: R * 2 + 'px', height: R * 2 + 'px', transform: `translate(${x - R}px,${y - R}px)`, opacity: all ? 0 : 1 });
+  camera.updateMatrixWorld();
+  TAGS.forEach(([pos], i) => {
+    const q = pos.clone().project(camera), sx = (q.x + 1) / 2 * w, sy = (1 - q.y) / 2 * h;
+    tagEls[i].style.left = sx + 'px'; tagEls[i].style.top = sy + 'px';
+    tagEls[i].classList.toggle('on', all ? !narrow || i % 2 === 0 : Math.hypot(sx - x, sy - y) < R * .85);
+  });
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
