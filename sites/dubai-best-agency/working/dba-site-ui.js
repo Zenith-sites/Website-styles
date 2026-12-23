@@ -1812,7 +1812,7 @@
       roles.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
       (I.roles || []).forEach(function (r, i) {
         var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span>' + (r.badge ? '<em class="ui-rbadge">' + esc(tr('new')) + '</em>' : '') + '<b>' + svg('arrow') + '</b>');
-        b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', function () { pick(r.key); }); roles.appendChild(b);
+        b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', function () { if (r.go) goProps(r.go); else pick(r.key); }); roles.appendChild(b);
         var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(trs(r.key)) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
         t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
       });
@@ -1833,6 +1833,11 @@
       e.preventDefault(); jump(a.href);
       if (a.map) setTimeout(function () { var m = document.querySelector('.ui-mapbtn'); if (m && m.getAttribute('aria-pressed') !== 'true') m.click(); }, 1000);
       if (a.rent) setTimeout(function () { var bs = document.querySelectorAll('.dba-market button'), i; for (i = 0; i < bs.length; i++) if (/^rent$/i.test(bs[i].textContent.trim()) && !bs[i].disabled && bs[i].getAttribute('aria-pressed') !== 'true') { bs[i].click(); break; } }, 800);
+    }
+    function goProps(g) {                              // a role with `go: { purpose: 'Buy'|'Rent' }` skips its panel: scroll to the listings and switch the list to that purpose
+      jump(g.href || '#properties');
+      if (!g.purpose) return; var re = new RegExp('^' + g.purpose + '$', 'i');
+      setTimeout(function () { var bs = document.querySelectorAll(g.scope || '.dba-market button'), i; for (i = 0; i < bs.length; i++) if (re.test(bs[i].textContent.trim()) && !bs[i].disabled) { if (bs[i].getAttribute('aria-pressed') !== 'true') bs[i].click(); break; } }, 800);
     }
     function readCards(max, more) {                     // the page's own listing cards (photo, stage, price, project, area); `showcase.card` may be a getter (the site swaps buy / rent featured sets); `more` = a second selector appended after it (de-duplicated)
       var C = I.showcase || {}, sels = [C.card || '.dba-property'], rows = [], seen = {}, s, cards, i, c, im, r, k;

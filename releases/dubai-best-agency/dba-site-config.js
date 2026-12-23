@@ -32,7 +32,7 @@ window.SITE_UI = {
       { code: 'ru', name: 'Русский', dir: 'ltr', hint: 'Выберите язык' },
       { code: 'zh', name: '中文', dir: 'ltr', hint: '选择语言' }
     ],
-    roles: [{ key: 'developer', icon: 'building' }, { key: 'agency', icon: 'key' }, { key: 'buyer', icon: 'user' }, { key: 'seller', icon: 'tag' }, { key: 'rent', icon: 'home', badge: true }],
+    roles: [{ key: 'developer', icon: 'building' }, { key: 'agency', icon: 'key' }, { key: 'buyer', icon: 'user', go: { purpose: 'Buy' } }, { key: 'seller', icon: 'tag' }, { key: 'rent', icon: 'home', badge: true, go: { purpose: 'Rent' } }],
     photoFit: { box: '.dba-market .dba-photo' },
     calm: true,                                                  /* >= 921px: the hero photo fades out during the ~5 s before the role cards rise (navy at night, light grey by day) */
     tabs: false,                                                 /* no tab bar inside a role (for now): a Back button returns to the role cards */
