@@ -1,6 +1,9 @@
 # B2B4C — home page (hero)
 
-Static site, no build step. Publish the root of this branch; `index.html` is the entry page.
+**This branch (`b2b4c-hero`) is the one and only version of the B2B4C site to publish.**
+Publish the files at the root of this branch exactly as they are. Do not use any other branch, folder or earlier concept from this repository, and do not redesign, rebuild or add files.
+
+Static site, no build step; `index.html` is the entry page.
 It must be served over HTTP(S) (ES modules do not run from file://).
 
 ## Before going live
