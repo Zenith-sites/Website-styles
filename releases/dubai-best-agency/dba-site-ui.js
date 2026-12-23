@@ -1766,7 +1766,7 @@
       key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8-8M16 7l3 3M14 9l2 2"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/>',
-      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>', door: '<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>', doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'
+      chev: '<path d="m6 9 6 6 6-6"/>', pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>', door: '<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>', doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'
     };
     function svg(n) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -1788,6 +1788,7 @@
     hero.classList.add('ui-intro-on'); hero.setAttribute('data-intro', 'wait');
     var box = el('div', 'ui-intro'), lead = el('p', 'ui-lead'), roles = el('div', 'ui-roles'), tabs = el('div', 'ui-rtabs'), panel = el('div', 'ui-panel'), chip = el('button', 'ui-langchip');
     var D = I.deck || null, deckOn = !!D, deckChecked = false, wideMQ = window.matchMedia('(min-width:921px)'), deck = el('section', 'ui-deck'), xbtn = el('button', 'ui-pclose'), dockTimer = 0, dockUp = false, deckIv = 0;   // >= 921px: the real listings fill the hero, the role cards rise from the bottom after a few seconds
+    var G = I.groups || null, mini = el('div', 'ui-mini'), veil = el('div', 'ui-veil'), miniOn = false, miniTimer = 0, uid = 0;      // G: the role cards come in groups (config intro.groups); mini = the same roles as small chips beside the title once the visitor dismisses the cards
     xbtn.type = 'button'; var noTabs = I.tabs === false;      // intro.tabs:false = no tab bar inside a role; a Back button returns to the role cards
     function deckReady() {                              // the deck needs its CSS (option B glass file sets --ui-deck-css); without it keep the plain role cards
       if (deckChecked || !deckOn) return deckOn; deckChecked = true;
@@ -1799,6 +1800,7 @@
     roles.setAttribute('role', 'group'); tabs.setAttribute('role', 'tablist'); panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-live', 'polite'); chip.type = 'button';
     var ind = el('i', 'ui-ind'); ind.setAttribute('aria-hidden', 'true');
     box.appendChild(lead); box.appendChild(roles); box.appendChild(tabs); box.appendChild(xbtn); box.appendChild(panel); if (deckOn) { box.classList.add('has-deck'); hero.appendChild(deck); } hero.appendChild(box); hero.appendChild(chip);
+    if (G && deckOn) { box.classList.add('has-groups'); veil.setAttribute('aria-hidden', 'true'); mini.setAttribute('role', 'group'); box.insertBefore(veil, box.firstChild); hero.appendChild(mini); }
     box.setAttribute('data-s', 'wait'); tabs.hidden = true; panel.hidden = true;
     var mnav = document.querySelector(((cfg.menu || {}).nav) || '.zen-nav nav'), mlang = null;       // phones: the language switch lives in the menu panel (the corner chip is hidden there)
     if (mnav) { mlang = el('button', 'ui-menu-lang'); mlang.type = 'button'; mnav.appendChild(mlang); mlang.addEventListener('click', function () { var sc = document.querySelector('.ui-menu-scrim'); if (sc) sc.click(); openLang(false); }); }
@@ -1810,13 +1812,25 @@
       h1.innerHTML = tr('title'); lead.textContent = tr('lead');
       chip.innerHTML = svg('globe') + '<span>' + esc(L.name || cur) + '</span>'; chip.setAttribute('aria-label', tr('language'));
       if (mlang) { mlang.innerHTML = '<span>' + esc(I.menuLabel || 'Language') + '</span><b>' + svg('globe') + esc(L.name || cur) + '</b>'; mlang.setAttribute('aria-label', (I.menuLabel || 'Language') + ': ' + (L.name || cur)); }
-      roles.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
+      deckReady(); var useG = !!(G && deckOn), gbox = {}, gmini = {};
+      roles.innerHTML = ''; mini.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
+      if (useG) G.forEach(function (g) {                 // one glass panel per group (title + its role cards) and, in the mini bar, one block per group
+        var sec = el('section', 'ui-grp'), cs = el('div', 'ui-gc'), mg = el('div', 'ui-mg'), mc = el('div', 'ui-mgc'), mt = el('button', 'ui-mgt', '<span>' + esc(tr('group.' + g.key + '.s')) + '</span>' + svg('chev'));
+        sec.setAttribute('data-g', g.key); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', tr('group.' + g.key + '.t'));
+        sec.appendChild(el('header', 'ui-gh', '<h3 class="ui-gt">' + esc(tr('group.' + g.key + '.t')) + '</h3><p class="ui-gd">' + esc(tr('group.' + g.key + '.d')) + '</p>')); sec.appendChild(cs); roles.appendChild(sec);
+        mg.setAttribute('data-g', g.key); mt.type = 'button'; mt.setAttribute('aria-label', tr('group.' + g.key + '.t') + ' \u2013 ' + tr('group.more')); mt.addEventListener('click', fromMini); mg.appendChild(mt); mg.appendChild(mc); mini.appendChild(mg);
+        gbox[g.key] = cs; gmini[g.key] = mc;
+      });
       (I.roles || []).forEach(function (r, i) {
         var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span>' + (r.badge ? '<em class="ui-rbadge">' + esc(tr('new')) + '</em>' : '') + '<b>' + svg('arrow') + '</b>');
-        b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', function () { if (r.go) goProps(r.go); else pick(r.key); }); roles.appendChild(b);
+        function act() { if (r.go) goProps(r.go); else pick(r.key); }
+        b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', act); (useG && gbox[r.group] || roles).appendChild(b);
+        if (useG && gmini[r.group]) { var mb = el('button', 'ui-mc', '<i>' + svg(r.icon) + '</i><span>' + esc(trs(r.key)) + '</span>' + (r.badge ? '<em class="ui-mdot" title="' + esc(tr('new')) + '"></em>' : '')); mb.type = 'button'; mb.setAttribute('data-role', r.key); mb.setAttribute('aria-label', tr(r.key + '.t')); mb.addEventListener('click', act); gmini[r.group].appendChild(mb); }
         var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(trs(r.key)) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
         t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
       });
+      if (useG) { Array.prototype.forEach.call(roles.querySelectorAll('.ui-gc'), function (c) { c.style.setProperty('--n', c.children.length); }); Array.prototype.forEach.call(mini.querySelectorAll('.ui-mgc'), function (c) { c.parentNode.style.setProperty('--n', c.children.length); }); }
+      mini.setAttribute('aria-label', tr('group.nav'));
       xbtn.innerHTML = svg('back') + '<span>' + esc(tr('back')) + '</span>'; deck.setAttribute('aria-label', tr('buy.featured')); if (deck.firstChild) deckHead();
       if (role) renderPanel();
       fitTitle(); placeInd(true);
@@ -1827,8 +1841,40 @@
     function placeTop() {                                // the deck starts right under the title once the title has reached its corner
       if (!deckOn || hero.getAttribute('data-intro') !== 'pick') return;
       var cb = copy.getBoundingClientRect(), hr = hero.getBoundingClientRect(), u = Math.max(1, setU());
-      hero.style.setProperty('--ui-pt', Math.round(cb.bottom - hr.top + Math.max(14, Math.min(28, window.innerHeight * .022)) * u) + 'px');
+      var gap = Math.max(14, Math.min(28, window.innerHeight * .022)) * u;
+      hero.style.setProperty('--ui-pt', Math.round(cb.bottom - hr.top + gap) + 'px');
+      if (G && deckOn) placeMini(cb, hr, gap);
     }
+    function placeMini(cb, hr, gap) {                    // the mini bar sits opposite the title with the title's own height; if the title and the language chip leave too little room it moves under the title instead
+      var cr = chip.getBoundingClientRect(), rtl = hero.getAttribute('dir') === 'rtl', cs = getComputedStyle(hero), px = parseFloat(cs.paddingLeft) || 0, side;
+      hero.classList.remove('ui-mini-low'); hero.style.setProperty('--ui-mt', Math.round(cb.top - hr.top) + 'px'); hero.style.setProperty('--ui-mh', Math.round(cb.height) + 'px'); hero.style.setProperty('--ui-cw', Math.round(cr.width) + 'px');
+      var need = mini.offsetWidth, room = rtl ? (cb.left - cr.right) : (cr.left - cb.right);
+      if (!(need > 0) || room < need + 24 || cb.height < 92 * Math.max(1, parseFloat(hero.style.getPropertyValue('--ui-u')) || 1)) { hero.classList.add('ui-mini-low'); var mt2 = cb.bottom - hr.top + gap * .5; hero.style.setProperty('--ui-mt2', Math.round(mt2) + 'px'); hero.style.setProperty('--ui-pt2', Math.round(mt2 + mini.offsetHeight + gap * .8) + 'px'); }
+    }
+    function chipRect(key) { var c = mini.querySelector('.ui-mc[data-role="' + key + '"]'); return c && c.getBoundingClientRect(); }
+    function flyCards(toMiniBar, done) {                 // every role card flies between its place and its chip in the mini bar (translate + scale, one WAAPI animation each)
+      var cs = roles.querySelectorAll('.ui-rcard'), i, c, a, b, dx, dy, k, anims = 0;
+      for (i = 0; i < cs.length; i++) {
+        c = cs[i]; a = c.getBoundingClientRect(); b = chipRect(c.getAttribute('data-role')); if (!b || !a.width || !c.animate) continue;
+        dx = b.left + b.width / 2 - (a.left + a.width / 2); dy = b.top + b.height / 2 - (a.top + a.height / 2); k = Math.min(b.width / a.width, b.height / a.height);
+        var to = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + k.toFixed(3) + ')', fr = [{ transform: 'none', opacity: 1 }, { transform: to, opacity: 0 }]; if (!toMiniBar) fr.reverse();
+        c.getAnimations().forEach(function (an) { if (an.__ui) an.cancel(); });
+        var an = c.animate(fr, { duration: 680, delay: i * 35, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'both' }); an.__ui = 1; anims++;
+        if (!toMiniBar) an.onfinish = function () { this.cancel(); };
+      }
+      return anims;
+    }
+    function toMini() {                                // click on the empty space around the cards: the cards fly up beside the title, the listings come back clear
+      if (miniOn || role || !G || !deckOn || !dockUp) return; miniOn = true; clearTimeout(miniTimer); placeTop();
+      hero.classList.remove('ui-veil-on'); hero.classList.add('ui-leaving');
+      if (reduce.matches || !flyCards(true)) { hero.classList.remove('ui-leaving', 'ui-ov'); hero.classList.add('ui-mini-on'); return; }
+      miniTimer = setTimeout(function () { hero.classList.add('ui-mini-on'); miniTimer = setTimeout(function () { hero.classList.remove('ui-ov', 'ui-leaving'); roles.querySelectorAll('.ui-rcard').forEach(function (c) { c.getAnimations().forEach(function (an) { if (an.__ui) an.cancel(); }); }); }, 460); }, 240);
+    }
+    function fromMini() {                              // a click on a group name in the mini bar brings the big cards back
+      if (!miniOn || role) return; miniOn = false; clearTimeout(miniTimer);
+      hero.classList.remove('ui-mini-on', 'ui-leaving'); hero.classList.add('ui-ov', 'ui-veil-on'); if (!reduce.matches) flyCards(false);
+    }
+    veil.addEventListener('click', toMini);
     function svcClick(a, e) {
       if (a.href.charAt(0) !== '#') return;
       e.preventDefault(); jump(a.href);
@@ -1837,20 +1883,22 @@
     }
     function goProps(g) {                              // a role with `go: { purpose: 'Buy'|'Rent' }` skips its panel: scroll to the listings and switch the list to that purpose
       jump(g.href || '#properties');
+      if (G && deckOn && !miniOn) setTimeout(toMini, 900);              // the visitor left for the list: when they come back the cards are folded, the listings are clear
       if (!g.purpose) return; var re = new RegExp('^' + g.purpose + '$', 'i');
       setTimeout(function () { var bs = document.querySelectorAll(g.scope || '.dba-market button'), i; for (i = 0; i < bs.length; i++) if (re.test(bs[i].textContent.trim()) && !bs[i].disabled) { if (bs[i].getAttribute('aria-pressed') !== 'true') bs[i].click(); break; } }, 800);
     }
-    function readCards(max, more) {                     // the page's own listing cards (photo, stage, price, project, area); `showcase.card` may be a getter (the site swaps buy / rent featured sets); `more` = a second selector appended after it (de-duplicated)
+    function readCards(max, more, first) {                     // the page's own listing cards (photo, stage, price, project, area); `showcase.card` may be a getter (the site swaps buy / rent featured sets); `more` = a second selector appended after it (de-duplicated)
       var C = I.showcase || {}, sels = [C.card || '.dba-property'], rows = [], seen = {}, s, cards, i, c, im, r, k;
-      if (more) sels.push(more);
+      if (more) { if (first) sels.unshift(more); else sels.push(more); }
       function tx(root, sel) { var e = sel && root.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
       for (s = 0; s < sels.length && rows.length < max; s++) {
         cards = document.querySelectorAll(sels[s]);
         for (i = 0; i < cards.length && rows.length < max; i++) {
           c = cards[i]; im = c.querySelector(C.photo || 'img'); if (!im || !(im.currentSrc || im.getAttribute('src'))) continue;
-          r = { card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage) };
+          r = { card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage), plan: tx(c, C.plan || '.dba-payment:not(.dba-compact-plan)'), facts: [] };
+          Array.prototype.forEach.call(c.querySelectorAll(C.facts || '.dba-facts > span'), function (f) { var t = f.textContent.replace(/\s+/g, ' ').trim(); if (t) r.facts.push(t); });
           if (/on request/i.test(r.project)) r.project = '';          // the site's placeholder "Project on request" says nothing: the listing name takes its place
-          k = r.price + '|' + r.name + '|' + r.area; if (seen[k]) continue; seen[k] = 1; rows.push(r);
+          k = r.price + '|' + r.name; r.key = k; if (seen[k]) continue; seen[k] = 1; rows.push(r);
         }
       }
       return rows;
@@ -1860,18 +1908,29 @@
       var n = total(), h = el('div', 'ui-dhd', n ? '<i></i><b>' + esc(n) + '</b> <span>' + esc(tr('buy.live')) + '</span>' : '<span>' + esc(tr('buy.featured')) + '</span>'), a = el('a', 'ui-dall', '<span>' + esc(tr('deck.all')) + '</span>' + svg('arrow'));
       a.href = (I.search || {}).section || '#properties'; a.addEventListener('click', function (e) { e.preventDefault(); jump(a.getAttribute('href')); }); h.appendChild(a);
       var old = deck.querySelector('.ui-dhd'); if (old) old.replaceWith(h); else deck.insertBefore(h, deck.firstChild);
-      return h;
+      deckSearch(true); return h;
+    }
+    function deckSearch(force) {                            // the Properties-page search panel, nothing applied: its button says how many listings the portal has; it drives the page's real filters like the role panels do
+      var S = I.search || {}, old = deck.querySelector('.ui-dsearch'), grid = deck.querySelector('.ui-dgrid');
+      if (!force && old && !old.classList.contains('is-wait') && old.getAttribute('data-n') === total()) return;
+      if (old && old.contains(document.activeElement)) return;                          // never replace a form while the visitor is typing in it
+      var f = searchForm('', { fields: S.heroFields, quick: false, cls: 'ui-dsearch' });
+      if (old) old.replaceWith(f); else deck.insertBefore(f, grid || null);
     }
     function buildDeck() {                              // (re)reads the page's cards and appends the ones the deck does not show yet; returns how many it shows
-      var rows = readCards(deckMax(), D.more === undefined ? '.dba-property' : D.more); if (!rows.length) return 0;
-      var g = deck.querySelector('.ui-dgrid'), i;
+      var rows = readCards(deckMax(), D.more === undefined ? '.dba-property' : D.more, D.listFirst !== false); if (!rows.length) return 0;      // the Properties list's own cards first (they carry bedrooms, size and payment plan), the hero's featured cards fill the rest
+      var g = deck.querySelector('.ui-dgrid'), i, same = true;
+      if (g) { for (i = 0; i < g.children.length && same; i++) if (!rows[i] || rows[i].key !== g.children[i].getAttribute('data-k')) same = false; if (!same) g.innerHTML = ''; }          // a richer card appeared for an earlier slot while the page was still rendering: draw the deck again
       if (!g) { deck.innerHTML = ''; deckHead(); g = el('div', 'ui-dgrid'); deck.appendChild(g); }
       function add(r, i) {
-        var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + '</span><span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>');
-        b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); b.addEventListener('click', function () { openCard(r); }); g.appendChild(b);
+        var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + '</span>'
+          + '<span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>'
+          + '<span class="ui-dwd"><span class="ui-dmeta"><span class="ui-dloc">' + svg('pin') + '<span>' + esc(r.area) + '</span></span><span class="ui-dprj">' + esc(r.project) + '</span></span><strong class="ui-dname">' + esc(r.name) + '</strong><span class="ui-dprice">' + esc(r.price) + '</span>'
+          + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan">' + esc(r.plan) + '</span>' : '') + '</span>');
+        b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-k', r.key); b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); b.addEventListener('click', function () { openCard(r); }); g.appendChild(b);
       }
       for (i = g.children.length; i < rows.length; i++) add(rows[i], i);
-      g.setAttribute('data-r', Math.min(3, Math.ceil(g.children.length / (wideMQ.matches ? 3 : 2))));
+      g.setAttribute('data-r', Math.min(3, Math.ceil(g.children.length / (wideMQ.matches ? 3 : 2)))); deckSearch();
       return g.children.length;
     }
     function fillDeck() {                               // the live page renders its list in steps: keep looking for ~16 s until the deck is full
@@ -1881,7 +1940,7 @@
         if (tries > 40 || n >= deckMax()) { clearInterval(deckIv); deckIv = 0; }
       }, 400);
     }
-    function showDock() { if (dockUp) return; dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked'); if (!role) box.setAttribute('data-s', 'pick'); }
+    function showDock() { if (dockUp) return; dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked', 'ui-ov', 'ui-veil-on'); if (!role) box.setAttribute('data-s', 'pick'); }
     function armDock() { clearTimeout(dockTimer); if (dockUp) return; dockTimer = setTimeout(showDock, reduce.matches ? 0 : (D.dockDelay != null ? D.dockDelay : 5000)); }
     document.addEventListener('keydown', function (e) { if (e.key === 'Tab' && !dockUp && box.getAttribute('data-s') === 'deck') showDock(); });
     function closeRole() {
@@ -1892,7 +1951,7 @@
       var b = roles.querySelector('.ui-rcard[data-role="' + was + '"]'); if (b) b.focus({ preventScroll: true });
     }
     xbtn.addEventListener('click', closeRole);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && role && !document.querySelector('dialog[open], .ui-lang')) closeRole(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.querySelector('dialog[open], .ui-lang')) { if (role) closeRole(); else if (G && dockUp && !miniOn && box.getAttribute('data-s') === 'pick') toMini(); } });
     window.addEventListener('resize', function () { setU(); fitTitle(); placeTop(); });
     if (wideMQ.addEventListener) wideMQ.addEventListener('change', function () { if (deckOn && moved) { fillDeck(); placeTop(); buildDeck(); } });
     function placeInd(now) {                          // the gold pill slides under the selected tab
@@ -1917,23 +1976,24 @@
       });
       return p;
     }
-    function searchForm(ns) {
-      var S = I.search || {}, real = (S.fields || []).map(function (f) { return realField(f.from); });
+    function searchForm(ns, o) {                        // o = { fields, quick:false, cls }: the hero strip uses its own field list and has no "Popular" row
+      o = o || {}; var S = I.search || {}, FL = o.fields || S.fields || [], real = FL.map(function (f) { return realField(f.from); }), fid = ++uid;
       var f = el('form', 'ui-isearch'); f.setAttribute('role', 'search'); f.setAttribute('aria-label', tr('buy.search')); f.noValidate = true;
+      if (o.cls) f.className += ' ' + o.cls;
       if (!real.length || real.some(function (r) { return !r; })) { f.className += ' is-wait'; f.innerHTML = '<p>' + esc(tr('loading')) + '</p>'; return f; }
       var h = '';
-      (S.fields || []).forEach(function (fd, i) {
-        var r = real[i], id = 'ui-is-' + i;
+      FL.forEach(function (fd, i) {
+        var r = real[i], id = 'ui-is-' + fid + '-' + i;
         h += '<label class="ui-if' + (r.tagName === 'INPUT' ? ' ui-it' : '') + '" for="' + id + '"><span>' + esc(tr(fd.key)) + '</span>';
         if (r.tagName === 'SELECT') { h += '<select id="' + id + '">'; Array.prototype.forEach.call(r.options, function (o) { h += '<option value="' + esc(o.value) + '"' + (o.value === r.value ? ' selected' : '') + '>' + esc(o.textContent) + '</option>'; }); h += '</select>'; }
         else h += '<input id="' + id + '" type="search" autocomplete="off" placeholder="' + esc(tr(fd.key + '.ph')) + '" value="' + esc(r.value || '') + '">';
         h += '</label>';
       });
-      var n = total();
+      var n = total(); f.setAttribute('data-n', n);
       h += '<button type="submit" class="ui-igo">' + svg('search') + '<span>' + esc(ns === 'rent' ? tr('rent.go') : (n ? tr('buy.go').replace('{n}', n) : tr('buy.go0'))) + '</span></button>';
-      h += '<div class="ui-iq"><span>' + esc(tr('buy.popular')) + '</span>' + (S.quick || []).map(function (q, i) { return '<button type="button" data-q="' + i + '">' + esc(tr(q.key)) + '</button>'; }).join('') + '</div>';
+      if (o.quick !== false) h += '<div class="ui-iq"><span>' + esc(tr('buy.popular')) + '</span>' + (S.quick || []).map(function (q, i) { return '<button type="button" data-q="' + i + '">' + esc(tr(q.key)) + '</button>'; }).join('') + '</div>';
       f.innerHTML = h;
-      f.addEventListener('submit', function (e) { e.preventDefault(); (S.fields || []).forEach(function (fd, i) { var v = f.elements[i]; if (real[i] && v) setVal(real[i], v.value); }); jump(S.section || '#properties'); });
+      f.addEventListener('submit', function (e) { e.preventDefault(); FL.forEach(function (fd, i) { var v = f.elements[i]; if (real[i] && v) setVal(real[i], v.value); }); jump(S.section || '#properties'); });
       f.addEventListener('click', function (e) {
         var b = e.target instanceof Element ? e.target.closest('button[data-q]') : null; if (!b) return;
         var q = S.quick[+b.getAttribute('data-q')], btns = document.querySelectorAll('.dba-chips button'), k;
@@ -1977,7 +2037,7 @@
     function setTabs(key) { var t = tabs.querySelectorAll('.ui-rtab'), j; for (j = 0; j < t.length; j++) t[j].setAttribute('aria-selected', String(t[j].getAttribute('data-role') === key)); }
     function pick(key) {
       if (role) return;
-      role = key; dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked'); if (useDeck()) hero.setAttribute('data-ro', '1'); box.setAttribute('data-s', 'role'); box.setAttribute('data-role', key);
+      role = key; dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked'); if (!miniOn) hero.classList.add('ui-ov'); if (useDeck()) hero.setAttribute('data-ro', '1'); box.setAttribute('data-s', 'role'); box.setAttribute('data-role', key);
       var cards = roles.querySelectorAll('.ui-rcard'), sel = null, i, rtl = hero.getAttribute('dir') === 'rtl', n = 0;
       for (i = 0; i < cards.length; i++) if (cards[i].getAttribute('data-role') === key) sel = cards[i];
       function show() {                                    // tabs + panel take the place of the cards

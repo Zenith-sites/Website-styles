@@ -893,9 +893,9 @@ html .dba-home .zen-hero.ui-intro-on[lang="zh"] { font-family: "PingFang SC", "M
 .dba-home .ui-rcard:focus-visible, .dba-home .ui-rtab:focus-visible, .dba-home .ui-act:focus-visible, .dba-home .ui-irow:focus-visible, .dba-home .ui-langchip:focus-visible, .dba-home .ui-sub button:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 3px; }
 .dba-home .ui-rcard.is-sel { position: relative; z-index: 2; box-shadow: var(--gl-rim), 0 0 0 2px var(--gl-accent), 0 0 34px -6px rgba(255, 190, 80, .6); }
 .dba-home .ui-rcard.is-out { opacity: 0; translate: 30px 0; scale: .97; pointer-events: none; transition: opacity .28s, translate .34s cubic-bezier(.4, 0, .6, 1), scale .34s; transition-delay: calc(var(--o, 0) * 70ms); animation: none; }
-[dir="rtl"] .dba-home .ui-rcard.is-out, .dba-home [dir="rtl"] .ui-rcard.is-out { translate: -30px 0; }
+.dba-home [dir="rtl"] .ui-rcard.is-out, .dba-home [dir="rtl"] .ui-rcard.is-out { translate: -30px 0; }
 .dba-home .ui-lead.is-out { opacity: 0; transition: opacity .25s; animation: none; }
-[dir="rtl"] .dba-home .ui-rcard > b svg, .dba-home [dir="rtl"] .ui-rcard > b svg, .dba-home [dir="rtl"] .ui-act > b svg, .dba-home [dir="rtl"] .ui-alt svg { scale: -1 1; }
+.dba-home [dir="rtl"] .ui-rcard > b svg, .dba-home [dir="rtl"] .ui-rcard > b svg, .dba-home [dir="rtl"] .ui-act > b svg, .dba-home [dir="rtl"] .ui-alt svg { scale: -1 1; }
 
 /* desktop (>= 921px): the three "who are you" cards are big squares side by side; below that they stay the phone-style rows.
    --ui-sq = side of a square: limited by the width (3 squares + gaps) and by the height (so title + squares always fit one screen) */
@@ -1155,7 +1155,7 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
   .dba-home .ui-dhd b { font-weight: 700; }
   .dba-home .ui-dall { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--gl-accent-text); text-decoration: none; font-weight: 600; }
   .dba-home .ui-dall svg { width: 15px; height: 15px; }
-  [dir="rtl"] .dba-home .ui-dall svg { scale: -1 1; }
+  .dba-home [dir="rtl"] .ui-dall svg { scale: -1 1; }
   @media (hover: hover) { .dba-home .ui-dall:hover span { text-decoration: underline; text-underline-offset: 3px; } }
   .dba-home .ui-dgrid { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--ui-gap); align-content: start; transition: grid-template-rows .85s cubic-bezier(.2, .8, .2, 1), row-gap .85s; }
   .dba-home .ui-dgrid[data-r="1"] { grid-template-rows: minmax(0, 1fr); } .dba-home .ui-dgrid[data-r="2"] { grid-template-rows: repeat(2, minmax(0, 1fr)); }          /* fewer than 7 listings found: the grid has only the rows it needs */
@@ -1173,7 +1173,7 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
   .dba-home .ui-dtx strong { font: 700 calc(clamp(15px, 1.25vw, 21px) * max(1, var(--ui-u, 1)))/1.2 var(--dba-font-sans); }
   .dba-home .ui-dnm { font: 600 calc(clamp(13px, .95vw, 15.5px) * max(1, var(--ui-u, 1)))/1.25 var(--dba-font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dba-home .ui-dar { font: 400 calc(12.5px * max(1, var(--ui-u, 1)))/1.25 var(--dba-font-sans); color: rgba(255, 255, 255, .78); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  [dir="rtl"] .dba-home .ui-dtx > * { unicode-bidi: plaintext; text-align: right; }
+  .dba-home [dir="rtl"] .ui-dtx > * { unicode-bidi: plaintext; text-align: right; }
   @media (hover: hover) { .dba-home .ui-dc:hover { translate: 0 -4px; box-shadow: var(--gl-rim-hover, var(--gl-rim)), 0 22px 44px -18px rgba(0, 0, 0, .6); } .dba-home .ui-dc:hover .ui-dph img { scale: 1.06; } }
   .dba-home .ui-dc:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 3px; }
   @media (max-height: 640px) { .dba-home .ui-dar { display: none; } }
@@ -1202,7 +1202,7 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
 
   /* a role is open: the panel sits under the title, "All roles" is a pill under the language chip */
   .dba-home .ui-pclose svg { width: 18px; height: 18px; }
-  [dir="rtl"] .dba-home .ui-pclose svg { scale: -1 1; }
+  .dba-home [dir="rtl"] .ui-pclose svg { scale: -1 1; }
   .dba-home .ui-pclose:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
   @media (hover: hover) { .dba-home .ui-pclose:hover { box-shadow: var(--gl-rim-hover, var(--gl-rim)); } }
 @media (min-width: 921px) and (max-height: 780px) { .dba-home .ui-intro.has-deck .ui-rcard .ui-rd { display: none; } .dba-home .zen-hero.ui-intro-on { --ui-dh: calc(clamp(104px, 22svh, 170px) * max(1, var(--ui-u, 1))); } }
@@ -1242,6 +1242,122 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
 
 
 .dba-home { --ui-intro-css: 1; }   /* marker read by site-ui.js: the intro hero is only built when this CSS is present */
+/* ===== 29. R53: the roles come in two groups, a click outside folds them beside the title, the hero opens with the Properties-page search strip + 3 x 3 listing cards =====
+   Overlay (after ~5 s): .ui-roles > .ui-grp x2 (header + .ui-gc > .ui-rcard) float over a frosted hero (.ui-veil, one backdrop-blur layer). A click on the veil (or Esc) = fold: every card flies (WAAPI) to its chip in .ui-mini,
+   a bar with the title's own height opposite the title (or under it when there is no room: .ui-mini-low). A click on a group name in the bar brings the cards back. Config: intro.groups (delete it for the flat row of R45-R52).
+   Listings: .ui-dsearch = the real filters' mirror (nothing applied; the button carries the portal's total) above .ui-dgrid of horizontal cards (photo left, details right) like the Properties page. */
+.dba-home .zen-hero.ui-intro-on { --uu: max(1, var(--ui-u, 1)); }
+.dba-home .ui-intro.has-groups .ui-roles::before { display: none; }
+html .dba-home.dba-home .zen-hero.ui-intro-on .zen-hero-copy, html .dba-home.dba-home .zen-hero.ui-intro-on .ui-langchip { z-index: 6; }          /* title + language chip stay sharp above the veil */
+.dba-home .ui-veil { position: absolute; inset: 0; z-index: 1; opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); }
+.dba-home .zen-hero.ui-veil-on:not([data-ro]) .ui-veil { opacity: 1; visibility: visible; transition: opacity .9s; }
+html.gl-lite .dba-home .ui-veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(6, 10, 22, .8); }
+html.gl-lite[data-theme="light"] .dba-home .ui-veil { background: rgba(255, 255, 255, .85); }
+.dba-home .ui-intro.has-groups .ui-roles { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: calc(var(--ui-gap) * 1.6); align-items: stretch; visibility: hidden; opacity: 0; }
+.dba-home .zen-hero.ui-ov .ui-intro.has-groups .ui-roles { visibility: visible; opacity: 1; }
+.dba-home .ui-grp {
+  position: relative; pointer-events: auto; display: flex; flex-direction: column; gap: calc(12px * var(--uu)); min-width: 0; box-sizing: border-box; transition: background-color .5s, box-shadow .5s;
+  padding: calc(clamp(12px, 1.8svh, 18px) * var(--uu)) calc(clamp(12px, 1.3vw, 20px) * var(--uu)) calc(clamp(14px, 2svh, 20px) * var(--uu)); border-radius: calc(32px * var(--uu)); background-color: rgba(10, 16, 30, .42); box-shadow: var(--gl-rim);
+}
+:root[data-theme="light"] .dba-home .ui-grp { background-color: rgba(255, 255, 255, .5); }
+.dba-home .ui-grp:nth-child(2) { --gi: 1; }
+.dba-home .ui-gh { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 2px; padding-inline: calc(6px * var(--uu)); }
+.dba-home .ui-gt { margin: 0; font: 700 calc(clamp(19px, 1.7vw, 28px) * var(--uu))/1.15 var(--dba-font-sans); color: var(--gl-text); text-wrap: balance; }
+.dba-home .ui-gd { margin: 0; font: 400 calc(clamp(12.5px, .9vw, 15px) * var(--uu))/1.3 var(--dba-font-sans); color: var(--ui-i-muted); }
+.dba-home .ui-gc { flex: 1 1 auto; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: var(--ui-gap); align-items: stretch; }
+.dba-home .ui-intro.has-groups .ui-rcard { min-height: calc(var(--ui-dh) * .82); }
+.dba-home .ui-intro.has-groups[data-s="pick"] .ui-rcard { animation: none; }
+.dba-home .ui-intro.has-groups[data-s="pick"] .ui-grp { animation: ui-dock-in .95s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--gi, 0) * 140ms); }
+.dba-home .zen-hero.ui-leaving .ui-grp { background-color: transparent; box-shadow: none; }          /* only the panel's glass fades (an opacity on the panel would hide the cards flying out of it) */
+.dba-home .ui-gh { transition: opacity .35s; } .dba-home .zen-hero.ui-leaving .ui-gh { opacity: 0; }
+/* the mini bar: opposite the title, the title's own height */
+.dba-home .ui-mini { position: absolute; z-index: 5; top: var(--ui-mt, 90px); height: var(--ui-mh, 120px); inset-inline-end: calc(var(--ui-px) + var(--ui-cw, 110px) + clamp(14px, 1.8vw, 32px)); width: max-content; max-width: calc(100% - 2 * var(--ui-px)); box-sizing: border-box; display: flex; align-items: stretch; gap: calc(12px * var(--uu)); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .45s, visibility 0s .45s; }
+.dba-home .zen-hero.ui-mini-on:not([data-ro]) .ui-mini { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .55s; }
+.dba-home .ui-mg { display: flex; flex-direction: column; gap: calc(6px * var(--uu)); min-width: 0; padding: calc(8px * var(--uu)) calc(10px * var(--uu)) calc(10px * var(--uu)); border-radius: calc(22px * var(--uu)); background-color: rgba(10, 16, 30, .5); box-shadow: var(--gl-rim); }
+:root[data-theme="light"] .dba-home .ui-mg { background-color: rgba(255, 255, 255, .62); }
+.dba-home .ui-mgt { all: unset; box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; padding-inline: calc(4px * var(--uu)); cursor: pointer; font: 700 calc(11px * var(--uu))/1.2 var(--dba-font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ui-i-muted); }
+.dba-home .ui-mgt svg { width: calc(13px * var(--uu)); height: calc(13px * var(--uu)); }
+@media (hover: hover) { .dba-home .ui-mgt:hover { color: var(--gl-accent-text); } }
+.dba-home .ui-mgt:focus-visible, .dba-home .ui-mc:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
+.dba-home .ui-mgc { flex: 1 1 auto; min-height: 0; display: flex; gap: calc(6px * var(--uu)); }
+.dba-home .ui-mc { position: relative; flex: 1 1 0; min-width: calc(88px * var(--uu)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(5px * var(--uu)); padding: calc(4px * var(--uu)) calc(8px * var(--uu)); border: 0; border-radius: calc(15px * var(--uu)); cursor: pointer; color: var(--gl-text); background: rgba(255, 255, 255, .07); font: 600 calc(12.5px * var(--uu))/1.15 var(--dba-font-sans); text-align: center; transition: background .25s, translate .25s; }
+:root[data-theme="light"] .dba-home .ui-mc { background: rgba(0, 0, 0, .05); }
+.dba-home .ui-mc i { display: block; line-height: 0; color: var(--gl-accent-text); }
+.dba-home .ui-mc i svg { width: calc(24px * var(--uu)); height: calc(24px * var(--uu)); }
+.dba-home .ui-mc span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dba-home .ui-mdot { position: absolute; top: calc(6px * var(--uu)); inset-inline-end: calc(8px * var(--uu)); width: calc(8px * var(--uu)); height: calc(8px * var(--uu)); border-radius: 50%; background: linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2)); box-shadow: 0 0 0 3px rgba(255, 190, 80, .22); }
+@media (hover: hover) { .dba-home .ui-mc:hover { background: rgba(255, 255, 255, .14); translate: 0 -2px; } :root[data-theme="light"] .dba-home .ui-mc:hover { background: rgba(0, 0, 0, .09); } }
+.dba-home .zen-hero.ui-mini-low .ui-mini { top: var(--ui-mt2, 150px); height: auto; inset-inline: var(--ui-px); width: auto; }
+.dba-home .zen-hero.ui-mini-low .ui-mg { flex: var(--n, 1) 1 0; }
+.dba-home .zen-hero.ui-mini-low.ui-mini-on:not([data-ro]) .ui-deck { top: var(--ui-pt2, var(--ui-pt)); }
+.dba-home .ui-deck { transition: opacity .6s, bottom .85s cubic-bezier(.2, .8, .2, 1), top .8s cubic-bezier(.2, .8, .2, 1); }
+.dba-home .zen-hero.ui-intro-on[data-ro] .ui-deck { transition: opacity .25s, bottom .85s cubic-bezier(.2, .8, .2, 1), top .8s cubic-bezier(.2, .8, .2, 1); }
+.dba-home .ui-dhd { display: none; }                                    /* the live count is on the search strip's button now */
+/* the search strip: the Properties page's filter bar with nothing applied */
+.dba-home .ui-dsearch { flex: none; display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) minmax(0, .9fr) auto; gap: 0; align-items: center; padding: calc(6px * var(--uu)) calc(8px * var(--uu)) calc(6px * var(--uu)) calc(4px * var(--uu)); border-radius: calc(24px * var(--uu)); background-color: var(--ui-i-solid); }
+.dba-home .ui-dsearch.is-wait { display: block; }
+.dba-home .ui-dsearch .ui-if { gap: 2px; padding: calc(3px * var(--uu)) calc(16px * var(--uu)); border-inline-end: 1px solid var(--gl-line); }
+.dba-home .ui-dsearch .ui-if.ui-it { grid-column: auto; }
+.dba-home .ui-dsearch .ui-if > span { font-size: calc(10.5px * var(--uu)); letter-spacing: .1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dba-home .ui-dsearch .ui-if :is(input, select) { height: calc(30px * var(--uu)); padding: 0; background-color: transparent; box-shadow: none; font: 600 calc(15px * var(--uu))/1 var(--dba-font-sans); border-radius: 0; }
+.dba-home .ui-dsearch .ui-if select { padding-inline-end: calc(22px * var(--uu)); background-position: right 0 center; }
+.dba-home [dir="rtl"] .ui-dsearch .ui-if select { background-position: left 0 center; }
+.dba-home .ui-dsearch .ui-igo { grid-column: auto; margin: 0 0 0 calc(10px * var(--uu)); min-height: calc(46px * var(--uu)); padding: 0 calc(22px * var(--uu)); border-radius: calc(16px * var(--uu)); font-size: calc(15px * var(--uu)); white-space: nowrap; }
+.dba-home [dir="rtl"] .ui-dsearch .ui-igo { margin: 0 calc(10px * var(--uu)) 0 0; }
+.dba-home .ui-dsearch .ui-igo svg { width: calc(18px * var(--uu)); height: calc(18px * var(--uu)); }
+/* wide windows: horizontal cards (photo left, details right) = the Properties page card */
+@media (min-width: 921px) {
+  .dba-home .ui-dc { display: flex; align-items: stretch; max-height: none; color: var(--gl-text); background-color: var(--ui-i-solid); }
+  .dba-home .ui-dph { position: relative; inset: auto; z-index: 0; flex: 0 0 38%; min-width: 0; }
+  .dba-home .ui-dph::after { display: none; }
+  .dba-home .ui-dph img { position: absolute; inset: 0; }
+  .dba-home .ui-dtx { display: none; }
+  .dba-home .ui-dwd { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(4px * var(--uu)); padding: calc(8px * var(--uu)) calc(14px * var(--uu)); }
+  .dba-home .ui-dmeta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 500 calc(12px * var(--uu))/1.2 var(--dba-font-sans); color: var(--ui-i-muted); }
+  .dba-home .ui-dloc { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1 1 auto; }
+  .dba-home .ui-dloc svg { flex: none; width: calc(13px * var(--uu)); height: calc(13px * var(--uu)); }
+  .dba-home .ui-dloc span, .dba-home .ui-dprj, .dba-home .ui-dname, .dba-home .ui-dplan { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dba-home .ui-dprj { flex: 0 1 auto; max-width: 46%; font-weight: 700; color: var(--gl-text); }
+  .dba-home .ui-dname { font: 700 calc(clamp(14px, 1.1vw, 18px) * var(--uu))/1.2 var(--dba-font-sans); }
+  .dba-home .ui-dprice { font: 700 calc(clamp(14px, 1.1vw, 18px) * var(--uu))/1.2 var(--dba-font-sans); color: var(--gl-accent-text); }
+  .dba-home .ui-dfacts { display: flex; gap: calc(12px * var(--uu)); font: 500 calc(12.5px * var(--uu))/1.2 var(--dba-font-sans); color: var(--ui-i-muted); white-space: nowrap; }
+  .dba-home .ui-dplan { align-self: flex-start; max-width: 100%; padding: calc(4px * var(--uu)) calc(8px * var(--uu)); border-radius: calc(8px * var(--uu)); font: 600 calc(11.5px * var(--uu))/1.2 var(--dba-font-sans); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+  .dba-home .ui-dloc span, .dba-home .ui-dprj, .dba-home .ui-dname, .dba-home .ui-dprice, .dba-home .ui-dfacts > span, .dba-home .ui-dplan { unicode-bidi: plaintext; }
+  .dba-home [dir="rtl"] .ui-dname, .dba-home [dir="rtl"] .ui-dprice, .dba-home [dir="rtl"] .ui-dplan { text-align: right; }
+}
+@media (min-width: 921px) and (max-height: 820px) { .dba-home .ui-dplan { display: none; } }
+@media (min-width: 921px) and (max-height: 700px) { .dba-home .ui-dfacts { display: none; } }
+@media (min-width: 921px) and (max-width: 1180px) { .dba-home .ui-dsearch .ui-if { padding-inline: calc(10px * var(--uu)); } .dba-home .ui-dsearch .ui-igo { padding: 0 calc(14px * var(--uu)); } .dba-home .ui-dsearch .ui-igo svg { display: none; } .dba-home .ui-dwd { padding-inline: calc(10px * var(--uu)); } }
+@media (min-width: 921px) { .dba-home .ui-dwd { display: flex; } }
+@media (max-width: 920px) { .dba-home .ui-dwd { display: none; } }
+/* phones + portrait tablets: the strip shrinks to one search line (location + the button with the total); groups stack; the mini bar is a full-width row under the title */
+@media (max-width: 920px) {
+  .dba-home .ui-dsearch { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px; border-radius: 20px; }
+  .dba-home .ui-dsearch .ui-if:not(.ui-it) { display: none; }
+  .dba-home .ui-dsearch .ui-if { padding: 0; border: 0; }
+  .dba-home .ui-dsearch .ui-if > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dba-home .ui-dsearch .ui-if input { height: 44px; padding: 0 14px; border-radius: 14px; background-color: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); font-size: 15px; }
+  .dba-home .ui-dsearch .ui-igo { margin: 0; min-height: 44px; padding: 0 12px; font-size: 13px; border-radius: 14px; }
+  .dba-home .ui-dsearch .ui-igo svg { display: none; }
+  .dba-home .ui-intro.has-groups .ui-roles { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .dba-home .ui-grp { gap: 8px; padding: 10px 12px 12px; border-radius: 24px; }
+  .dba-home .ui-gt { font-size: 17px; } .dba-home .ui-gd { font-size: 12px; }
+  .dba-home .ui-gc { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .dba-home .ui-intro.has-groups .ui-rcard { min-height: 0; padding: 9px 14px; align-items: center; grid-template-areas: "i t b"; grid-template-rows: auto; }
+  .dba-home .ui-intro.has-groups .ui-rcard > i { width: 40px; height: 40px; }
+  .dba-home .ui-intro.has-groups .ui-rcard .ui-rd { display: none; }
+  .dba-home .ui-intro.has-groups .ui-rcard .ui-rt { font-size: 18px; align-self: center; }
+  .dba-home .ui-intro.has-groups .ui-rcard > b { width: 30px; height: 30px; }
+  .dba-home .ui-intro.has-groups .ui-rbadge { top: 50%; translate: 0 -50%; inset-inline-end: 56px; }
+  .dba-home .ui-mc { min-width: 0; padding: 7px 2px; font-size: 11px; } .dba-home .ui-mc i svg { width: 20px; height: 20px; }
+  .dba-home .ui-mg { padding: 7px 6px 8px; } .dba-home .ui-mgc { gap: 4px; }
+  .dba-home .ui-mgt { font-size: 10.5px; }
+  .dba-home .ui-dsearch .ui-if input { padding: 0 12px; font-size: 14px; }
+}
+@media (max-width: 920px) and (max-height: 700px) { .dba-home .ui-gd { display: none; } }
+@media (min-width: 701px) and (max-width: 920px) { .dba-home .ui-intro.has-groups .ui-roles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .dba-home .ui-grp:nth-child(2) { --gi: 1; } }
+@media (prefers-reduced-motion: reduce) { .dba-home .ui-veil, .dba-home .ui-mini, .dba-home .ui-grp, .dba-home .ui-deck { transition: none !important; } .dba-home .ui-intro.has-groups[data-s="pick"] .ui-grp { animation: none; } }
+
 /* ---- 30. Properties on 4K / 8K windows: scale the section like a full-HD page (R43) ----
    Why: at 7680x4320 the section kept its 2400px column and fixed-px card internals (a thin photo strip and a huge empty card body in a sea of background).
    site-ui.js sets --ui-z on <html> (= how many 1920x1080 screens fit the window, 1 below that); zoom makes the whole section behave as if the window were 1920x1080-ish. */
