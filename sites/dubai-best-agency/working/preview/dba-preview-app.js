@@ -48,8 +48,8 @@ window.DBA_NIGHT_IMG = 'assets/marina-night.webp';   /* preview only: the night 
 
   var state = { chip: 0, page: 1 };
 
-  var WIDE = window.matchMedia('(min-width: 1800px) and (min-height: 880px)');
-  function pageSize() { return WIDE.matches ? 9 : 6; }   // 6 per page; 9 on full-HD and larger windows (3 x 3 grid, CHANGES 56); the live site's own page size is a source-level setting (CHANGES 19)
+  var WIDE = window.matchMedia('(min-width: 921px)');
+  function pageSize() { return WIDE.matches ? 9 : 6; }   // 6 per page; 9 on every window >= 921px wide, i.e. desktops AND landscape tablets (3 x 3 grid, CHANGES 56 / 64); the live site's own page size is a source-level setting (CHANGES 19)
 
   function isActive() {
     return !!(search.value.trim() || state.chip || selects.some(function (s) { return s.value; }) ||

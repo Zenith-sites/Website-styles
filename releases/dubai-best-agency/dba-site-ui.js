@@ -1753,371 +1753,15 @@
      3. three cards: Developer / Real estate agency / Buyer or seller. A pick turns them into tabs and opens a panel:
         buyer = search + the first real listings, seller = a call to action, developer / agency = their next steps.
      The search drives the page's REAL filters (same as the old hero search); listing cards are read from the real cards. Reduced motion: no animation. */
-  /* ---- 23. Role art: a small particle sculpture inside each square role card (intro hero, ≥921px) ----
-     Raw WebGL (no library), ~7000 soft additive points per card. What makes it read as a *volume* and not as dots:
-       - every sample carries a normal whose LENGTH is its exposure (1 on the skin, less deeper in), so a key light + rim light + "facing" term
-         shade the form and the inside glows dimly through the shell;
-       - surfaces are thin shells (points pushed a little under the surface), edges and columns are soft tubes (fuzz);
-       - sprites are round with a squared falloff and add light where they overlap (additive blending; normal blending in light theme);
-       - colour is not fixed: a slow noise field drifts blue → gold through the volume;
-       - particles assemble out of dust with a random delay each, and the cloud "breathes" (spreads, swells) during the hover turn;
-       - near the pointer points are pushed off the surface and swell.
-     Idle: slow sway + float. Hover/focus: ONE quick full turn (~1.1 s, easeInOut) that lands exactly where it began.
-     Shapes (all generated from a few parameters): 'tower' = twisting tower, 'rings' = two interlocked rings (partnership), 'pin' = map pin on ripples (buy / sell), 'key' = key (rent), 'house'.
-     prefers-reduced-motion: one still frame. CSS hides the canvas below 921px / forced-colors. No WebGL: no art, nothing else changes.
-     Config: intro.art = { kinds: { <roleKey>: 'tower' | 'rings' | 'pin' | 'key' | 'house' } }  (delete the key to switch off). */
-  var RoleArt = (function () {
-    var TAU = Math.PI * 2, items = [], raf = 0, io = null, prev = 0, geo = {}, FOV = 38 * Math.PI / 180, ZCAM = 7.6, VIS = 2 * Math.tan(FOV / 2) * ZCAM;
-    function mulberry(seed) { return function () { seed = (seed + 0x6d2b79f5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-    function gauss(r) { return (r() + r() + r() + r() - 2) / 2; }
-    function unitV(r) { var u = r() * 2 - 1, a = r() * TAU, s = Math.sqrt(1 - u * u); return [Math.cos(a) * s, u, Math.sin(a) * s]; }
-    function fuzz(r, p, rad, tag) { var d = unitV(r), k = .35 + .65 * Math.cbrt(r()), ex = .45 + .55 * k; return [p[0] + d[0] * rad * k, p[1] + d[1] * rad * k, p[2] + d[2] * rad * k, d[0] * ex, d[1] * ex, d[2] * ex, tag || 0]; }
-    function shell(r, p, n, th, tag) { var depth = Math.min(th * 3, -Math.log(1 - r() * .97) * th), ex = Math.max(.24, Math.exp(-depth / (th * 1.6))); return [p[0] - n[0] * depth, p[1] - n[1] * depth, p[2] - n[2] * depth, n[0] * ex, n[1] * ex, n[2] * ex, tag || 0]; }
-    function halo(r, a, b, y) { var ang = r() * TAU, rad = a + Math.sqrt(r()) * (b - a); return [Math.cos(ang) * rad, y, Math.sin(ang) * rad, 0, .55, 0, 2]; }
-    function weighted(items, w) { var cum = [], tot = 0; items.forEach(function (it) { cum.push(tot += w(it)); }); return function (r) { var g = r() * tot, lo = 0, hi = cum.length - 1; while (lo < hi) { var m = (lo + hi) >> 1; if (cum[m] < g) lo = m + 1; else hi = m; } return items[lo]; }; }
-    function boxPick(box) { var w = box.w, h = box.h, d = box.d; return weighted([{ k: 'z', a: w * h * (box.front || 1) }, { k: '-z', a: w * h * .6 }, { k: 'x', a: h * d }, { k: '-x', a: h * d }, { k: 'y', a: w * d * (box.top == null ? .7 : box.top) }], function (f) { return f.a; }); }
-    function onBox(r, box, pick) {
-      var f = pick(r).k, u = r() - .5, v = r() - .5, cx = box.cx, cy = box.cy, cz = box.cz, w = box.w, h = box.h, d = box.d;
-      switch (f) { case 'z': return [[cx + u * w, cy + v * h, cz + d / 2], [0, 0, 1]]; case '-z': return [[cx + u * w, cy + v * h, cz - d / 2], [0, 0, -1]]; case 'x': return [[cx + w / 2, cy + v * h, cz + u * d], [1, 0, 0]]; case '-x': return [[cx - w / 2, cy + v * h, cz + u * d], [-1, 0, 0]]; default: return [[cx + u * w, cy + h / 2, cz + v * d], [0, 1, 0]]; }
-    }
-
-    /* ---- "constellation" sculptures (from the supplied reference study): a silver-white wire-frame core + a halo of slowly orbiting stars ----
-       developer = scaffold + crane, agency = city blocks, buy/sell = cottage ringed by two arrows, rent = key-ring with a key outline.
-       Built once as a finished point list (core points sit on lines/faces, like the study) -> geometry() uses every point, `mono` shader mode draws them silver. */
-    function constScene(idx) {
-      var SP = .072, pts = [], col = 0;
-      function seg(a, b) { var n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / SP)), i; for (i = 0; i < n; i++) pts.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, a[2] + (b[2] - a[2]) * i / n, col]); }
-      function line(a, b) { seg(a, b); }
-      function face(a, b, c) { var n = Math.ceil(Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) / .084), j, o; for (j = 0; j <= n; j++) { o = [(c[0] - a[0]) * j / n, (c[1] - a[1]) * j / n, (c[2] - a[2]) * j / n]; line([a[0] + o[0], a[1] + o[1], a[2] + o[2]], [b[0] + o[0], b[1] + o[1], b[2] + o[2]]); } }
-      function box(x, y, z, w, h, d) { var a = [x, y, z], b = [x + w, y, z], c = [x, y + h, z], e = [x, y, z + d]; face(a, b, c); face(e, [x + w, y, z + d], [x, y + h, z + d]); face(a, e, c); face(b, [x + w, y, z + d], [x + w, y + h, z]); face(c, [x + w, y + h, z], [x, y + h, z + d]); }
-      function building(x, y, z, w, h, d) { var lv, cl; col = 1; box(x, y, z, w, h, d); col = 0; for (lv = y + .10; lv < y + h - .03; lv += .20) { line([x, lv, z + d + .008], [x + w, lv, z + d + .008]); line([x, lv, z], [x, lv, z + d]); } for (cl = x + .13; cl < x + w - .05; cl += .21) line([cl, y, z + d + .012], [cl, y + h, z + d + .012]); }
-      function cottage(x, y, z, s) {
-        function at(a, b, c) { return [x + a * s, y + b * s, z + c * s]; } function ht(u) { return 1.09 - .65 * Math.abs(u); }
-        var us = [-.6, 0], i, dp, v, u, deps = [-.54, .54], sides = [-.6, .6];
-        for (i = 0; i < 2; i++) { u = us[i]; face(at(u, ht(u), -.57), at(u + .6, ht(u + .6), -.57), at(u, ht(u), .57)); }
-        for (i = 0; i < 2; i++) { dp = deps[i]; for (v = .025; v < 1.06; v += .076) for (u = -.58; u < .6; u += .068) { if (v > ht(u) || (dp > 0 && Math.abs(u) > .2 && Math.abs(u) < .46 && v > .29 && v < .52)) continue; pts.push(at(u, v, dp).concat([col])); } }
-        for (i = 0; i < 2; i++) { u = sides[i]; face(at(u, 0, -.54), at(u, 0, .54), at(u, ht(u), -.54)); }
-      }
-      if (idx === 0) {                                  // developer: stacked floor slabs on posts + lattice mast + crane (trolley at rest)
-        var m, base = -.82, i, z, x, y, xs, zs;
-        col = 1; for (i = 0; i < 4; i++) box(-.13, base + i * .31, -.51, 1.13, .067, .97);
-        xs = [-.1, .44, .96]; zs = [-.48, .43]; for (x = 0; x < 3; x++) for (z = 0; z < 2; z++) line([xs[x], base, zs[z]], [xs[x], .26, zs[z]]);
-        col = 0; box(-1.05, base - .05, -.28, .43, .08, .56);
-        [-.92, -.73].forEach(function (px) { var yy, q; [-.13, .13].forEach(function (pz) { line([px, base, pz], [px, .98, pz]); }); for (yy = base; yy < .76; yy += .25) { line([px, yy, -.13], [px, yy + .25, .13]); line([px, yy, .13], [px, yy + .25, -.13]); } });
-        [-.12, .12].forEach(function (pz) { var xx; line([-1.17, .78, pz], [1.10, .78, pz]); line([-1.17, .98, pz], [1.10, .98, pz]); for (xx = -1.17; xx < .88; xx += .23) line([xx, .78, pz], [xx + .23, .98, pz]); });
-        line([-.83, .98, 0], [-.83, 1.19, 0]); line([-.83, 1.19, 0], [.87, .98, 0]);
-        x = .64; line([x, .78, 0], [x, .40, 0]); line([x, .40, 0], [x + .08, .36, 0]); line([x + .08, .36, 0], [x + .13, .44, 0]);
-      } else if (idx === 1) {                           // agency: a plinth with five towers
-        col = 1; box(-1.08, -.89, -.66, 2.15, .065, 1.30);
-        building(-.94, -.825, -.48, .45, .86, .45); building(-.29, -.825, -.43, .52, 1.73, .50); building(.49, -.825, -.48, .45, 1.26, .46); building(-.76, -.825, .25, .43, .58, .30); building(.14, -.825, .23, .55, .73, .33);
-        col = 0; line([-.03, .905, -.18], [-.03, 1.09, -.18]);
-      } else if (idx === 2) {                           // buy / sell: a cottage inside two curved arrows
-        var R = 1.12, k, j, st, en, rr, tip;
-        function ar(a, r) { return [r * Math.cos(a), -.68, r * Math.sin(a)]; }
-        cottage(0, -.56, 0, 1.01);
-        for (k = 0; k < 2; k++) {
-          col = k; st = k * Math.PI; en = st + 2.50;
-          [R - .049, R + .049].forEach(function (r) { for (j = 0; j < 36; j++) line(ar(st + 2.50 * j / 36, r), ar(st + 2.50 * (j + 1) / 36, r)); });
-          tip = ar(en + .23); line(ar(en - .05, R - .20), tip); line(tip, ar(en - .05, R + .20)); line(ar(en - .05, R - .20), ar(en - .05, R - .049)); line(ar(en - .05, R + .20), ar(en - .05, R + .049));
-        }
-      } else if (idx === 4) {                           // real estate: a slim twisting tower and a shorter one beside it (small gap); square floor plates taper and turn, lit corner edges, spire
-        SP = .05;
-        function twr(cx, cz, W0, base, top, twist, N, spire, flip) {
-          var tt, k, pod = .1;
-          function corner(tq, sx, sz) { var w2 = W0 * (1 - .24 * tq) / 2, a3 = flip * tq * twist, c3 = Math.cos(a3), s3 = Math.sin(a3), x3 = sx * w2, z3 = sz * w2; return [cx + x3 * c3 + z3 * s3, base + pod + tq * (top - base - pod), cz - x3 * s3 + z3 * c3]; }
-          col = 1; box(cx - W0 * .62, base - .02, cz - W0 * .62, W0 * 1.24, pod + .02, W0 * 1.24);
-          for (tt = 0; tt <= N; tt += 2) { var tq = tt / N, cs4 = [corner(tq, 1, 1), corner(tq, 1, -1), corner(tq, -1, -1), corner(tq, -1, 1)]; col = tt % 6 === 0 ? 1 : 0; for (k = 0; k < 4; k++) line(cs4[k], cs4[(k + 1) % 4]); }
-          col = 1; [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(function (sg) { for (tt = 0; tt < N; tt++) line(corner(tt / N, sg[0], sg[1]), corner((tt + 1) / N, sg[0], sg[1])); });
-          col = 1; line([cx, top, cz], [cx, top + spire, cz]);
-        }
-        twr(-.3, 0, .62, -1.12, 1.12, 1.35, 34, .42, 1);                  // the tall one
-        twr(.4, .05, .5, -1.12, .3, 1.0, 22, .16, -1);                    // the shorter neighbour, turning the other way
-      } else if (idx === 6) {                           // buy / sell: two arrows spiral up around one axis (an exchange: one goes in, one goes out) to a roof on top - tall and the same from every side
-        var RR = .56, ar, sa, ea, hn, hk, hp, hq, hy0 = -.95, hy1 = .42, TURN = 1.35 * TAU;
-        function hel(ar2, u) { var a = ar2 * Math.PI + u * TURN; return [RR * Math.cos(a), hy0 + (hy1 - hy0) * u, RR * Math.sin(a)]; }
-        SP = .03; col = 0;
-        for (ar = 0; ar < 2; ar++) {
-          hn = 330; for (hk = 0; hk < hn; hk++) line(hel(ar, hk / hn * .94), hel(ar, (hk + 1) / hn * .94));
-          col = 1; hp = hel(ar, .94); hq = hel(ar, .85);
-          [-1, 1].forEach(function (sd) { var q = hel(ar, .85); q = [q[0] * (1 + sd * .3), q[1], q[2] * (1 + sd * .3)]; line(hp, q); });
-          col = 0;
-        }
-        col = 1; SP = .034;
-        [-.34, -.17, 0, .17, .34].forEach(function (zz) { line([-.62, .5, zz], [0, 1.02, zz]); line([0, 1.02, zz], [.62, .5, zz]); });
-        line([-.62, .5, -.34], [-.62, .5, .34]); line([.62, .5, -.34], [.62, .5, .34]); line([0, 1.02, -.34], [0, 1.02, .34]);
-        line([-.62, .5, -.34], [.62, .5, -.34]); line([-.62, .5, .34], [.62, .5, .34]);
-      } else if (idx === 5) {                           // buy / sell: a map pin made of stacked rings, a small house inside it, ripples under its tip
-        var tipY = -.95, cyH = .36, RH = .6, dd = cyH - tipY, ytg = cyH - RH * RH / dd, rtg = RH * Math.sqrt(1 - (RH / dd) * (RH / dd)), prof = [], yy, rr2, az, kk, j5;
-        for (yy = tipY + .02; yy <= cyH + RH - .01; yy += .045) { rr2 = yy >= ytg ? Math.sqrt(Math.max(0, RH * RH - (yy - cyH) * (yy - cyH))) : rtg * (yy - tipY) / (ytg - tipY); prof.push([yy, rr2]); }
-        col = 0;
-        prof.forEach(function (pr, i) { if (i % 2) return; var n5 = Math.max(6, Math.round(TAU * pr[1] / SP)); for (j5 = 0; j5 < n5; j5++) { az = TAU * j5 / n5; pts.push([pr[1] * Math.cos(az), pr[0], pr[1] * Math.sin(az), col]); } });
-        col = 1; for (kk = 0; kk < 8; kk++) { az = TAU * kk / 8 + .2; for (j5 = 0; j5 < prof.length; j5 += 1) { if (j5 % 2) continue; pts.push([prof[j5][1] * Math.cos(az), prof[j5][0], prof[j5][1] * Math.sin(az), col]); } }
-        SP = .04; col = 1;
-        function hp(x, y, z) { return [x, cyH - .02 + y, z]; }
-        [.12, -.12].forEach(function (z) { var o = [[-.3, -.2], [.3, -.2], [.3, .06], [0, .3], [-.3, .06]], i; for (i = 0; i < 5; i++) line(hp(o[i][0], o[i][1], z), hp(o[(i + 1) % 5][0], o[(i + 1) % 5][1], z)); });
-        [[-.3, -.2], [.3, -.2], [.3, .06], [-.3, .06], [0, .3]].forEach(function (c) { line(hp(c[0], c[1], .12), hp(c[0], c[1], -.12)); });
-        col = 0; line(hp(-.07, -.2, .125), hp(-.07, -.02, .125)); line(hp(.07, -.2, .125), hp(.07, -.02, .125)); line(hp(-.07, -.02, .125), hp(.07, -.02, .125));
-        SP = .072; col = 1;
-        [.5, .86].forEach(function (rad, i) { col = i; var n6 = Math.round(TAU * rad / SP), j6; for (j6 = 0; j6 < n6; j6++) pts.push([rad * Math.cos(TAU * j6 / n6), tipY, rad * Math.sin(TAU * j6 / n6), col]); });
-      } else {                                          // rent: a ringed bow and a key outline, laid diagonally
-        var L, rad, a2, b2, ol = [[-.14, .13], [1.03, .13], [1.14, .035], [1.14, -.29], [.91, -.29], [.91, -.12], [.73, -.12], [.73, -.32], [.50, -.32], [.50, -.13], [-.14, -.13]];
-        function at2(x, y, z) { return [x * .83 + y * .56, y * .83 - x * .56, z]; }
-        for (L = 0; L < 4; L++) {
-          var zz = -.135 + .09 * L; col = L < 2 ? 1 : 0;
-          [.29, .37, .45, .53].forEach(function (rd) { for (var j2 = 0; j2 < 48; j2++) { var aa = TAU * j2 / 48, bb = TAU * (j2 + 1) / 48; line(at2(-.62 + rd * Math.cos(aa), rd * Math.sin(aa), zz), at2(-.62 + rd * Math.cos(bb), rd * Math.sin(bb), zz)); } });
-          ol.forEach(function (q, n) { var nx = ol[(n + 1) % ol.length]; line(at2(q[0], q[1], zz), at2(nx[0], nx[1], zz)); });
-          line(at2(-.12, .035, zz), at2(1.03, .035, zz));
-        }
-      }
-      return pts;
-    }
-    function constellation(idx) {
-      return function (r) {
-        var core = constScene(idx), out = [], i, c, sp, n = 690, la, ra, sh, sf, sc = idx >= 4 ? 1.12 : .81;
-        for (i = 0; i < core.length; i++) { c = core[i]; sp = r(); out.push([c[0] * sc, c[1] * sc, c[2] * sc, .35 + .62 * sp, sp, 0, c[3]]); }
-        for (i = 0; i < n; i++) { la = Math.asin(r() * 2 - 1); ra = 1.26 + Math.pow(r(), .65) * .6; sh = r(); sf = Math.cos(la) * ra; var an = r() * TAU; out.push([Math.cos(an) * sf, Math.sin(la) * ra, Math.sin(an) * sf, .07 + .45 * Math.pow(sh, 6), sh, 0, 3]); }
-        var f = function () { return out[0]; }; f.pts = out; f.fit = 3.72; return f;
-      };
-    }
-    var GEN = {
-      /* a slim twisting tower: square floor plates that taper and turn as they rise, on a low podium, with a lit spire */
-      tower: function (r) {
-        var base = -2.4, pod = .4, top = 2.1, N = 30, box = { cx: 0, cy: base + pod / 2, cz: 0, w: 3.5, h: pod, d: 3.5, top: .8 }, bp = boxPick(box);
-        function W(t) { return 2.1 * (1 - .22 * t); }
-        function plate(t, side, u) {
-          var w = W(t), a = t * 1.3, hh = w / 2, x, z, nx, nz;
-          if (side === 0) { x = u * w; z = hh; nx = 0; nz = 1; } else if (side === 1) { x = hh; z = -u * w; nx = 1; nz = 0; } else if (side === 2) { x = -u * w; z = -hh; nx = 0; nz = -1; } else { x = -hh; z = u * w; nx = -1; nz = 0; }
-          var c = Math.cos(a), s = Math.sin(a); return [[x * c + z * s, base + pod + t * (top - base - pod), -x * s + z * c], [nx * c + nz * s, 0, -nx * s + nz * c]];
-        }
-        return function () {
-          var roll = r(), t, pn, side = Math.floor(r() * 4), u = r() - .5, k;
-          if (roll < .38) { t = r(); if (r() < .55) t = Math.min(1, Math.max(0, (Math.round(t * N) + (r() - .5) * .3) / N)); pn = plate(t, side, u); return shell(r, pn[0], pn[1], .05); }
-          if (roll < .60) { t = Math.floor(r() * (N + 1)) / N; pn = plate(t, side, u); return fuzz(r, pn[0], .028); }
-          if (roll < .74) { t = r(); var w = W(t), a = t * 1.3, sx = r() < .5 ? -1 : 1, sz = r() < .5 ? -1 : 1, c = Math.cos(a), s = Math.sin(a), x = sx * w / 2, z = sz * w / 2; return fuzz(r, [x * c + z * s, base + pod + t * (top - base - pod), -x * s + z * c], .034); }
-          if (roll < .80) { t = .06 + r() * .9; pn = plate(t, side, (r() - .5) * .8); return [pn[0][0] + pn[1][0] * .01, pn[0][1], pn[0][2] + pn[1][2] * .01, pn[1][0], 0, pn[1][2], 1]; }
-          if (roll < .86) { k = r(); return fuzz(r, [0, top + k * 1.05, 0], .02 * (1 - k * .5), k > .8 ? 1 : 0); }
-          if (roll < .94) { var q = onBox(r, box, bp); return shell(r, q[0], q[1], .06); }
-          return halo(r, 1.8, 3.0, base);
-        };
-      },
-      /* two rings, each passing through the other: partnership. Gold hubs sit on the rings, one "deal" bead where they meet. */
-      rings: function (r) {
-        var R = 2.0, tube = .19, off = .72, tilt = .4, ct = Math.cos(tilt), st = Math.sin(tilt), tx = .62, cx = Math.cos(tx), sx = Math.sin(tx), hubs = [];
-        for (var i = 0; i < 5; i++) { hubs.push([0, i / 5 * TAU + .3]); hubs.push([1, i / 5 * TAU + .9]); }
-        function onRing(which, a) { var ca = Math.cos(a), sa = Math.sin(a); return which ? { c: [off + R * ca, 0, R * sa], rad: [ca, 0, sa], ax: [0, 1, 0] } : { c: [-off + R * ca, R * sa, 0], rad: [ca, sa, 0], ax: [0, 0, 1] }; }
-        function tiltP(p) { var y = p[1] * cx - p[2] * sx, z = p[1] * sx + p[2] * cx; return [p[0] * ct - y * st, p[0] * st + y * ct, z]; }
-        function out(s) { var p = tiltP(s), n = tiltP([s[3], s[4], s[5]]); return [p[0], p[1], p[2], n[0], n[1], n[2], s[6]]; }
-        return function () {
-          var roll = r(), which = r() < .5 ? 0 : 1, a = r() * TAU, rg = onRing(which, a), th = r() * TAU, dir, p, h, k;
-          if (roll < .62) { dir = [rg.rad[0] * Math.cos(th) + rg.ax[0] * Math.sin(th), rg.rad[1] * Math.cos(th) + rg.ax[1] * Math.sin(th), rg.rad[2] * Math.cos(th) + rg.ax[2] * Math.sin(th)]; p = [rg.c[0] + dir[0] * tube, rg.c[1] + dir[1] * tube, rg.c[2] + dir[2] * tube]; return out(shell(r, p, dir, .06)); }
-          if (roll < .78) return out(fuzz(r, rg.c, tube * .55));                                    // the dim core of the tube
-          if (roll < .88) { h = hubs[Math.floor(r() * hubs.length)]; rg = onRing(h[0], h[1]); k = fuzz(r, rg.c, .27, 1); return out(k); }   // gold hubs
-          if (roll < .93) { k = fuzz(r, [0, 0, 0], .2, 1); return out(k); }                          // the bead where they meet
-          return halo(r, 1.4, 2.6, -R * .98);
-        };
-      },
-      /* a gabled house: shell walls, roof planes with tile rows, a lit door and windows, a chimney and a short path */
-      house: function (r) {
-        var W = 3.3, D = 2.2, y0 = -2.35, y1 = -.55, ridge = 1.1, hw = W / 2, hd = D / 2, ov = .3, zr = hd + .18, y = y1;
-        var wall = { cx: 0, cy: (y0 + y1) / 2, cz: 0, w: W, h: y1 - y0, d: D, top: 0, front: 1.3 }, wp = boxPick(wall), chim = { cx: .75, cy: .55, cz: -.25, w: .34, h: .9, d: .34, top: .5 }, cp = boxPick(chim);
-        function roofPt(side, s, z) { var ex = side * (hw + ov); return [ex * (1 - s), y1 - .05 + (ridge - y1 + .05) * s, z]; }
-        var rn = [[-.72, .7, 0], [.72, .7, 0]];
-        function pane(cx, cy, w, h) { return function () { var u, v; do { u = r() - .5; v = r() - .5; } while (Math.abs(u) < .035 || Math.abs(v) < .035); return [cx + u * w, cy + v * h]; }; }
-        var win1 = pane(.55, -1.35, .85, .75), win2 = pane(-.15, -1.35, .75, .75);
-        var E = [], Z = zr, eh = y1 - .05;
-        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c, i, all) { var n2 = all[(i + 1) % 4]; E.push([[c[0] * hw, y0, c[1] * hd], [c[0] * hw, y1, c[1] * hd]]); E.push([[c[0] * hw, y0, c[1] * hd], [n2[0] * hw, y0, n2[1] * hd]]); E.push([[c[0] * hw, y1, c[1] * hd], [n2[0] * hw, y1, n2[1] * hd]]); });
-        E.push([[0, ridge + .02, -Z], [0, ridge + .02, Z]]); E.push([[-hw - ov, eh, -Z], [-hw - ov, eh, Z]]); E.push([[hw + ov, eh, -Z], [hw + ov, eh, Z]]);
-        [-Z, Z].forEach(function (zz) { E.push([[-hw - ov, eh, zz], [0, ridge + .02, zz]]); E.push([[hw + ov, eh, zz], [0, ridge + .02, zz]]); });
-        var pickE = weighted(E, function (s) { return Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1], s[1][2] - s[0][2]); });
-        return function () {
-          var roll = r(), q, s, side, z, p, n, a, b, t;
-          if (roll < .20) { q = onBox(r, wall, wp); return shell(r, q[0], q[1], .045); }
-          if (roll < .30) { b = 1 - Math.sqrt(r()); z = r() < .5 ? hd : -hd; return shell(r, [(r() - .5) * 2 * hw * (1 - b), y1 + (ridge - y1) * b * .9, z], [0, 0, z > 0 ? 1 : -1], .05); }   // gable triangle
-          if (roll < .42) { side = r() < .5 ? -1 : 1; s = Math.sqrt(r()); if (r() < .5) s = Math.round(s * 9) / 9 + (r() - .5) * .03; s = Math.min(1, Math.max(0, s)); z = (r() - .5) * 2 * zr; p = roofPt(side, s, z); n = rn[side < 0 ? 0 : 1]; return shell(r, p, n, .05); }
-          if (roll < .68) { var sg = pickE(r), u2 = r(); return fuzz(r, [sg[0][0] + (sg[1][0] - sg[0][0]) * u2, sg[0][1] + (sg[1][1] - sg[0][1]) * u2, sg[0][2] + (sg[1][2] - sg[0][2]) * u2], .026); }   // edges: corners, eaves, ridge, rakes
-          if (roll < .78) { var w1 = r() < .62 ? win1() : null; if (w1) return [w1[0], w1[1], hd + .012, 0, 0, 1, 1]; w1 = win2(); return [hw + .012, w1[1], w1[0] * .9, 1, 0, 0, 1]; }
-          if (roll < .83) { return [-.75 + (r() - .5) * .62, y0 + r() * .9, hd + .012, 0, 0, 1, r() < .55 ? 1 : 0]; }   // door
-          if (roll < .86) { var e = r(); if (e < .5) return fuzz(r, [-.75 + (r() < .5 ? -.33 : .33), y0 + r() * .95, hd + .02], .022); return fuzz(r, [-.75 + (r() - .5) * .7, y0 + .95, hd + .02], .022); }
-          if (roll < .91) { q = onBox(r, chim, cp); return shell(r, q[0], q[1], .06); }
-          if (roll < .93) return fuzz(r, [-.75 + (r() - .5) * .34, y0, hd + .15 + r() * 1.9], .03, r() < .12 ? 1 : 0);   // path
-          return halo(r, 1.6, 2.7, y0);
-        };
-      },
-      /* a map pin standing on two ripple rings: "find a property / sell yours" (replaces the house). Teardrop shell with a front hole, a warm bead inside it. */
-      pin: function (r) {
-        var R = 1.2, cy = .8, ty = -1.9, d = cy - ty, yt = cy - R * R / d, rt = R * Math.sqrt(1 - (R / d) * (R / d)), H = yt - ty, sl = Math.hypot(rt, H), hole = .5, zr = Math.sqrt(R * R - hole * hole);
-        return function () {
-          var roll = r(), a = r() * TAU, ca = Math.cos(a), sa = Math.sin(a), y, rho, p, n, u, k, ring;
-          if (roll < .34) {                                                    // head: sphere cap above the tangent circle (uniform in height = uniform in area)
-            for (var g = 0; g < 8; g++) { y = yt + r() * (cy + R - yt); rho = Math.sqrt(Math.max(0, R * R - (y - cy) * (y - cy))); p = [rho * ca, y, rho * sa]; if (!(p[2] > 0 && p[0] * p[0] + (y - cy) * (y - cy) < hole * hole)) break; }
-            return shell(r, p, [p[0] / R, (y - cy) / R, p[2] / R], .05);
-          }
-          if (roll < .62) { u = Math.sqrt(r()); rho = rt * u; y = ty + H * u; return shell(r, [rho * ca, y, rho * sa], [H * ca / sl, -rt / sl, H * sa / sl], .05); }   // cone down to the tip
-          if (roll < .70) { a = r() * TAU; return [Math.cos(a) * hole, cy + Math.sin(a) * hole, zr + .02, 0, 0, 1, 1]; }                                     // lit rim of the hole
-          if (roll < .76) return fuzz(r, [0, cy, 0], .36, 1);                                                                                              // the bead inside
-          if (roll < .90) { ring = r() < .5 ? 1.5 : 2.4; a = r() * TAU; return fuzz(r, [Math.cos(a) * ring, ty - .08, Math.sin(a) * ring], .045, 0); }       // ripples
-          return halo(r, 1.2, 2.9, ty - .08);
-        };
-      },
-      /* a key: ring bow, shaft, three teeth, warm lit studs (rent) */
-      key: function (r) {
-        var bowY = 2.1, R = .8, tube = .2, sr = .17, top = bowY - R - .05, bot = -2.4, tilt = .28, ct = Math.cos(tilt), st = Math.sin(tilt);
-        var teeth = [[-2.4, -2.0, .62], [-1.75, -1.35, .5], [-1.1, -.72, .62]].map(function (q) { var b = { cx: sr + q[2] / 2 - .02, cy: (q[0] + q[1]) / 2, cz: 0, w: q[2], h: q[1] - q[0], d: .3, top: .8 }; return { b: b, p: boxPick(b) }; });
-        function T(s) { return [s[0] * ct - s[1] * st, s[0] * st + s[1] * ct, s[2], s[3] * ct - s[4] * st, s[3] * st + s[4] * ct, s[5], s[6]]; }
-        return function () {
-          var roll = r(), a = r() * TAU, th = r() * TAU, ca = Math.cos(a), sa = Math.sin(a), d, p, y, q, k;
-          if (roll < .34) { d = [ca * Math.cos(th), sa * Math.cos(th), Math.sin(th)]; p = [R * ca + d[0] * tube, bowY + R * sa + d[1] * tube, d[2] * tube]; return T(shell(r, p, d, .05)); }
-          if (roll < .42) return T(fuzz(r, [R * ca, bowY + R * sa, 0], tube * .5));
-          if (roll < .64) { y = bot + r() * (top - bot); d = [ca, 0, sa]; return T(shell(r, [d[0] * sr, y, d[2] * sr], d, .05)); }
-          if (roll < .70) return T(fuzz(r, [0, bot + r() * (top - bot), 0], sr * .5));
-          if (roll < .88) { k = teeth[Math.floor(r() * 3)]; q = onBox(r, k.b, k.p); return T(shell(r, q[0], q[1], .05, r() < .15 ? 1 : 0)); }
-          if (roll < .93) return T(fuzz(r, [(R + tube) * ca, bowY + (R + tube) * sa, 0], .05, 1));
-          return halo(r, 1.2, 2.3, bot);
-        };
-      }
-    };
-    GEN.towers = GEN.tower; GEN.globe = GEN.rings;
-    GEN.cDev = constellation(0); GEN.cCity = constellation(1); GEN.cHome = constellation(2); GEN.cRent = constellation(3); GEN.cTower = constellation(4); GEN.cPin = constellation(5); GEN.cSign = constellation(6);
-    function geometry(kind, count) {
-      var key = kind + ':' + count; if (geo[key]) return geo[key];
-      var seed = { tower: 11, rings: 41, house: 59, pin: 73, key: 83, cDev: 101, cCity: 103, cHome: 107, cRent: 109, cTower: 113, cPin: 127, cSign: 131 }[kind] || 11, r = mulberry(seed), sample = (GEN[kind] || GEN.tower)(r), rr = mulberry(7), S = [], i, j, s, minY = 1e9, maxY = -1e9;
-      if (sample.pts) {                                   // finished constellation: every point, centred on the halo sphere, normal.x = brightness, rand.y = size
-        S = sample.pts; var kk = 4.7 / sample.fit, np = S.length, ps = new Float32Array(np * 3), nr = new Float32Array(np * 3), rd = new Float32Array(np * 4), tg = new Float32Array(np);
-        for (i = 0; i < np; i++) { s = S[i]; ps[i * 3] = s[0] * kk; ps[i * 3 + 1] = s[1] * kk; ps[i * 3 + 2] = s[2] * kk; nr[i * 3] = s[3]; tg[i] = s[6]; for (j = 0; j < 4; j++) rd[i * 4 + j] = rr(); rd[i * 4 + 1] = s[4]; }
-        return (geo[key] = { pos: ps, nor: nr, rnd: rd, tag: tg, n: np, mono: true });
-      }
-      for (i = 0; i < count; i++) { s = sample(); S.push(s); if (s[6] !== 2) { minY = Math.min(minY, s[1]); maxY = Math.max(maxY, s[1]); } }
-      var k = 4.7 / (maxY - minY), cy = (maxY + minY) / 2, pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), rnd = new Float32Array(count * 4), tag = new Float32Array(count);
-      for (i = 0; i < count; i++) {
-        s = S[i]; var halo = s[6] === 2;
-        pos[i * 3] = s[0] * k; pos[i * 3 + 1] = halo ? (minY - cy) * k - .02 : (s[1] - cy) * k; pos[i * 3 + 2] = s[2] * k;
-        nor[i * 3] = s[3]; nor[i * 3 + 1] = s[4]; nor[i * 3 + 2] = s[5]; tag[i] = s[6];
-        for (j = 0; j < 4; j++) rnd[i * 4 + j] = rr();
-      }
-      return (geo[key] = { pos: pos, nor: nor, rnd: rnd, tag: tag, n: count });
-    }
-    var VS = 'attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aRand;attribute float aTag;uniform mat4 uMV;uniform mat4 uProj;uniform mat3 uNM;uniform float uTime,uAsm,uBurst,uPull,uSize,uDpr,uLight,uHover,uMotion,uRadius,uPush,uMono;uniform vec2 uCursor;uniform vec3 uWarm,uCool;varying vec3 vColor;varying float vAlpha;' +
-      'float hash(float x){return fract(sin(x*127.1)*43758.5453);}float h3(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}' +
-      'float vnoise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
-      'void main(){float fp=smoothstep(aRand.x*0.35,0.65+aRand.x*0.35,uAsm);' +
-      'vec3 rv=vec3(hash(aRand.w*91.3+aRand.x*17.0),hash(aRand.w*53.7+aRand.y*29.0+1.3),hash(aRand.w*37.1+aRand.z*41.0+2.1))-0.5;' +
-      'vec3 p=aPos*(1.0+uBurst*(0.05+0.18*aRand.y))+rv*uBurst*0.9;' +
-      'if(uMono>0.5){if(aTag>2.5){float oa=uTime*(0.11+aRand.z*0.24)*uMotion;float oc=cos(oa),os=sin(oa);p=vec3(p.x*oc+p.z*os,p.y,p.z*oc-p.x*os);}else{float w=uTime*1.14+aRand.w*6.28;p+=uMotion*(0.022+0.1*pow(aRand.x,7.0))*vec3(cos(w),sin(w*1.1),sin(w));}}p=mix(rv*vec3(9.0,6.5,5.0),p,fp);' +
-      'p+=0.012*uMotion*vec3(sin(uTime*0.7+aRand.w*6.28),cos(uTime*0.6+aRand.w*17.0),sin(uTime*0.5+aRand.w*9.0));' +
-      'vec4 mv=uMV*vec4(p,1.0);vec2 diff=mv.xy-uCursor;float near=(1.0-smoothstep(0.0,uRadius,length(diff)))*uPull;' +
-      'mv.xyz+=normalize(vec3(diff,uRadius*0.25))*near*uPush*(0.55+0.9*aRand.z);' +
-      'float pct=vnoise((mv.xyz+vec3(uTime*0.3,uTime*0.15,0.0))*0.85)*2.0-0.5;vec3 hue=clamp(mix(uCool,uWarm,pct),0.0,1.6);' +
-      'float ex=clamp(length(aNor),0.0,1.0);vec3 N=normalize(uNM*(aNor/max(ex,0.001)));' +
-      'float key=max(dot(N,normalize(vec3(-0.55,0.65,0.55))),0.0);float rim=max(dot(N,normalize(vec3(0.75,-0.45,0.25))),0.0);float facing=smoothstep(-0.35,0.45,N.z);' +
-      'vec3 col=hue*(0.5+0.75*key+0.35*rim)+vec3(1.0,0.93,0.8)*pow(key,12.0)*0.5;col*=1.6*(0.45+0.55*facing)*ex*(0.7+0.6*aRand.z);' +
-      'if(aTag>0.5&&aTag<1.5){col=mix(col,uWarm*1.7,0.8);col*=1.15;}if(aTag>1.5&&aTag<2.5){col*=0.55;}' +
-      'if(uMono>0.5){vec3 mc=(aTag>0.5&&aTag<1.5)?vec3(0.86,0.92,1.0):vec3(1.0,0.98,0.98);mc=mix(mc,(aTag>0.5&&aTag<1.5)?vec3(0.04,0.1,0.32):vec3(0.07,0.1,0.22),uLight);col=mc*(0.5+1.0*aNor.x);}' +
-      'col=mix(col,col*0.72,uLight);' +
-      'gl_Position=uProj*mv;float glow=uMono>0.5?clamp(0.45+aNor.x,0.0,1.5)*1.15:clamp(length(col),0.0,1.5);' +
-      'gl_PointSize=(uSize*uDpr*(0.55+aRand.y*0.7+glow*0.45)*(1.0+0.12*uHover)*(1.0+0.35*uLight)+near*uDpr*3.2)*(7.6/-mv.z)*((aTag>1.5&&aTag<2.5)?0.7:1.0)*(uMono>0.5?0.78:1.0);' +
-      'float tw=0.8+0.2*sin(uTime*1.7+aRand.w*60.0);' +
-      'vAlpha=clamp(0.38+glow*0.8,0.0,1.0)*mix(1.0,tw,uMotion)*fp*((aTag>1.5&&aTag<2.5)?0.6:1.0)*mix(1.0,1.5,uLight)*(1.0+0.08*uHover);vColor=col;}';
-    var FS = 'precision mediump float;varying vec3 vColor;varying float vAlpha;void main(){float d=length(gl_PointCoord-0.5);if(d>0.5)discard;float s=smoothstep(0.5,0.0,d);gl_FragColor=vec4(vColor,s*s*1.6*vAlpha);}';
-    function mul(a, b) { var o = new Array(16), c, r; for (c = 0; c < 4; c++) for (r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
-    function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; }
-    function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; }
-    function persp(asp) { var t = 1 / Math.tan(FOV / 2), n = .1, f = 60; return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
-    function lum(css) { var m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/.exec(css || ''); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 : 1; }
-    function shader(gl, type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { if (window.console) console.warn('role art shader:', gl.getShaderInfoLog(s)); return null; } return s; }
-    function setup(it) {
-      var gl = it.gl = it.cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }); if (!gl) return false;
-      var vs = shader(gl, gl.VERTEX_SHADER, VS), fs = shader(gl, gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return false;
-      var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
-      gl.useProgram(pr); it.pr = pr; it.U = {};
-      ['uMV', 'uProj', 'uNM', 'uTime', 'uAsm', 'uBurst', 'uPull', 'uSize', 'uDpr', 'uLight', 'uHover', 'uMotion', 'uRadius', 'uPush', 'uMono', 'uCursor', 'uWarm', 'uCool'].forEach(function (n) { it.U[n] = gl.getUniformLocation(pr, n); });
-      var g = it.g; [['aPos', g.pos, 3], ['aNor', g.nor, 3], ['aRand', g.rnd, 4], ['aTag', g.tag, 1]].forEach(function (a) { var b = gl.createBuffer(), loc = gl.getAttribLocation(pr, a[0]); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a[1], gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[2], gl.FLOAT, false, 0, 0); });
-      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); return true;
-    }
-    var REST = { tower: -.5, rings: -.35, house: -.2, pin: -.3, key: -.4, cDev: -.58, cCity: -.58, cHome: -.58, cRent: -.58, cTower: -.3, cPin: -.4, cSign: -.5 };
-    function build(card, kind, seed, pillar) {
-      var cv = document.createElement('canvas'); cv.className = 'ui-art'; cv.setAttribute('aria-hidden', 'true'); cv.setAttribute('role', 'presentation');
-      var low = document.documentElement.classList.contains('gl-lite') || (navigator.hardwareConcurrency || 8) <= 4,
-        it = { cv: cv, card: card, g: geometry(GEN[kind] ? kind : 'tower', pillar ? (low ? 4200 : 7600) : (low ? 5500 : 11000)), w: 0, h: 0, dpr: 1, on: false, spin: -1, hov: 0, pull: 0, mx: 0, my: 0, tx: 0, ty: 0, px: 0, py: 0, time: seed * 13, asmT: -1, asm: 0, over: false, dead: false, rest: REST[GEN[kind] ? kind : 'tower'] || -.4, theme: null, tc: 0, pillar: !!pillar, kind: kind, cx: null, cy: 0, hs: 0, dim: .6, mxp: 0, myp: 0, delay: (seed - 1) * 140 };
-      if (!setup(it)) return null;
-      function enter() { var nw = performance.now(); if (reduce.matches || it.spin >= 0 || nw < (it.spinOk || 0)) return; it.spin = nw; kick(); }
-      card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { it.over = true; if (!pillar) { it.px = it.tx; it.py = it.ty; } enter(); } });
-      card.addEventListener('pointerleave', function () { it.over = false; kick(); });
-      card.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var r = (pillar ? cv : card).getBoundingClientRect(); it.mxp = e.clientX - r.left; it.myp = e.clientY - r.top; it.tx = ((e.clientX - r.left) / r.width - .5) * 2; it.ty = ((e.clientY - r.top) / r.height - .5) * 2; kick(); });
-      var fe = pillar ? (card.querySelector('.ui-p-hit') || card) : card; fe.addEventListener('focus', function () { if (fe.matches(':focus-visible')) { it.over = true; enter(); } }); fe.addEventListener('blur', function () { it.over = false; });
-      if (pillar && window.ResizeObserver) new ResizeObserver(function () { kick(); }).observe(cv);
-      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); it.dead = true; cv.style.display = 'none'; });
-      if (!io && window.IntersectionObserver) io = new IntersectionObserver(function (es) { es.forEach(function (e) { for (var i = 0; i < items.length; i++) if (items[i].cv === e.target) items[i].on = e.isIntersecting; }); kick(); }, { threshold: 0.01 });
-      if (io) io.observe(cv); else it.on = true;
-      items.push(it); return cv;
-    }
-    function size(it) {
-      var w = it.cv.clientWidth, h = it.cv.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2);
-      if (!w || !h) return false;
-      if (it.pillar) d = Math.min(d, 2200 / Math.max(w, h));
-      if (w !== it.w || h !== it.h || d !== it.dpr) { it.w = w; it.h = h; it.dpr = d; it.cv.width = Math.round(w * d); it.cv.height = Math.round(h * d); }
-      return true;
-    }
-    function ease(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
-    function draw(it, now, dt) {
-      if (it.dead || !size(it)) return false;
-      var gl = it.gl, U = it.U, still = reduce.matches, p = 0, spin = 0, burst = 0;
-      if (it.asmT < 0) { if (it.pillar && !still && !it.card.classList.contains('is-in')) return true; it.asmT = now + (it.pillar ? it.delay : 0); }
-      it.asm = still ? 1 : Math.max(0, Math.min(1, (now - it.asmT) / 2200)); var asm = 1 - Math.pow(1 - it.asm, 3);
-      if (!still) it.time += dt;
-      if (it.spin >= 0) { p = (now - it.spin) / (it.g.mono ? 1700 : 1100); if (p >= 1) { it.spin = -1; it.spinOk = now + 2500; } else { spin = TAU * ease(p); burst = Math.sin(Math.PI * p); } }
-      var k = 1 - Math.exp(-dt * 4);
-      it.hov += ((it.over && !still ? 1 : 0) - it.hov) * k; it.pull += ((it.over && !still ? 1 : 0) - it.pull) * k; it.mx += (it.tx - it.mx) * k; it.my += (it.ty - it.my) * k; if (!it.pillar) { it.px += (it.tx - it.px) * k; it.py += (it.ty - it.py) * k; }
-      if (!it.theme || (it.tc++ % 60) === 0) { var cs = getComputedStyle(it.card); it.theme = { light: lum(cs.color) < .5 }; }
-      var t = it.time, light = it.theme.light, W = it.w, H = it.h, asp = W / H, tilx = it.mx, tily = it.my, f = 1, dim = 1, ox = 0, oy = (.5 - .365) * VIS, sc0 = .47;
-      if (it.pillar) {                                    // a tall pillar: the sculpture sits inside it, grows when the pillar is hot and moves aside when the pillar opens
-        var cl = it.card.classList, open = cl.contains('is-open'), hot = it.over || cl.contains('is-hot'), tcx, tcy, ths, gap = open ? it.card.querySelector('.ui-p-gap') : null, snap = it.cx == null || still;
-        if (open) { var gr = gap ? gap.getBoundingClientRect() : null, cr = it.cv.getBoundingClientRect(); tcx = gr && gr.width ? gr.left + gr.width / 2 - cr.left : W * .47; tcy = H * .5; ths = it.g.mono ? Math.min(H * .78, (gr && gr.width ? gr.width : W * .27) * 1.45) : Math.min(H * .62, (gr && gr.width ? gr.width : W * .27) * .9); dim = 1; }
-        else { tcx = W / 2; tcy = H * .5; ths = (it.g.mono ? Math.min(W * 1.12, H * .72) : Math.min(W * .9, H * .44)) * (hot ? (it.g.mono ? 1.16 : 1.08) : 1); dim = hot || it.g.mono ? 1 : .62; }
-        var k2 = snap ? 1 : 1 - Math.exp(-dt * 5);
-        var tp = hot ? ths / (it.g.mono ? 1.16 : 1.08) : ths; if (it.cx == null) { it.cx = tcx; it.cy = tcy; it.hs = ths; it.hp = tp; it.dim = dim; } else { it.hp += (tp - it.hp) * k2; it.cx += (tcx - it.cx) * k2; it.cy += (tcy - it.cy) * k2; it.hs += (ths - it.hs) * k2; it.dim += (dim - it.dim) * k2; }
-        dim = it.dim; sc0 = it.hs / H * VIS / 4.7; f = (it.hs / H) / .42; ox = (it.cx / W - .5) * VIS * asp; oy = (.5 - it.cy / H) * VIS;
-        tilx = Math.max(-1, Math.min(1, (it.mxp - it.cx) / (it.hs / 2))); tily = Math.max(-1, Math.min(1, (it.myp - it.cy) / (it.hs / 2)));
-        it.px += ((it.mxp - W / 2) * VIS / H - it.px) * k; it.py += (-(it.myp - H / 2) * VIS / H - it.py) * k;
-      }
-      var mono = it.g.mono, ang = it.rest + (still ? 0 : (mono ? t * .12 : Math.sin(t * .52) * .4 + Math.sin(t * .21) * .15)) + spin + (over(it) ? tilx * (mono ? .1 : .32) : 0), pit = (mono ? .3 : .22) + (still ? 0 : Math.sin(t * .37 + 1.2) * .05) + (over(it) ? tily * (mono ? .08 : .2) : 0);
-      var sc = sc0 * (1 + (mono ? 0 : .06) * it.hov), R = mul(rotX(pit), rotY(ang)), mv = [R[0] * sc, R[1] * sc, R[2] * sc, 0, R[4] * sc, R[5] * sc, R[6] * sc, 0, R[8] * sc, R[9] * sc, R[10] * sc, 0, ox, oy, -ZCAM, 1];
-      gl.viewport(0, 0, it.cv.width, it.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (light) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE);
-      gl.uniformMatrix4fv(U.uMV, false, mv); gl.uniformMatrix4fv(U.uProj, false, persp(it.w / it.h)); gl.uniformMatrix3fv(U.uNM, false, [R[0], R[1], R[2], R[4], R[5], R[6], R[8], R[9], R[10]]);
-      gl.uniform1f(U.uMono, it.g.mono ? 1 : 0); gl.uniform1f(U.uTime, t); gl.uniform1f(U.uAsm, asm); gl.uniform1f(U.uBurst, burst); gl.uniform1f(U.uPull, it.pull); gl.uniform1f(U.uSize, 1.3 * (.55 + .45 * dim)); gl.uniform1f(U.uDpr, it.pillar ? Math.max(.5, it.dpr * (it.g.mono ? it.hp : it.hs) / 214) : it.dpr); gl.uniform1f(U.uLight, light ? 1 : 0); gl.uniform1f(U.uHover, it.g.mono ? 0 : it.hov * (.5 + .5 * dim)); gl.uniform1f(U.uMotion, still ? 0 : 1);
-      gl.uniform1f(U.uRadius, VIS * .29 * f); gl.uniform1f(U.uPush, VIS * .028 * f); if (it.pillar) gl.uniform2f(U.uCursor, it.px, it.py); else gl.uniform2f(U.uCursor, it.px * VIS * .5 * (it.w / it.h), -it.py * VIS * .5);
-      if (light) { gl.uniform3f(U.uWarm, .66, .36, .0); gl.uniform3f(U.uCool, .08, .17, .46); } else { gl.uniform3f(U.uWarm, 1, .7, .2); gl.uniform3f(U.uCool, .5, .66, .98); }
-      gl.drawArrays(gl.POINTS, 0, it.g.n);
-      return it.asm < 1 || burst > 0 || !still;
-    }
-    function over(it) { return it.over || it.hov > .02; }
-    var fno = 0;
-    function frame(now) {
-      raf = 0; var any = false, i, dt = Math.min(.05, (now - (prev || now)) / 1000); prev = now; fno++;
-      for (i = items.length - 1; i >= 0; i--) {
-        if (!items[i].card.isConnected) { var gl = items[i].gl, ext = gl && gl.getExtension('WEBGL_lose_context'); if (io) io.unobserve(items[i].cv); if (ext) ext.loseContext(); items.splice(i, 1); continue; }
-        var itm = items[i];
-        if (!itm.on) continue;
-        if (itm.pillar && !itm.hov && !itm.over && itm.asm >= 1 && ((fno + i) & 1)) { any = true; continue; }   // idle pillars draw every other frame (4 canvases at once are the heaviest thing on the page)
-        var dti = itm.pillar ? Math.min(.05, (now - (itm.lt || now - 16)) / 1000) : dt; itm.lt = now;
-        if (draw(itm, now, dti) !== false) any = true;
-      }
-      if (any && !reduce.matches) raf = requestAnimationFrame(frame);
-      else if (any) { for (i = 0; i < items.length; i++) if (items[i].on && items[i].asm < 1) { raf = requestAnimationFrame(frame); break; } }
-    }
-    function kick() { if (!raf && !document.hidden) { prev = 0; raf = requestAnimationFrame(frame); } }
-    document.addEventListener('visibilitychange', kick); window.addEventListener('resize', kick);
-    return { build: build, kick: kick };
-  })();
 
   function introFeature() {
     var I = cfg.intro; if (!I) return;
     var hero = document.querySelector(I.section || '.zen-hero'); if (!hero || hero.classList.contains('ui-intro-on')) return;
     if (getComputedStyle(hero).getPropertyValue('--ui-intro-css').trim() !== '1' && I.needsCss !== false) return;   // the intro is styled by the option-B glass CSS (it sets --ui-intro-css); without it leave the original hero alone
     var copy = hero.querySelector(I.copy || '.zen-hero-copy'), h1 = copy && copy.querySelector('h1'); if (!h1) return;
-    var T = I.text || {}, LANGS = I.langs || [], KEY = I.storeKey || 'ui-lang', cur = 'en', role = null, sub = 'buy', moved = false, phone = window.matchMedia('(max-width:700px)');
+    var T = I.text || {}, LANGS = I.langs || [], KEY = I.storeKey || 'ui-lang', cur = 'en', role = null, moved = false, phone = window.matchMedia('(max-width:700px)');
     var ICONS = {
-      home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+      home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
       building: '<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M14 9h5a1 1 0 0 1 1 1v11"/><path d="M8 8h2M8 12h2M8 16h2M17 13h0M17 17h0"/><path d="M3 21h18"/>',
       key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8-8M16 7l3 3M14 9l2 2"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
@@ -2127,6 +1771,7 @@
     function svg(n) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function trs(k) { var s = tr(k + '.s'); return s === k + '.s' ? tr(k + '.t') : s; }          // short label (tabs); falls back to the card title
     function tr(k) { var d = T[cur]; return d && d[k] != null ? d[k] : ((T.en || {})[k] != null ? T.en[k] : k); }
     function langOf(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === c) return LANGS[i]; return null; }
     function jump(sel) { var t = document.querySelector(sel || '#properties'); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }
@@ -2140,17 +1785,17 @@
 
     hero.classList.add('ui-intro-on'); hero.setAttribute('data-intro', 'wait');
     var box = el('div', 'ui-intro'), lead = el('p', 'ui-lead'), roles = el('div', 'ui-roles'), tabs = el('div', 'ui-rtabs'), panel = el('div', 'ui-panel'), chip = el('button', 'ui-langchip');
-    var pillarsOn = !!I.pillars, pillarsChecked = false, wideMQ = window.matchMedia('(min-width:921px)'), pills = el('div', 'ui-pillars'), pback = el('button', 'ui-pback');   // desktop: four full-height pillars instead of the role cards
-    pback.type = 'button'; pills.setAttribute('role', 'group');
-    function pillarsReady() {                           // the pillars need their CSS (option B glass file sets --ui-pillars-css); without it keep the old cards
-      if (pillarsChecked || !pillarsOn) return pillarsOn; pillarsChecked = true;
-      if (getComputedStyle(pills).getPropertyValue('--ui-pillars-css').trim() !== '1') { pillarsOn = false; pills.remove(); pback.remove(); box.classList.remove('has-pillars'); }
-      return pillarsOn;
+    var D = I.deck || null, deckOn = !!D, deckChecked = false, wideMQ = window.matchMedia('(min-width:921px)'), deck = el('section', 'ui-deck'), xbtn = el('button', 'ui-pclose'), dockTimer = 0, dockUp = false, deckIv = 0;   // >= 921px: the real listings fill the hero, the role cards rise from the bottom after a few seconds
+    xbtn.type = 'button';
+    function deckReady() {                              // the deck needs its CSS (option B glass file sets --ui-deck-css); without it keep the plain role cards
+      if (deckChecked || !deckOn) return deckOn; deckChecked = true;
+      if (getComputedStyle(deck).getPropertyValue('--ui-deck-css').trim() !== '1') { deckOn = false; deck.remove(); box.classList.remove('has-deck'); }
+      return deckOn;
     }
-    function usePillars() { return pillarsReady() && wideMQ.matches; }
+    function useDeck() { return deckReady() && wideMQ.matches; }
     roles.setAttribute('role', 'group'); tabs.setAttribute('role', 'tablist'); panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-live', 'polite'); chip.type = 'button';
     var ind = el('i', 'ui-ind'); ind.setAttribute('aria-hidden', 'true');
-    box.appendChild(lead); box.appendChild(roles); if (pillarsOn) { box.appendChild(pills); box.classList.add('has-pillars'); hero.appendChild(pback); } box.appendChild(tabs); box.appendChild(panel); hero.appendChild(box); hero.appendChild(chip);
+    box.appendChild(lead); box.appendChild(roles); box.appendChild(tabs); box.appendChild(panel); box.appendChild(xbtn); if (deckOn) { box.classList.add('has-deck'); hero.appendChild(deck); } hero.appendChild(box); hero.appendChild(chip);
     box.setAttribute('data-s', 'wait'); tabs.hidden = true; panel.hidden = true;
     var mnav = document.querySelector(((cfg.menu || {}).nav) || '.zen-nav nav'), mlang = null;       // phones: the language switch lives in the menu panel (the corner chip is hidden there)
     if (mnav) { mlang = el('button', 'ui-menu-lang'); mlang.type = 'button'; mnav.appendChild(mlang); mlang.addEventListener('click', function () { var sc = document.querySelector('.ui-menu-scrim'); if (sc) sc.click(); openLang(false); }); }
@@ -2164,23 +1809,22 @@
       if (mlang) { mlang.innerHTML = '<span>' + esc(I.menuLabel || 'Language') + '</span><b>' + svg('globe') + esc(L.name || cur) + '</b>'; mlang.setAttribute('aria-label', (I.menuLabel || 'Language') + ': ' + (L.name || cur)); }
       roles.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
       (I.roles || []).forEach(function (r, i) {
-        var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
-        if (I.art && !pillarsReady()) { var artCv = RoleArt.build(b, ((I.art.kinds || {})[r.key]) || 'tower', i + 1); if (artCv) b.insertBefore(artCv, b.firstChild); }
+        var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span>' + (r.badge ? '<em class="ui-rbadge">' + esc(tr('new')) + '</em>' : '') + '<b>' + svg('arrow') + '</b>');
         b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', function () { pick(r.key); }); roles.appendChild(b);
-        var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(tr(r.key + '.t')) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
+        var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(trs(r.key)) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
         t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
       });
-      if (pillarsReady()) { buildPillars(); pback.innerHTML = svg('back') + '<span>' + esc(tr('back')) + '</span>'; }
-      if (role && !usePillars()) renderPanel();
-      fitTitle(); placeInd(true); placeTop(); if (I.art) RoleArt.kick();
+      xbtn.innerHTML = svg('back') + '<span>' + esc(tr('back')) + '</span>'; deck.setAttribute('aria-label', tr('buy.featured')); if (deck.firstChild) deckHead();
+      if (role) renderPanel();
+      fitTitle(); placeInd(true);
     }
 
-    /* ---- desktop pillars (concept A): four full-height columns, a particle sculpture in each; hover widens one, a click opens it into its services ---- */
+    /* ---- desktop deck: the real listings fill the hero (3 x 3, 3 x 2 on short windows); ~5 s later the role cards rise from the bottom ("I'm a developer", ...) ---- */
     function setU() { var u = Math.min(Math.max(Math.min(window.innerWidth / 1920, window.innerHeight / 1080), .8), 4.5); hero.style.setProperty('--ui-u', u.toFixed(3)); return u; }
-    function placeTop() {                              // the pillars start right under the title once the title has reached its corner
-      if (!pillarsOn || hero.getAttribute('data-intro') !== 'pick') return;
-      var hb = h1.getBoundingClientRect(), hr = hero.getBoundingClientRect(), u = setU();
-      hero.style.setProperty('--ui-pt', Math.round(hb.bottom - hr.top + Math.max(18, 26 * u)) + 'px');
+    function placeTop() {                                // the deck starts right under the title once the title has reached its corner
+      if (!deckOn || hero.getAttribute('data-intro') !== 'pick') return;
+      var cb = copy.getBoundingClientRect(), hr = hero.getBoundingClientRect(), u = Math.max(1, setU());
+      hero.style.setProperty('--ui-pt', Math.round(cb.bottom - hr.top + Math.max(14, Math.min(28, window.innerHeight * .022)) * u) + 'px');
     }
     function svcClick(a, e) {
       if (a.href.charAt(0) !== '#') return;
@@ -2188,77 +1832,61 @@
       if (a.map) setTimeout(function () { var m = document.querySelector('.ui-mapbtn'); if (m && m.getAttribute('aria-pressed') !== 'true') m.click(); }, 1000);
       if (a.rent) setTimeout(function () { var bs = document.querySelectorAll('.dba-market button'), i; for (i = 0; i < bs.length; i++) if (/^rent$/i.test(bs[i].textContent.trim()) && !bs[i].disabled && bs[i].getAttribute('aria-pressed') !== 'true') { bs[i].click(); break; } }, 800);
     }
-    function pillarEls() { return pills.querySelectorAll('.ui-pillar'); }
-    function syncOpen() {
-      var ps = pillarEls(), i, on = usePillars() && role;
-      for (i = 0; i < ps.length; i++) {
-        var open = !!on && ps[i].getAttribute('data-role') === role, d = ps[i].querySelector('.ui-p-detail');
-        ps[i].classList.toggle('is-open', open); if (open) ps[i].classList.remove('is-hot'); if (d) { if (open) d.removeAttribute('inert'); else d.setAttribute('inert', ''); }
+    function readCards(max, more) {                     // the page's own listing cards (photo, stage, price, project, area); `showcase.card` may be a getter (the site swaps buy / rent featured sets); `more` = a second selector appended after it (de-duplicated)
+      var C = I.showcase || {}, sels = [C.card || '.dba-property'], rows = [], seen = {}, s, cards, i, c, im, r, k;
+      if (more) sels.push(more);
+      function tx(root, sel) { var e = sel && root.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
+      for (s = 0; s < sels.length && rows.length < max; s++) {
+        cards = document.querySelectorAll(sels[s]);
+        for (i = 0; i < cards.length && rows.length < max; i++) {
+          c = cards[i]; im = c.querySelector(C.photo || 'img'); if (!im || !(im.currentSrc || im.getAttribute('src'))) continue;
+          r = { card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage) };
+          if (/on request/i.test(r.project)) r.project = '';          // the site's placeholder "Project on request" says nothing: the listing name takes its place
+          k = r.price + '|' + r.name + '|' + r.area; if (seen[k]) continue; seen[k] = 1; rows.push(r);
+        }
       }
-      pills.classList.toggle('is-deep', !!on); pills.classList.remove('has-hot');
-      if (usePillars() && pillarsOn) hero.setAttribute('data-intro', role ? 'deep' : (moved ? 'pick' : hero.getAttribute('data-intro')));
+      return rows;
     }
-    function setHot(p) {
-      var ps = pillarEls(), i; if (pills.classList.contains('is-deep')) return;
-      for (i = 0; i < ps.length; i++) ps[i].classList.toggle('is-hot', ps[i] === p);
-      pills.classList.toggle('has-hot', !!p);
+    function openCard(r) { var o = r.card.querySelector((I.showcase || {}).open || '.dba-open-photo'); if (o) o.click(); else jump('#properties'); }
+    function deckHead() {
+      var n = total(), h = el('div', 'ui-dhd', n ? '<i></i><b>' + esc(n) + '</b> <span>' + esc(tr('buy.live')) + '</span>' : '<span>' + esc(tr('buy.featured')) + '</span>'), a = el('a', 'ui-dall', '<span>' + esc(tr('deck.all')) + '</span>' + svg('arrow'));
+      a.href = (I.search || {}).section || '#properties'; a.addEventListener('click', function (e) { e.preventDefault(); jump(a.getAttribute('href')); }); h.appendChild(a);
+      var old = deck.querySelector('.ui-dhd'); if (old) old.replaceWith(h); else deck.insertBefore(h, deck.firstChild);
+      return h;
     }
-    function buildPillars() {
-      pills.innerHTML = ''; var kinds = (I.art || {}).kinds || {};
-      (I.roles || []).forEach(function (r, i) {
-        var acts = (I.actions || {})[r.key] || [], p = el('div', 'ui-pillar'), n = '0' + (i + 1);
-        p.setAttribute('data-role', r.key); p.style.setProperty('--i', i);
-        p.innerHTML = '<span class="ui-p-shade"></span><span class="ui-p-spot"></span>' +
-          '<div class="ui-p-top"><div class="ui-p-lab"><span>' + n + '</span><b>' + esc(tr(r.key + '.t')) + '</b>' + (r.badge ? '<em class="ui-p-badge">' + esc(tr('new')) + '</em>' : '') + '</div><span class="ui-p-arrow">' + svg('arrow') + '</span></div>' +
-          '<div class="ui-p-bot"><p class="ui-p-ask">' + esc(tr(r.key + '.d')) + '</p>' +
-          '<div class="ui-p-more"><div class="ui-p-chips">' + acts.map(function (a) { return '<span>' + esc(tr(r.key + '.' + a.key + '.t')) + '</span>'; }).join('') + '</div></div></div>' +
-          '<div class="ui-p-detail" inert><div class="ui-p-intro"><h2 class="ui-p-title">' + esc(tr(r.key + '.t')) + '</h2><p class="ui-p-lead">' + esc(tr(r.key + '.lead')) + '</p></div><span class="ui-p-gap"></span><div class="ui-p-svc"></div></div>' +
-          '<button type="button" class="ui-p-hit" aria-label="' + esc(tr(r.key + '.t') + '. ' + tr(r.key + '.d')) + '"></button>';
-        var svc = p.querySelector('.ui-p-svc');
-        if (r.listing) p.querySelector('.ui-p-detail').classList.add('has-listing');
-        else acts.forEach(function (a, k) {
-          var x = el('a', 'ui-p-row' + (a.primary ? ' is-primary' : ''), '<b>0' + (k + 1) + '</b><span><strong>' + esc(tr(r.key + '.' + a.key + '.t')) + '</strong><em>' + esc(tr(r.key + '.' + a.key + '.d')) + '</em></span><i>' + svg('arrow') + '</i>');
-          x.href = a.href; x.addEventListener('click', function (e) { svcClick(a, e); }); svc.appendChild(x);
-        });
-        var hit = p.querySelector('.ui-p-hit');
-        p.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') setHot(p); });
-        p.addEventListener('pointerleave', function () { if (p.classList.contains('is-hot')) setHot(null); });
-        p.addEventListener('pointermove', function (e) { var rc = p.getBoundingClientRect(); p.style.setProperty('--mx', (e.clientX - rc.left) + 'px'); p.style.setProperty('--my', (e.clientY - rc.top) + 'px'); });
-        hit.addEventListener('focus', function () { if (hit.matches(':focus-visible')) setHot(p); }); hit.addEventListener('blur', function () { if (p.classList.contains('is-hot')) setHot(null); });
-        hit.addEventListener('click', function () { pick(r.key); });
-        if (hero.getAttribute('data-s-in')) p.classList.add('is-in');
-        if (I.art) { var cv = RoleArt.build(p, kinds[r.key] || 'tower', i + 1, true); if (cv) p.insertBefore(cv, p.querySelector('.ui-p-top')); }
-        pills.appendChild(p);
-      });
-      syncOpen();
-    }
-    /* buyer / seller and rent: the opened pillar shows the search panel, three real listing cards and, below them, the "sell / list" row */
-    function fillListing(key) {
-      var p = pills.querySelector('.ui-pillar[data-role="' + key + '"]'), svc = p && p.querySelector('.ui-p-svc'); if (!svc) return;
-      var acts = (I.actions || {})[key] || [], sellA = acts[acts.length - 1], mapA = null, i;
-      for (i = 0; i < acts.length; i++) if (acts[i].map) mapA = acts[i];
-      function build() {
-        var form = searchForm(key), sh = listings(key), row = null, hd = sh.querySelector('.ui-ishow-h');
-        if (mapA && hd) { var mb = el('button', 'ui-p-map', svg('globe') + '<span>' + esc(tr(key + '.' + mapA.key + '.t')) + '</span>'); mb.type = 'button'; mb.addEventListener('click', function () { svcClick(mapA, { preventDefault: function () {} }); }); hd.appendChild(mb); }
-        if (sellA) { row = el('a', 'ui-p-row ui-p-sell', '<b>' + svg('tag') + '</b><span><strong>' + esc(tr(key + '.' + sellA.key + '.t')) + '</strong><em>' + esc(tr(key + '.' + sellA.key + '.d')) + '</em></span><i>' + svg('arrow') + '</i>'); row.href = sellA.href; row.addEventListener('click', function (e) { svcClick(sellA, e); }); }
-        return { form: form, sh: sh, row: row, wait: form.classList.contains('is-wait') || !!sh.querySelector('.ui-wait') };
+    function buildDeck() {                              // (re)reads the page's cards and appends the ones the deck does not show yet; returns how many it shows
+      var rows = readCards(D.max || 9, D.more === undefined ? '.dba-property' : D.more); if (!rows.length) return 0;
+      var g = deck.querySelector('.ui-dgrid'), i;
+      if (!g) { deck.innerHTML = ''; deckHead(); g = el('div', 'ui-dgrid'); deck.appendChild(g); }
+      function add(r, i) {
+        var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + '</span><span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>');
+        b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); b.addEventListener('click', function () { openCard(r); }); g.appendChild(b);
       }
-      function put(b) { svc.innerHTML = ''; svc.appendChild(b.form); svc.appendChild(b.sh); if (b.row) svc.appendChild(b.row); }
-      var b0 = build(); put(b0);
-      if (b0.wait) { var tries = 0, iv = setInterval(function () { if (role !== key || !svc.isConnected || ++tries > 20) { clearInterval(iv); return; } var b1 = build(); if (!b1.wait) { put(b1); clearInterval(iv); } }, 400); }
+      for (i = g.children.length; i < rows.length; i++) add(rows[i], i);
+      g.setAttribute('data-r', Math.min(3, Math.ceil(g.children.length / 3)));
+      return g.children.length;
     }
-    function openPillar(key) {
-      role = key; box.setAttribute('data-s', 'deep'); box.setAttribute('data-role', key); syncOpen();
-      var rr = (I.roles || []).filter(function (x) { return x.key === key; })[0]; if (rr && rr.listing) fillListing(key);
-      setTimeout(function () { var a = pills.querySelector('.ui-pillar.is-open .ui-p-row, .ui-pillar.is-open .ui-igo'); if (a && role === key) a.focus({ preventScroll: true }); }, reduce.matches ? 0 : 900);
+    function fillDeck() {                               // the live page renders its list in steps: keep looking for ~16 s until the deck is full
+      if (!deckReady() || deckIv) return; var n = buildDeck(), tries = 0;
+      deckIv = setInterval(function () {
+        n = buildDeck(); tries++;
+        if (tries > 40 || n >= (D.max || 9)) { clearInterval(deckIv); deckIv = 0; }
+      }, 400);
     }
-    function closePillar() {
-      if (!role) return; var was = role; role = null; box.setAttribute('data-s', 'pick'); box.removeAttribute('data-role'); syncOpen();
-      var h = pills.querySelector('.ui-pillar[data-role="' + was + '"] .ui-p-hit'); if (h) h.focus({ preventScroll: true });
+    function showDock() { if (dockUp) return; dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked'); if (!role) box.setAttribute('data-s', 'pick'); }
+    function armDock() { clearTimeout(dockTimer); if (dockUp) return; dockTimer = setTimeout(showDock, reduce.matches ? 0 : (D.dockDelay != null ? D.dockDelay : 5000)); }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Tab' && !dockUp && box.getAttribute('data-s') === 'deck') showDock(); });
+    function closeRole() {
+      if (!role) return; var was = role, cs = roles.querySelectorAll('.ui-rcard'), i; role = null;
+      panel.innerHTML = ''; tabs.hidden = true; panel.hidden = true; roles.hidden = false; lead.hidden = false; lead.classList.remove('is-out');
+      for (i = 0; i < cs.length; i++) { cs[i].classList.remove('is-out', 'is-sel'); if (cs[i].getAnimations) cs[i].getAnimations().forEach(function (an) { an.cancel(); }); }
+      hero.removeAttribute('data-ro'); box.setAttribute('data-s', 'pick'); box.removeAttribute('data-role');
+      var b = roles.querySelector('.ui-rcard[data-role="' + was + '"]'); if (b) b.focus({ preventScroll: true });
     }
-    pback.addEventListener('click', closePillar);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && role && usePillars() && !document.querySelector('dialog[open], .ui-lang')) closePillar(); });
-    window.addEventListener('resize', function () { setU(); placeTop(); fitTitle(); });
+    xbtn.addEventListener('click', closeRole);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && role && !document.querySelector('dialog[open], .ui-lang')) closeRole(); });
+    window.addEventListener('resize', function () { setU(); fitTitle(); placeTop(); });
+    if (wideMQ.addEventListener) wideMQ.addEventListener('change', function () { if (wideMQ.matches && deckOn && moved) { fillDeck(); placeTop(); if (dockUp && !role) { hero.classList.add('ui-docked'); box.setAttribute('data-s', 'pick'); } else if (!dockUp && !role) { box.setAttribute('data-s', 'deck'); armDock(); } } });
     function placeInd(now) {                          // the gold pill slides under the selected tab
       var t = tabs.querySelector('.ui-rtab[aria-selected="true"]'); if (!t || tabs.hidden) return;
       if (now) ind.style.transition = 'none'; ind.style.width = t.offsetWidth + 'px'; ind.style.height = t.offsetHeight + 'px'; ind.style.transform = 'translate(' + t.offsetLeft + 'px,' + t.offsetTop + 'px)';
@@ -2274,9 +1902,9 @@
     function actions(key) {
       var list = (I.actions || {})[key] || [], p = el('div', 'ui-acts');
       list.forEach(function (a) {
-        var x = el('a', 'ui-act' + (a.primary ? ' is-primary' : ''), '<i>' + svg(a.icon || 'arrow') + '</i><span class="ui-at">' + esc(tr(key + '.' + a.key + '.t')) + '</span><span class="ui-ad">' + esc(tr(key + '.' + a.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
+        var x = el('a', 'ui-act' + (a.primary ? ' is-primary' : ''), '<i>' + svg(a.icon || 'arrow') + '</i><span class="ui-at">' + esc(tr((a.ns || key) + '.' + a.key + '.t')) + '</span><span class="ui-ad">' + esc(tr((a.ns || key) + '.' + a.key + '.d')) + '</span><b>' + svg('arrow') + '</b>');
         x.href = a.href;
-        if (a.href.charAt(0) === '#') x.addEventListener('click', function (e) { e.preventDefault(); jump(a.href); });
+        x.addEventListener('click', function (e) { svcClick(a, e); });
         p.appendChild(x);
       });
       return p;
@@ -2307,20 +1935,15 @@
       return f;
     }
     function listings(ns) {
-      var C = I.showcase || {}, cards = document.querySelectorAll(C.card || '.dba-property'), rows = [], i, c, im;
-      function tx(root, sel) { var e = sel && root.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
-      for (i = 0; i < cards.length && rows.length < (C.max || 3); i++) {
-        c = cards[i]; im = c.querySelector(C.photo || 'img'); if (!im || !(im.currentSrc || im.getAttribute('src'))) continue;
-        rows.push({ card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage) });
-      }
+      var C = I.showcase || {}, rows = readCards(C.max || 3);
       var s = el('aside', 'ui-ishow'); s.setAttribute('aria-label', tr('buy.featured'));
       var n = total(); s.appendChild(el('div', 'ui-ishow-h', ns === 'rent' ? '<span>' + esc(tr('rent.featured')) + '</span>' : n ? '<i></i><b>' + esc(n) + '</b> <span>' + esc(tr('buy.live')) + '</span>' : '<span>' + esc(tr('buy.featured')) + '</span>'));
       var l = el('div', 'ui-ishow-l'); s.appendChild(l);
       if (!rows.length) { l.appendChild(el('p', 'ui-wait', esc(tr('loading')))); return s; }
       rows.forEach(function (r) {
-        var b = el('button', 'ui-irow', '<span class="ui-iph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + '</span><span class="ui-itx"><strong>' + esc(r.price) + '</strong><span class="ui-inm">' + esc(r.project || r.name) + '</span><span class="ui-iar">' + esc([r.name, r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>');
+        var b = el('button', 'ui-irow', '<span class="ui-iph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + '</span><span class="ui-itx"><strong>' + esc(r.price) + '</strong><span class="ui-inm">' + esc(r.project || r.name) + '</span><span class="ui-iar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>');
         b.type = 'button'; b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price);
-        b.addEventListener('click', function () { var o = r.card.querySelector(C.open || '.dba-open-photo'); if (o) o.click(); else jump('#properties'); });
+        b.addEventListener('click', function () { openCard(r); });
         l.appendChild(b);
       });
       return s;
@@ -2328,34 +1951,29 @@
     function renderPanel() {
       panel.innerHTML = ''; var key = role; if (!key) return;
       panel.setAttribute('data-p', key);
-      if (key === 'person') {
-        var st = el('div', 'ui-sub'); st.setAttribute('role', 'tablist');
-        ['buy', 'sell'].forEach(function (k) { var b = el('button', '', esc(tr('sub.' + k))); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sub)); b.addEventListener('click', function () { if (sub !== k) { sub = k; renderPanel(); } }); st.appendChild(b); });
-        panel.appendChild(st);
-        if (sub === 'buy') {
-          var g = el('div', 'ui-pgrid'), form = searchForm(), sh = listings(); g.appendChild(form); g.appendChild(sh); panel.appendChild(g);
-          if (form.classList.contains('is-wait') || sh.querySelector('.ui-wait')) {                   // the real filters / cards are not in the page yet: try again for a few seconds
-            var tries = 0, iv = setInterval(function () { if (!form.isConnected || role !== 'person' || sub !== 'buy') { clearInterval(iv); return; } if (++tries > 20) { clearInterval(iv); return; } var f2 = searchForm(), s2 = listings(); if (!f2.classList.contains('is-wait') && !s2.querySelector('.ui-wait')) { clearInterval(iv); form.replaceWith(f2); sh.replaceWith(s2); } }, 500);
-          }
-        } else {
-          var sl = el('div', 'ui-sell', '<i>' + svg('tag') + '</i><div><h3>' + esc(tr('sell.t')) + '</h3><p>' + esc(tr('sell.d')) + '</p></div>'), sa = el('a', 'ui-act is-primary', '<span class="ui-at">' + esc(tr('sell.a')) + '</span><b>' + svg('arrow') + '</b>');
-          sa.href = (I.sell && I.sell.href) || '/join'; sl.appendChild(sa); panel.appendChild(sl);
-        }
-      } else {
-        panel.appendChild(el('p', 'ui-plead', esc(tr(key + '.lead')))); panel.appendChild(actions(key));
-        var alt = (I.alt || {})[key]; if (alt) { var a = el('a', 'ui-alt', esc(tr(key + '.alt')) + ' ' + svg('arrow')); a.href = alt; panel.appendChild(a); }
+      panel.appendChild(el('p', 'ui-plead', esc(tr(key + '.lead'))));
+      if ((I.searchRoles || []).indexOf(key) >= 0) {       // buyer / rent: the real search panel (+ three mini listings where the hero has no listing deck)
+        var ns = key === 'rent' ? 'rent' : '', g = el('div', 'ui-pgrid');
+        panel.appendChild(g);
+        (function fill() {
+          var f = searchForm(ns), s = useDeck() && ns !== 'rent' ? null : listings(ns), wait = f.classList.contains('is-wait') || (s && s.querySelector('.ui-wait'));
+          g.innerHTML = ''; g.appendChild(f); if (s) g.appendChild(s);
+          if (wait) { var tries = 0, iv = setInterval(function () { if (!g.isConnected || role !== key || ++tries > 20) { clearInterval(iv); return; } var f2 = searchForm(ns), s2 = useDeck() && ns !== 'rent' ? null : listings(ns); if (!f2.classList.contains('is-wait') && !(s2 && s2.querySelector('.ui-wait'))) { clearInterval(iv); g.innerHTML = ''; g.appendChild(f2); if (s2) g.appendChild(s2); } }, 400); }
+        }());
       }
+      panel.appendChild(actions(key));
+      var alt = (I.alt || {})[key]; if (alt) { var a = el('a', 'ui-alt', esc(tr(key + '.alt')) + ' ' + svg('arrow')); a.href = alt; panel.appendChild(a); }
     }
 
     /* ---- flow ---- */
     function setTabs(key) { var t = tabs.querySelectorAll('.ui-rtab'), j; for (j = 0; j < t.length; j++) t[j].setAttribute('aria-selected', String(t[j].getAttribute('data-role') === key)); }
     function pick(key) {
-      if (role) return; if (usePillars()) { openPillar(key); return; }
-      role = key; sub = 'buy'; box.setAttribute('data-s', 'role'); box.setAttribute('data-role', key);
+      if (role) return;
+      role = key; dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked'); if (useDeck()) hero.setAttribute('data-ro', '1'); box.setAttribute('data-s', 'role'); box.setAttribute('data-role', key);
       var cards = roles.querySelectorAll('.ui-rcard'), sel = null, i, rtl = hero.getAttribute('dir') === 'rtl', n = 0;
       for (i = 0; i < cards.length; i++) if (cards[i].getAttribute('data-role') === key) sel = cards[i];
       function show() {                                    // tabs + panel take the place of the cards
-        var from = sel ? sel.getBoundingClientRect() : null;
+        var from = sel && !useDeck() ? sel.getBoundingClientRect() : null;
         roles.hidden = true; lead.hidden = true; tabs.hidden = false; panel.hidden = false; setTabs(key); renderPanel(); placeInd(true);
         if (!reduce.matches && from && tabs.animate) {     // the chosen card melts into the tab bar: it grows from the card's box to the bar's box
           var to = tabs.getBoundingClientRect(), r = getComputedStyle(tabs).borderRadius, cut = Math.max(0, to.width - from.width);
@@ -2364,12 +1982,13 @@
       }
       if (reduce.matches) { show(); return; }
       for (i = 0; i < cards.length; i++) if (cards[i] !== sel) { cards[i].style.setProperty('--o', n++); cards[i].classList.add('is-out'); }
-      if (sel) { sel.classList.add('is-sel'); var rr = roles.getBoundingClientRect(), sr = sel.getBoundingClientRect(), top = rr.top - sr.top, left = rtl ? rr.right - sr.right : rr.left - sr.left; sel.animate([{ transform: 'none' }, { transform: 'translate(' + left + 'px,' + top + 'px)' }], { duration: 480, delay: 140, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' }); }
+      if (sel && useDeck()) sel.classList.add('is-sel');
+      else if (sel) { sel.classList.add('is-sel'); var rr = roles.getBoundingClientRect(), sr = sel.getBoundingClientRect(), top = rr.top - sr.top, left = rtl ? rr.right - sr.right : rr.left - sr.left; sel.animate([{ transform: 'none' }, { transform: 'translate(' + left + 'px,' + top + 'px)' }], { duration: 480, delay: 140, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' }); }
       lead.classList.add('is-out'); setTimeout(show, 560);
     }
     function swap(key) {
       var keys = (I.roles || []).map(function (r) { return r.key; }), dir = keys.indexOf(key) > keys.indexOf(role) ? 1 : -1, back = hero.getAttribute('dir') === 'rtl' ? -1 : 1;
-      role = key; sub = 'buy'; box.setAttribute('data-role', key); setTabs(key); placeInd();
+      role = key; box.setAttribute('data-role', key); setTabs(key); placeInd();
       panel.style.setProperty('--sx', (dir * -back * 18) + 'px'); panel.classList.add('is-swap');
       setTimeout(function () { renderPanel(); panel.classList.add('is-jump'); panel.style.setProperty('--sx', (dir * back * 18) + 'px'); void panel.offsetWidth; panel.classList.remove('is-jump'); panel.classList.remove('is-swap'); }, reduce.matches ? 0 : 190);
     }
@@ -2382,7 +2001,7 @@
         var dx = (hero.getAttribute('dir') === 'rtl' ? first.right - last.right : first.left - last.left), dy = first.top - last.top;
         h1.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.65,0,.2,1)' });
       }
-      setTimeout(function () { box.setAttribute('data-s', 'pick'); hero.setAttribute('data-s-in', '1'); var ps = pillarEls(), i; for (i = 0; i < ps.length; i++) ps[i].classList.add('is-in'); if (I.art) RoleArt.kick(); }, reduce.matches ? 0 : (usePillars() ? 880 : 520));
+      setTimeout(function () { hero.setAttribute('data-s-in', '1'); if (useDeck()) { box.setAttribute('data-s', 'deck'); fillDeck(); armDock(); } else { dockUp = true; box.setAttribute('data-s', 'pick'); } }, reduce.matches ? 0 : (useDeck() ? 700 : 520));
     }
     function begin(delay) { setU(); applyLang(); hero.setAttribute('data-intro', 'title'); setTimeout(moveTitle, reduce.matches ? 0 : (delay != null ? delay : (I.hold || 1300))); }
 

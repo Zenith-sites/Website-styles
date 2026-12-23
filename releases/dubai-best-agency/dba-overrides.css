@@ -219,7 +219,7 @@
        Shorter screens keep the natural, taller layout (the glide script then scrolls
        inside the section normally), and so does a filtered/sorted view with 9 cards
        (3 rows on desktop, 5 on tablet) — that content simply does not fit one screen. */
-@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px), (min-width: 921px) and (max-width: 1099px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
+@media (min-width: 921px) and (min-height: 700px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
   .dba-home .dba-market {
     min-height: var(--dba-screen); padding-block: 14px 14px;
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
@@ -248,7 +248,7 @@
   .dba-home .dba-market .dba-list-name { margin: 2px 0; font-size: clamp(17px, 1.3vw, 20px); }
   .dba-home .dba-market .dba-terms-row { margin: 6px 0 0; }
 }
-@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px), (min-width: 921px) and (max-width: 1099px) and (min-height: 760px) {
+@media (min-width: 921px) and (min-height: 700px) {
   /* rank title + guide link stacked on the left, the 4 rank boxes in one row on the right */
   .dba-home .dba-market > .dba-rank-filters { min-height: 44px; }
   .dba-home .dba-market .dba-rank-filters legend { font-size: 13px; margin: 0; }
@@ -256,16 +256,16 @@
   .dba-home .dba-market .dba-rank-grid { clear: none; margin-left: 196px; padding-top: 0; }
 }
 /* desktop cards: photo on top takes whatever height is left after the text */
-@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) {
+@media (min-width: 921px) and (min-height: 700px) {
   .dba-home .dba-market > .dba-cards { grid-template-rows: repeat(3, minmax(200px, 1fr)); }
   .dba-home .dba-market .dba-photo { flex: 1 1 0; min-height: 60px; aspect-ratio: auto; }
   .dba-home .dba-market .dba-card-body { flex: 0 0 auto; padding: 10px 16px 12px; }
 }
-@media (min-width: 1340px) and (min-height: 800px) and (max-height: 879px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) and (max-height: 879px) {
+@media (min-width: 921px) and (min-height: 700px) and (max-height: 959px) {
   .dba-home .dba-market .dba-section-title p { display: none; }     /* short screens: drop the sub-heading to save a line */
 }
 /* tablet: compact controls (one row of filters, short title) + 2 columns x 3 rows of horizontal cards */
-@media (min-width: 921px) and (max-width: 1099px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
+@media (min-width: 921px) and (min-height: 700px) and (max-height: 959px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
   .dba-home .dba-market { padding-block: 14px 12px; row-gap: 8px; }
   .dba-home .dba-market > .dba-section-title { flex-wrap: nowrap; }
   .dba-home .dba-market .dba-section-title h2 { font-size: 26px; letter-spacing: -.8px; white-space: nowrap; }
@@ -279,7 +279,7 @@
   .dba-home .dba-market .dba-rank-field { padding: 5px 9px; gap: 2px; }
   .dba-home .dba-market .dba-rank-name { font-size: 12px; }
 
-  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(110px, 1fr)); }
+  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(110px, 1fr)); }          /* portrait tablets: 2 x 3 (R45: >= 921px wide windows get 3 columns below) */
   .dba-home .dba-market .dba-property { flex-direction: row; }
   .dba-home .dba-market .dba-photo { flex: 0 0 34%; width: 34%; min-height: 0; aspect-ratio: auto; }
   .dba-home .dba-market .dba-card-body { flex: 1 1 0; width: auto; min-width: 0; justify-content: center; padding: 6px 12px; }
@@ -297,7 +297,7 @@
 
 /* landscape tablets 760-839px tall (1024x768 iPad): the sticky bar leaves ~700px, so the plan/payment badge
    stays on ONE line (cut with an ellipsis) to let the 3 card rows shrink */
-@media (min-width: 921px) and (max-width: 1099px) and (min-height: 760px) and (max-height: 839px) {
+@media (min-width: 921px) and (min-height: 700px) and (max-height: 839px) {
   .dba-home .dba-market .dba-terms-row { flex-wrap: nowrap; min-width: 0; }
   .dba-home .dba-market .dba-payment { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .dba-home .dba-market .dba-facts { flex: none; }
@@ -543,8 +543,9 @@ html:has(dialog[open]) { overflow: hidden; }
         ~100px band. On a one-screen layout the card is now horizontal (photo left at 3:4, text right), 2 columns x 3
         rows, so the photo is shown (almost) whole instead of as a strip.
    -------------------------------------------------------------------------- */
-@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) {
-  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(120px, 1fr)); gap: 14px 18px; }
+@media (min-width: 921px) and (min-height: 700px) {
+  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(104px, 1fr)); gap: 12px 16px; }          /* R45: 3 columns (9 per page = 3 x 3) on every window >= 921px wide; fewer than 7 cards -> 2 rows */
+  .dba-home .dba-market > .dba-cards:has(> :nth-child(7)) { grid-template-rows: repeat(3, minmax(104px, 1fr)); }
   .dba-home .dba-market .dba-property { flex-direction: row; }
   .dba-home .dba-market .dba-card-body { flex: 1 1 0; width: auto; min-width: 0; justify-content: center; padding: 10px 18px; }
   .dba-home .dba-market .dba-list-name { font-size: clamp(18px, 1.4vw, 21px); line-height: 1.2; }
@@ -553,10 +554,10 @@ html:has(dialog[open]) { overflow: hidden; }
   .dba-home .dba-market .dba-property-meta .dba-area svg { display: inline-block; vertical-align: -2px; margin-right: 4px; }
   .dba-home .dba-market .dba-property-meta .dba-project { flex: 0 1 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
-@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) {
+@media (min-width: 921px) and (min-height: 700px) {
   .dba-home .dba-market .dba-photo { flex: 0 0 auto; width: auto; height: 100%; aspect-ratio: 4 / 5; max-width: 42%; min-height: 0; }
 }
-@media (min-width: 1100px) and (min-height: 800px), (min-width: 921px) and (max-width: 1099px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
+@media (min-width: 921px) and (min-height: 700px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
   .dba-home .dba-market .dba-photo > .dba-stage { top: 8px; left: 8px; font-size: 11px; padding: 3px 7px; max-width: calc(100% - 54px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dba-home .dba-market .dba-photo > .dba-importance { top: 8px; right: 8px; padding: 6px 7px; gap: 4px; }
   .dba-home .dba-market .dba-photo > .dba-publisher { bottom: 8px; left: 8px; font-size: 11px; padding: 3px 7px; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -768,7 +769,7 @@ html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-stage ~ .dba-pu
   html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-property .dba-card-body { padding-bottom: 40px; }
 }
 /* fit layouts that are too short for the row: back to the pill on the photo */
-@media (min-width: 1340px) and (min-height: 800px) and (max-height: 879px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) and (max-height: 879px), (min-width: 921px) and (max-width: 1099px) and (min-height: 760px) and (max-height: 879px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) and (max-height: 959px) {
+@media (min-width: 921px) and (min-height: 700px) and (max-height: 959px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) and (max-height: 959px) {
   html:not(.rk-classic):not(.rk-photo) .dba-home .dba-property .dba-photo { overflow: hidden; }
   html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance {
     top: 10px; right: 10px; bottom: auto; left: auto; display: grid; gap: 5px; padding: 7px 8px; border-radius: 10px; place-items: center end;
@@ -778,10 +779,10 @@ html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-stage ~ .dba-pu
   html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance .dba-importance-row::before { display: none; }   /* narrow photo: bars only, order = criterion */
   html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-photo > .dba-importance .dba-importance-flowers { --bw: 4px; --bg: 2px; --h1: 5px; --h2: 8px; --h3: 11px; }
 }
-@media (min-width: 1340px) and (min-height: 800px) and (max-height: 879px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px) and (max-height: 879px) {
+@media (min-width: 921px) and (min-height: 700px) and (max-height: 959px) {
   html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-property .dba-card-body { padding: 10px 18px; }
 }
-@media (min-width: 921px) and (max-width: 1099px) and (min-height: 760px) and (max-height: 879px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) and (max-height: 959px) {
+@media (min-width: 921px) and (min-height: 700px) and (max-height: 959px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) and (max-height: 959px) {
   html:not(.rk-classic):not(.rk-photo) .dba-home .dba-market .dba-property .dba-card-body { padding: 6px 12px; }
 }
 
@@ -829,7 +830,7 @@ html:not(.rk-classic):not(.rk-photo) .dba-home .dba-photo > .dba-stage ~ .dba-pu
 }
 @media (hover: none), (pointer: coarse) { .dba-home .dba-market .dba-photo { --gal-o: 1; } }
 
-@media (min-width: 1340px) and (min-height: 800px), (min-width: 1100px) and (max-width: 1339px) and (min-height: 840px), (min-width: 921px) and (max-width: 1099px) and (min-height: 760px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
+@media (min-width: 921px) and (min-height: 700px), (min-width: 701px) and (max-width: 920px) and (min-height: 924px) {
   .dba-home .dba-market .dba-property-meta { display: flex; }                      /* live made the meta row a grid; the one-screen card rules (single line, ellipsis) are built on flex */
   .dba-home .dba-market .dba-terms-row .dba-facts { flex-wrap: nowrap; }
   .dba-home .dba-market .dba-payment { white-space: nowrap; overflow-wrap: normal; }
@@ -1391,8 +1392,15 @@ html .dba-home .zen-hero .zen-kicker { display: none; }
        so until the source does it the grid falls back gracefully: with <= 6 cards it uses 3 x 2 (taller cards), with 7-9 cards 3 x 3.
        The map (site-ui.js, 3 grid columns) takes the right TWO columns and leaves ONE column of cards on the left.
    -------------------------------------------------------------------------- */
+@media (min-width: 921px) and (min-height: 700px) {          /* every desktop and landscape tablet: 3 columns (the rule of block 14a); rows: 3 with >= 7 cards, else 2 */
+  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dba-home .dba-market .dba-list-name { font-size: clamp(15px, 1.12vw, 18px); line-height: 1.18; }          /* three columns: a name like "1-bedroom apartment · Unit 302" takes two lines at 21px, which made every card ~20px taller than the screen allows */
+}
+@media (min-width: 921px) and (max-width: 1139px) and (min-height: 700px) and (max-height: 959px) {          /* landscape tablets: the photo is ~95px wide, the prev/next arrows would cover it (the gallery is in the details dialog) */
+  .dba-home .dba-market .dba-photo .dba-gallery-controls { display: none; }
+}
 @media (min-width: 1800px) and (min-height: 880px) {
-  .dba-home .dba-market > .dba-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(150px, 1fr)); gap: 18px 22px; }
+  .dba-home .dba-market > .dba-cards { grid-template-rows: repeat(2, minmax(150px, 1fr)); gap: 18px 22px; }
   .dba-home .dba-market > .dba-cards:has(> :nth-child(7)) { grid-template-rows: repeat(3, minmax(130px, 1fr)); }
   .dba-home .dba-market.dba-wrap { width: min(100% - 192px, 2400px); }          /* the site's 1240px column would make 3 cards ~400px wide each */
   .dba-home .dba-market .dba-list-name { font-size: clamp(18px, 1.05vw, 32px); }

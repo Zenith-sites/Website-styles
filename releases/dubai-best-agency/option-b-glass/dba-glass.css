@@ -908,7 +908,7 @@ html .dba-home .zen-hero.ui-intro-on[lang="zh"] { font-family: "PingFang SC", "M
 @media (hover: hover) { .dba-home .ui-rtab[aria-selected="false"]:hover { background: var(--gl-fill); } }
 .dba-home .ui-rtab[aria-selected="true"] { color: var(--gl-accent-ink); }
 .dba-home .ui-panel { margin-top: clamp(12px, 2.2svh, 18px); max-width: 1100px; animation: ui-pin .6s .08s cubic-bezier(.2, .8, .2, 1) both; transition: opacity .18s, translate .18s; }
-.dba-home .ui-panel[data-p="developer"], .dba-home .ui-panel[data-p="agency"] { max-width: var(--ui-col); }
+.dba-home .ui-panel[data-p="developer"], .dba-home .ui-panel[data-p="agency"], .dba-home .ui-panel[data-p="seller"] { max-width: var(--ui-col); }
 @keyframes ui-pin { from { opacity: 0; translate: 0 20px; } }
 .dba-home .ui-panel.is-swap { opacity: 0; translate: var(--sx, 0) 0; }
 .dba-home .ui-panel.is-jump { transition: none; }
@@ -919,6 +919,7 @@ html .dba-home .zen-hero.ui-intro-on[lang="zh"] { font-family: "PingFang SC", "M
 
 /* buyer: search + listings */
 .dba-home .ui-pgrid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(14px, 1.6vw, 22px); align-items: start; }
+.dba-home .ui-pgrid:has(> .ui-isearch:only-child) { grid-template-columns: minmax(0, var(--ui-col)); }          /* desktop deck: the listings were just seen in the hero, so the buyer / rent panel is the form alone */
 .dba-home .ui-isearch, .dba-home .ui-ishow, .dba-home .ui-sell {
   box-sizing: border-box; border-radius: var(--gl-r-sheet, 28px); padding: clamp(14px, 2.2svh, 22px); color: var(--gl-text);
   background-color: var(--ui-i-bg); background-image: var(--gl-under), var(--gl-spec); -webkit-backdrop-filter: var(--gl-blur-sheet); backdrop-filter: var(--gl-blur-sheet); box-shadow: var(--gl-rim);
@@ -1103,140 +1104,97 @@ html.gl-lite .dba-home :is(.ui-rcard, .ui-isearch, .ui-ishow, .ui-sell, a.ui-act
    To bring the name back: delete this block (the text is still in the markup, just hidden). ---- */
 html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on .zenith-portal-name, html .ui-lang-brand .zenith-portal-name { display: none !important; }
 
-/* ===== 28. Role art: particle sculpture inside the square role cards (R35) =====
-   Why: the three desktop squares had a big empty middle. A small parametric 3D point cloud (towers / network globe / house)
-   fills it with meaning and gives the pick step some life; hover = one quick full turn that lands exactly where it began.
-   Only ≥921px (the squares); canvas never takes pointer events; hidden for forced-colors. Behaviour in shared site-ui.js §23. */
-.dba-home .ui-rcard > canvas.ui-art { display: none; }
+/* ===== 28. Listing deck + role dock (R45, replaces the particle sculptures / pillars of R35-R44) =====
+   Flow on >= 921px: language -> big title glides to the top-left corner -> the page's REAL listing cards fill the hero (photo-led, 3 x 3) ->
+   after ~5 s a row of five role cards ("I'm a developer / an agency / buying / selling / here to rent") rises from the bottom; the listings keep the top two rows.
+   A click on a role card melts into the tab bar + that role's panel (same as the tablet/phone flow); "All roles" / Esc goes back to the listings + dock.
+   Why: the particle columns asked the visitor to decide before they had seen anything; now the first thing they see is the product, the question comes second.
+   No blur on the deck (budget: header + five dock cards). Sizes use --ui-u (set by site-ui.js: 1 = a 1920 x 1080 screen, grows on 4K/8K, floor .8).
+   Structure: .zen-hero > .ui-deck (.ui-dhd, .ui-dgrid > button.ui-dc x9) + .ui-intro.has-deck (.ui-lead, .ui-roles > .ui-rcard x5 = the dock, .ui-rtabs, .ui-panel, .ui-pclose). Below 921px none of this applies (role cards -> tabs -> panel, as before). */
+.dba-home .ui-deck { display: none; --ui-deck-css: 1; }
+.dba-home .ui-pclose { display: none; }
+.dba-home .ui-rtabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.dba-home .ui-rbadge { position: absolute; top: 12px; inset-inline-end: 60px; padding: 4px 9px; border-radius: 99px; font: 700 10.5px/1 var(--dba-font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gl-accent-ink); background: linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2)); font-style: normal; }
+@media (max-width: 920px) { .dba-home .ui-rbadge { inset-inline-end: 64px; top: 10px; } }
+@keyframes ui-dc-in { from { opacity: 0; translate: 0 26px; scale: .97; } }
+@keyframes ui-dock-in { from { opacity: 0; translate: 0 160px; scale: .94; } }
 @media (min-width: 921px) {
-  .dba-home .ui-rcard { position: relative; isolation: isolate; }
-  .dba-home .ui-rcard > canvas.ui-art { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; border-radius: inherit; }
+  .dba-home .zen-hero.ui-intro-on { --ui-px: clamp(20px, 6vw, 100px); --ui-pb: clamp(22px, 4svh, 44px); --ui-gap: clamp(10px, 1.1vw, 18px); --ui-dh: calc(clamp(118px, 21svh, 196px) * max(1, var(--ui-u, 1))); }
+  html .dba-home.dba-home .zen-hero.ui-intro-on[data-intro="pick"] h1 { font-size: calc(clamp(30px, min(3.9vw, 6.6svh), 58px) * max(1, var(--ui-u, 1))); }
+  html .dba-home.dba-home .zen-hero.ui-intro-on[data-intro="wait"] h1, html .dba-home.dba-home .zen-hero.ui-intro-on[data-intro="title"] h1 { font-size: calc(clamp(46px, min(9vw, 15svh), calc(136px * var(--ui-u, 1))) * var(--ui-fit, 1)); }
+  .dba-home .ui-intro.has-deck { position: static; margin-top: clamp(16px, 3.4svh, 40px); --ui-col: min(780px, 100%); }
+
+  /* the listings */
+  .dba-home .ui-deck {
+    display: flex; flex-direction: column; gap: clamp(8px, 1.2svh, 14px); position: absolute; z-index: 2; inset-inline: var(--ui-px); top: var(--ui-pt, 30svh); bottom: var(--ui-pb); min-height: 0;
+    opacity: 0; pointer-events: none; transition: opacity .6s, bottom .85s cubic-bezier(.2, .8, .2, 1);
+  }
+  .dba-home .zen-hero.ui-intro-on[data-s-in] .ui-deck { opacity: 1; pointer-events: auto; }
+  .dba-home .zen-hero.ui-intro-on[data-ro] .ui-deck { opacity: 0; pointer-events: none; transition: opacity .25s, bottom .85s cubic-bezier(.2, .8, .2, 1); }
+  .dba-home .zen-hero.ui-docked .ui-deck { bottom: calc(var(--ui-pb) + var(--ui-dh) + clamp(46px, 6.4svh, 70px) * max(1, var(--ui-u, 1))); }
+  .dba-home .ui-dhd { flex: none; display: flex; align-items: center; gap: 8px; font: 600 calc(12.5px * max(1, var(--ui-u, 1)))/1.2 var(--dba-font-sans); color: var(--gl-text); text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+  :root[data-theme="light"] .dba-home .ui-dhd { text-shadow: 0 0 12px rgba(255, 255, 255, .9); }
+  .dba-home .ui-dhd i { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74, 222, 128, .22); }
+  .dba-home .ui-dhd b { font-weight: 700; }
+  .dba-home .ui-dall { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--gl-accent-text); text-decoration: none; font-weight: 600; }
+  .dba-home .ui-dall svg { width: 15px; height: 15px; }
+  [dir="rtl"] .dba-home .ui-dall svg { scale: -1 1; }
+  @media (hover: hover) { .dba-home .ui-dall:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+  .dba-home .ui-dgrid { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--ui-gap); align-content: start; transition: grid-template-rows .85s cubic-bezier(.2, .8, .2, 1), row-gap .85s; }
+  .dba-home .ui-dgrid[data-r="1"] { grid-template-rows: minmax(0, 1fr); } .dba-home .ui-dgrid[data-r="2"] { grid-template-rows: repeat(2, minmax(0, 1fr)); }          /* fewer than 7 listings found: the grid has only the rows it needs */
+  .dba-home .zen-hero.ui-docked .ui-dgrid:not([data-r="1"]):not([data-r="2"]) { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0fr); }
+  .dba-home .ui-dc { max-height: calc(300px * max(1, var(--ui-u, 1))); }
+  .dba-home .zen-hero.ui-docked .ui-dc:nth-child(n+7) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; pointer-events: none; }
+  .dba-home .ui-dc {
+    position: relative; display: block; min-height: 0; min-width: 0; padding: 0; border: 0; border-radius: calc(20px * max(1, var(--ui-u, 1))); overflow: hidden; cursor: pointer; text-align: start; color: #fff; font: inherit;
+    background: var(--ui-i-solid); box-shadow: var(--gl-rim); isolation: isolate; animation: ui-dc-in .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 70ms + 80ms);
+    transition: translate .35s cubic-bezier(.2, .8, .2, 1), box-shadow .3s;
+  }
+  .dba-home .ui-dph { position: absolute; inset: 0; z-index: -1; }
+  .dba-home .ui-dph img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .7s cubic-bezier(.2, .8, .2, 1); }
+  .dba-home .ui-dph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 10, 22, .92) 0%, rgba(6, 10, 22, .72) 42%, transparent 80%); }          /* text sits in the lower 40%: >= .7 navy over even a white sky keeps the 12.5px area line above 4.5:1 */
+  .dba-home .ui-dph em { position: absolute; z-index: 1; inset-inline-start: calc(12px * max(1, var(--ui-u, 1))); top: calc(12px * max(1, var(--ui-u, 1))); max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 10px; border-radius: 99px; font: 600 calc(11px * max(1, var(--ui-u, 1)))/1 var(--dba-font-sans); font-style: normal; color: #fff; background: rgba(8, 12, 24, .6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+  .dba-home .ui-dtx { position: absolute; inset-inline: 0; bottom: 0; display: grid; gap: 2px; padding: calc(14px * max(1, var(--ui-u, 1))) calc(16px * max(1, var(--ui-u, 1))); min-width: 0; }
+  .dba-home .ui-dtx strong { font: 700 calc(clamp(15px, 1.25vw, 21px) * max(1, var(--ui-u, 1)))/1.2 var(--dba-font-sans); }
+  .dba-home .ui-dnm { font: 600 calc(clamp(13px, .95vw, 15.5px) * max(1, var(--ui-u, 1)))/1.25 var(--dba-font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dba-home .ui-dar { font: 400 calc(12.5px * max(1, var(--ui-u, 1)))/1.25 var(--dba-font-sans); color: rgba(255, 255, 255, .78); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [dir="rtl"] .dba-home .ui-dtx > * { unicode-bidi: plaintext; text-align: right; }
+  @media (hover: hover) { .dba-home .ui-dc:hover { translate: 0 -4px; box-shadow: var(--gl-rim-hover, var(--gl-rim)), 0 22px 44px -18px rgba(0, 0, 0, .6); } .dba-home .ui-dc:hover .ui-dph img { scale: 1.06; } }
+  .dba-home .ui-dc:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 3px; }
+  @media (max-height: 640px) { .dba-home .ui-dar { display: none; } }
+
+  /* the role dock: five cards rising from the bottom */
+  .dba-home .ui-intro.has-deck .ui-roles { position: absolute; z-index: 4; inset-inline: var(--ui-px); bottom: var(--ui-pb); max-width: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ui-gap); justify-content: stretch; }
+  .dba-home .ui-intro.has-deck .ui-roles::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * clamp(60px, 9svh, 100px)) calc(-1 * var(--ui-px)) calc(-1 * var(--ui-pb)); pointer-events: none; background: linear-gradient(0deg, rgba(6, 10, 22, .72), transparent); }
+  :root[data-theme="light"] .dba-home .ui-intro.has-deck .ui-roles::before { background: linear-gradient(0deg, rgba(255, 255, 255, .7), transparent); }
+  .dba-home .ui-intro.has-deck .ui-rcard { width: auto; min-width: 0; min-height: var(--ui-dh); padding: calc(clamp(12px, 1.8svh, 18px) * max(1, var(--ui-u, 1))) calc(16px * max(1, var(--ui-u, 1))); border-radius: calc(22px * max(1, var(--ui-u, 1))); }
+  .dba-home .ui-intro.has-deck .ui-rcard > i { width: calc(clamp(38px, 4.4svh, 52px) * max(1, var(--ui-u, 1))); }
+  .dba-home .ui-intro.has-deck .ui-rcard > b { width: calc(34px * max(1, var(--ui-u, 1))); height: calc(34px * max(1, var(--ui-u, 1))); }
+  .dba-home .ui-intro.has-deck .ui-rcard .ui-rt { font-size: calc(clamp(15px, 1.22vw, 20px) * max(1, var(--ui-u, 1))); margin-top: 4px; }
+  .dba-home .ui-intro.has-deck .ui-rcard .ui-rd { font-size: calc(clamp(12px, .86vw, 13.5px) * max(1, var(--ui-u, 1))); line-height: 1.4; min-height: 2.8em; }
+  .dba-home .ui-intro.has-deck .ui-lead { position: absolute; z-index: 4; margin: 0; inset-inline-start: var(--ui-px); bottom: calc(var(--ui-pb) + var(--ui-dh) + clamp(12px, 1.8svh, 20px)); font-size: calc(clamp(12px, .95vw, 15px) * max(1, var(--ui-u, 1))); color: var(--gl-text); text-shadow: 0 1px 12px rgba(0, 0, 0, .5); }
+  .dba-home .ui-intro.has-deck[data-s="deck"] :is(.ui-roles, .ui-lead) { visibility: hidden; opacity: 0; pointer-events: none; }
+  .dba-home .ui-intro.has-deck[data-s="pick"] .ui-rcard { animation: ui-dock-in .95s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 90ms); }
+  .dba-home .ui-intro.has-deck[data-s="pick"] .ui-lead { animation: ui-fade .8s .5s both; }
+  .dba-home .ui-intro.has-deck[data-s="role"] .ui-roles::before { display: none; }
+
+  /* a role is open: the panel sits under the title, "All roles" is a pill under the language chip */
+  .dba-home .ui-intro.has-deck[data-s="role"] .ui-pclose {
+    position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border: 0; border-radius: 99px; cursor: pointer; inset-inline-end: var(--ui-px); top: calc(var(--dba-header-h) + clamp(14px, 3svh, 36px) + 50px);
+    font: 600 13px/1 var(--dba-font-sans); color: var(--gl-text); background: var(--ui-i-solid); box-shadow: var(--gl-rim); animation: ui-fade .5s .3s both;
+  }
+  .dba-home .ui-pclose svg { width: 18px; height: 18px; }
+  [dir="rtl"] .dba-home .ui-pclose svg { scale: -1 1; }
+  .dba-home .ui-pclose:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
+  @media (hover: hover) { .dba-home .ui-pclose:hover { box-shadow: var(--gl-rim-hover, var(--gl-rim)); } }
 }
-@media (forced-colors: active) { .dba-home .ui-rcard > canvas.ui-art { display: none !important; } }
+@media (min-width: 921px) and (max-height: 780px) { .dba-home .ui-intro.has-deck .ui-rcard .ui-rd { display: none; } .dba-home .zen-hero.ui-intro-on { --ui-dh: calc(clamp(100px, 17svh, 150px) * max(1, var(--ui-u, 1))); } }
+@media (min-width: 921px) and (max-width: 1100px) { .dba-home .ui-intro.has-deck .ui-rcard > b { display: none; } .dba-home .ui-rbadge { inset-inline-end: 12px; } }
+@media (prefers-reduced-motion: reduce) { .dba-home .ui-deck, .dba-home .ui-deck *, .dba-home .ui-pclose { animation: none !important; transition: none !important; } }
+@media (forced-colors: active) { .dba-home .ui-dph::after { display: none; } .dba-home .ui-dc { border: 1px solid CanvasText; } }
+
 
 .dba-home { --ui-intro-css: 1; }   /* marker read by site-ui.js: the intro hero is only built when this CSS is present */
-/* ===== 29. Role pillars (R38, concept A): four full-height columns, a particle sculpture in each =====
-   Why: three small squares left the hero's first decision cramped and the sculptures floated in a smaller square inside the card.
-   Now each role is a full-height column of the hero (Developer / Agency / Buyer or seller / Rent): the sculpture lives in the whole column (the canvas IS the pillar, nothing clips it),
-   hover widens one column and the others step back, a click opens it into its services (big title + links), "All roles" / Esc goes back.
-   Flow: language -> big title (centre) -> glides to the corner -> the four pillars rise in and their particles assemble. No sub-titles.
-   Sizes use --ui-u (set by site-ui.js: 1 = a 1920x1080 screen, grows on 4K/8K, floor .8) so a client on a 4K/8K monitor sees the 1080p composition.
-   No backdrop blur here (blur budget). Structure: .ui-intro.has-pillars > .ui-pillars > .ui-pillar (.ui-p-shade, canvas.ui-art, .ui-p-top, .ui-p-bot, .ui-p-detail, .ui-p-hit). ≥921px only; below that the role cards stay. */
-.dba-home .ui-pillars, .dba-home .ui-pback { display: none; --ui-pillars-css: 1; }
-@media (min-width: 921px) {
-  .dba-home .ui-intro.has-pillars { position: static; margin: 0; }
-  .dba-home .ui-intro.has-pillars :is(.ui-roles, .ui-lead) { display: none !important; }
-  html .dba-home.dba-home .zen-hero.ui-intro-on[data-intro="wait"] h1, html .dba-home.dba-home .zen-hero.ui-intro-on[data-intro="title"] h1 { font-size: calc(clamp(46px, min(9vw, 15svh), calc(136px * var(--ui-u, 1))) * var(--ui-fit, 1)); }
-  html .dba-home.dba-home .zen-hero.ui-intro-on:is([data-intro="pick"], [data-intro="deep"]) h1 { font-size: calc(56px * var(--ui-u, 1)); }
-  html .dba-home .zen-hero.ui-intro-on[data-intro="deep"] h1 { opacity: 0; pointer-events: none; transition: opacity .35s; }
-  html .dba-home .zen-hero.ui-intro-on[data-intro="deep"]::before { opacity: 0; }
-  .dba-home .zen-hero.ui-intro-on[data-intro="deep"] .ui-langchip { opacity: 0; pointer-events: none; }
-
-  .dba-home .ui-pillars {
-    --u: var(--ui-u, 1); --ui-p-line: var(--gl-line, rgba(255, 255, 255, .16)); --ui-p-s1: rgba(8, 12, 24, .34); --ui-p-s2: rgba(8, 12, 24, .68); --ui-p-core: rgba(5, 8, 18, .5);
-    display: flex; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; top: var(--ui-pt, 34svh); border-top: 1px solid var(--ui-p-line); transition: top .85s cubic-bezier(.2, .8, .2, 1);
-  }
-  :root[data-theme="light"] .dba-home .ui-pillars { --ui-p-s1: rgba(255, 255, 255, .5); --ui-p-s2: rgba(255, 255, 255, .78); --ui-p-core: rgba(255, 255, 255, .5); }
-  .dba-home .zen-hero.ui-intro-on[data-intro="deep"] .ui-pillars { top: var(--dba-header-h); border-top-color: transparent; }
-  .dba-home .ui-pillar { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--gl-text); border-inline-start: 1px solid var(--ui-p-line); transition: flex-grow .85s cubic-bezier(.2, .8, .2, 1), opacity .5s, border-color .5s; }
-  .dba-home .ui-pillar:first-child { border-inline-start: 0; }
-  .dba-home .ui-pillars.has-hot .ui-pillar { flex-grow: .78; }
-  .dba-home .ui-pillars.has-hot .ui-pillar.is-hot { flex-grow: 1.75; }
-  .dba-home .ui-pillars.is-deep .ui-pillar:not(.is-open) { flex-grow: .0001; opacity: 0; pointer-events: none; border-color: transparent; }
-  .dba-home .ui-pillars .ui-pillar.is-open { flex-grow: 14; }
-  .dba-home .ui-p-shade { position: absolute; inset: 0; z-index: 1; opacity: 0; background: radial-gradient(ellipse 62% 40% at 50% 50%, var(--ui-p-core), transparent 100%), linear-gradient(180deg, var(--ui-p-s1), var(--ui-p-s2)); transition: opacity 1s calc(var(--i) * 90ms + 200ms), background .6s; }
-  .dba-home .ui-pillar.is-in .ui-p-shade { opacity: 1; }
-  .dba-home .ui-pillar.is-open .ui-p-shade { background: linear-gradient(90deg, var(--ui-p-s2), var(--ui-p-s1)); }
-  .dba-home .ui-p-spot { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 190, 80, .16), transparent calc(260px * var(--u))); }
-  .dba-home .ui-pillar.is-hot .ui-p-spot { opacity: 1; }
-  .dba-home .ui-pillar > canvas.ui-art { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
-  .dba-home .ui-p-top, .dba-home .ui-p-bot { position: absolute; z-index: 3; inset-inline: calc(36px * var(--u)); opacity: 0; translate: 0 calc(26px * var(--u)); transition: opacity .9s cubic-bezier(.2, .8, .2, 1), translate 1s cubic-bezier(.2, .8, .2, 1); }
-  .dba-home .ui-pillar.is-in :is(.ui-p-top, .ui-p-bot) { opacity: 1; translate: 0 0; transition-delay: calc(var(--i) * 90ms + 700ms); }
-  .dba-home .ui-pillar.is-open :is(.ui-p-top, .ui-p-bot, .ui-p-hit) { opacity: 0; pointer-events: none; transition-delay: 0s; }
-  .dba-home .ui-p-top { top: calc(30px * var(--u)); display: flex; justify-content: space-between; align-items: center; gap: calc(14px * var(--u)); }
-  .dba-home .ui-p-arrow { display: grid; place-items: center; width: calc(52px * var(--u)); height: calc(52px * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ui-p-line); transition: background-color .3s, color .3s, rotate .5s; }
-  .dba-home .ui-p-arrow svg { width: 44%; height: 44%; }
-  .dba-home [dir="rtl"] .ui-p-arrow svg, .dba-home [dir="rtl"] .ui-p-row i svg { scale: -1 1; }
-  .dba-home .ui-pillar.is-hot .ui-p-arrow { background: var(--gl-accent); color: var(--gl-accent-ink); rotate: -45deg; }
-  .dba-home [dir="rtl"] .ui-pillar.is-hot .ui-p-arrow { rotate: 45deg; }
-  .dba-home .ui-p-bot { bottom: calc(34px * var(--u)); }
-  .dba-home .ui-p-lab { display: flex; align-items: center; flex-wrap: wrap; gap: calc(8px * var(--u)) calc(14px * var(--u)); min-width: 0; font: 700 calc(25px * var(--u))/1.15 var(--dba-font-sans); letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 1px 18px rgba(0, 0, 0, .55); }
-  .dba-home .ui-p-lab > span { font-size: calc(16px * var(--u)); }
-  .dba-home .ui-p-lab > b { font-weight: 700; }
-  .dba-home .ui-p-lab > span { color: var(--gl-accent-text); }
-  .dba-home .ui-p-badge { font: 700 calc(11px * var(--u))/1 var(--dba-font-sans); font-style: normal; letter-spacing: .12em; padding: calc(4px * var(--u)) calc(10px * var(--u)); border-radius: 99px; color: var(--gl-accent-ink); background: var(--gl-accent); }
-  .dba-home .ui-p-ask { margin: 0; max-height: 0; opacity: 0; overflow: hidden; font: 400 calc(30px * var(--u))/1.14 var(--dba-font-display); transition: max-height .6s cubic-bezier(.2, .8, .2, 1), opacity .5s, margin .5s; }
-  .dba-home .ui-p-more { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .6s cubic-bezier(.2, .8, .2, 1), opacity .5s .08s; }
-  .dba-home .ui-pillar.is-hot .ui-p-ask { margin-top: calc(14px * var(--u)); max-height: calc(150px * var(--u)); opacity: 1; }
-  .dba-home .ui-pillar.is-hot .ui-p-more { max-height: calc(140px * var(--u)); opacity: 1; }
-  .dba-home .ui-p-chips { display: flex; flex-wrap: wrap; gap: calc(8px * var(--u)); margin-top: calc(16px * var(--u)); }
-  .dba-home .ui-p-chips span { font: 500 calc(14px * var(--u))/1.2 var(--dba-font-sans); padding: calc(6px * var(--u)) calc(14px * var(--u)); border-radius: 99px; box-shadow: inset 0 0 0 1px var(--ui-p-line); background: var(--gl-fill); }
-  .dba-home .ui-p-hit { position: absolute; inset: 0; z-index: 4; width: 100%; border: 0; padding: 0; background: none; cursor: pointer; }
-  .dba-home .ui-p-hit:focus-visible { outline: 3px solid var(--gl-accent); outline-offset: -5px; }
-  .dba-home .zen-hero[lang="ar"] .ui-p-lab, .dba-home .zen-hero[lang="fa"] .ui-p-lab, .dba-home .zen-hero[lang="ur"] .ui-p-lab, .dba-home .zen-hero[lang="zh"] .ui-p-lab { letter-spacing: 0; text-transform: none; }
-  .dba-home .zen-hero[lang="ar"] .ui-p-ask, .dba-home .zen-hero[lang="fa"] .ui-p-ask, .dba-home .zen-hero[lang="ur"] .ui-p-ask, .dba-home .zen-hero[lang="zh"] .ui-p-ask { font-family: inherit; font-size: calc(26px * var(--u)); line-height: 1.4; }
-
-  /* the opened pillar: title + lead | (the sculpture) | the services */
-  .dba-home .ui-p-detail { position: absolute; z-index: 3; inset: 0; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, .85fr) minmax(0, 1fr); gap: calc(30px * var(--u)); align-content: center; padding: calc(40px * var(--u)) calc(56px * var(--u)); opacity: 0; pointer-events: none; transition: opacity .3s; }
-  .dba-home .ui-pillar.is-open .ui-p-detail { opacity: 1; pointer-events: auto; transition: opacity .6s .35s; }
-  .dba-home .ui-p-title { margin: 0; font: 600 calc(84px * var(--u))/1.02 var(--dba-font-sans); letter-spacing: -.03em; overflow-wrap: anywhere; }
-  .dba-home .ui-p-lead { margin: calc(20px * var(--u)) 0 0; max-width: 22em; font: 400 calc(22px * var(--u))/1.45 var(--dba-font-sans); color: var(--ui-i-muted); text-shadow: 0 1px 14px rgba(0, 0, 0, .35); }
-  :root[data-theme="light"] .dba-home .ui-p-lead { text-shadow: 0 0 14px rgba(255, 255, 255, .9); }
-  .dba-home .ui-p-svc { display: grid; align-content: center; }
-  .dba-home .ui-p-row { display: grid; grid-template-columns: calc(50px * var(--u)) minmax(0, 1fr) auto; align-items: center; gap: calc(12px * var(--u)); padding: calc(24px * var(--u)) 0; color: inherit; text-decoration: none; border-top: 1px solid var(--ui-p-line); transition: padding .3s, color .3s; }
-  .dba-home .ui-p-row:last-child { border-bottom: 1px solid var(--ui-p-line); }
-  .dba-home .ui-p-row b { font: 700 calc(14px * var(--u))/1 var(--dba-font-sans); letter-spacing: .12em; color: var(--gl-accent-text); }
-  .dba-home .ui-p-row strong { display: block; font: 600 calc(29px * var(--u))/1.15 var(--dba-font-sans); }
-  .dba-home .ui-p-row em { display: block; margin-top: calc(4px * var(--u)); font: 400 calc(16px * var(--u))/1.35 var(--dba-font-sans); font-style: normal; color: var(--ui-i-muted); }
-  .dba-home .ui-p-row i { display: grid; width: calc(28px * var(--u)); height: calc(28px * var(--u)); }
-  .dba-home .ui-p-row i svg { width: 100%; height: 100%; }
-  .dba-home .ui-p-row.is-primary strong { color: var(--gl-accent-text); }
-  .dba-home .ui-p-row:hover, .dba-home .ui-p-row:focus-visible { padding-inline-start: calc(14px * var(--u)); color: var(--gl-accent-text); outline: 0; }
-  .dba-home .ui-p-row:focus-visible strong { text-decoration: underline; text-underline-offset: 6px; }
-
-  .dba-home .ui-pback { display: inline-flex; align-items: center; gap: calc(10px * var(--u, 1)); position: absolute; z-index: 6; top: calc(var(--dba-header-h) + 20px * var(--ui-u, 1)); inset-inline-start: calc(56px * var(--ui-u, 1)); padding: calc(10px * var(--ui-u, 1)) calc(18px * var(--ui-u, 1)); border: 0; border-radius: 99px; cursor: pointer; font: 600 calc(15px * var(--ui-u, 1))/1.2 var(--dba-font-sans); color: var(--gl-text); background: var(--ui-i-solid); box-shadow: var(--gl-rim); opacity: 0; pointer-events: none; transition: opacity .35s; }
-  .dba-home .ui-pback svg { width: calc(18px * var(--ui-u, 1)); height: calc(18px * var(--ui-u, 1)); }
-  .dba-home [dir="rtl"] .ui-pback svg { scale: -1 1; }
-  .dba-home .zen-hero[data-intro="deep"] .ui-pback { opacity: 1; pointer-events: auto; transition-delay: .5s; }
-  .dba-home .ui-pback:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 3px; }
-}
-/* ---- 29b. opened buyer/seller and rent pillars: search panel, three listing cards, then the sell / list row (R41) ----
-   Why: "Browse properties" and "Find on the map" as two numbered links told the visitor nothing about what is on offer. Now the real filters and
-   three real cards from the page (listings()/searchForm() in site-ui.js, same data as the Properties section) sit in the pillar, the sell row is the last step.
-   The form is scaled with `zoom: var(--u)` (it is styled in fixed px elsewhere); no backdrop blur here. */
-@media (min-width: 921px) {
-  .dba-home .ui-p-detail.has-listing { grid-template-columns: minmax(0, .62fr) minmax(0, .36fr) minmax(0, 1.9fr); gap: calc(26px * var(--u)); }
-  .dba-home .has-listing .ui-p-title { font-size: calc(64px * var(--u)); }
-  .dba-home .has-listing .ui-p-svc { align-content: center; gap: calc(18px * var(--u)); }
-  .dba-home .has-listing .ui-isearch, .dba-home .has-listing .ui-ishow { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
-  .dba-home .has-listing .ui-isearch { zoom: var(--u); gap: 10px 12px; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); align-items: end; }
-  .dba-home .has-listing .ui-if.ui-it { grid-column: auto; }
-  .dba-home .has-listing .ui-if :is(input, select) { height: 44px; }
-  .dba-home .has-listing .ui-igo { grid-column: 1 / -1; min-height: 48px; margin-top: 2px; }
-  .dba-home .has-listing .ui-ishow-h { zoom: var(--u); padding: 0 0 8px; gap: 10px; }
-  .dba-home .has-listing .ui-ishow-h .ui-p-map { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 99px; cursor: pointer; font: 600 13px/1 var(--dba-font-sans); color: var(--gl-text); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
-  .dba-home .has-listing .ui-ishow-h .ui-p-map svg { width: 16px; height: 16px; }
-  .dba-home .has-listing .ui-ishow-l { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(14px * var(--u)); }
-  .dba-home .has-listing .ui-irow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; border-radius: calc(18px * var(--u)); background: var(--ui-i-bg); box-shadow: inset 0 0 0 1px var(--gl-line); align-content: start; }
-  .dba-home .has-listing .ui-irow:nth-child(n+3) { display: grid; }
-  .dba-home .has-listing .ui-iph { width: 100%; height: calc(150px * var(--u)); border-radius: 0; }
-  .dba-home .has-listing .ui-iph em { zoom: var(--u); }
-  .dba-home .has-listing .ui-itx { padding: calc(12px * var(--u)) calc(14px * var(--u)) calc(14px * var(--u)); gap: calc(3px * var(--u)); }
-  .dba-home .has-listing .ui-itx strong { font-size: calc(19px * var(--u)); }
-  .dba-home .has-listing .ui-inm { font-size: calc(15px * var(--u)); }
-  .dba-home .has-listing .ui-iar { font-size: calc(13px * var(--u)); }
-  @media (hover: hover) { .dba-home .has-listing .ui-irow:hover { translate: 0 calc(-4px * var(--u)); box-shadow: inset 0 0 0 1px var(--gl-accent); } }
-  .dba-home .has-listing .ui-p-sell { padding-block: calc(16px * var(--u)); margin-top: calc(2px * var(--u)); border-bottom: 1px solid var(--ui-p-line); }
-  .dba-home .has-listing .ui-p-sell b { display: grid; place-items: center; width: calc(40px * var(--u)); height: calc(40px * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ui-p-line); letter-spacing: 0; }
-  .dba-home .has-listing .ui-p-sell b svg { width: 52%; height: 52%; }
-  .dba-home .has-listing .ui-p-sell strong { font-size: calc(24px * var(--u)); }
-}
-@media (min-width: 921px) and (hover: hover) { .dba-home .ui-pback:hover { color: var(--gl-accent-text); } }
-@media (min-width: 921px) and (prefers-reduced-motion: reduce) { .dba-home .ui-pillars, .dba-home .ui-pillar, .dba-home .ui-pillar * { transition: none !important; } .dba-home .ui-p-top, .dba-home .ui-p-bot { translate: 0 0; } }
-@media (forced-colors: active) { .dba-home .ui-pillar > canvas.ui-art { display: none !important; } }
-/* the role tabs (phones / tablets) now hold four roles */
-.dba-home .ui-rtabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-
 /* ---- 30. Properties on 4K / 8K windows: scale the section like a full-HD page (R43) ----
    Why: at 7680x4320 the section kept its 2400px column and fixed-px card internals (a thin photo strip and a huge empty card body in a sea of background).
    site-ui.js sets --ui-z on <html> (= how many 1920x1080 screens fit the window, 1 below that); zoom makes the whole section behave as if the window were 1920x1080-ish. */
