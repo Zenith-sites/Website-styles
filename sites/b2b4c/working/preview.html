@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — پیش‌نمایش هیرو</title>
+<link rel="stylesheet" href="b4-hero.css">
+<style>
+.p-next{min-height:calc(100svh - var(--b4-header-h));display:flex;flex-direction:column;justify-content:center;gap:24px;padding:40px max(var(--b4-pad),calc((100% - var(--b4-max))/2));background:var(--b4-ink);color:var(--b4-paper)}
+.p-next h2{margin:0;font-size:clamp(32px,5vw,72px);line-height:1.3}
+.p-next ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.p-next li{border-top:1px solid #ffffff40;padding-top:16px;line-height:1.9}
+.p-next li b{display:block;font:900 56px/1.2 var(--b4-en);color:#9aa8ff;text-align:right}
+.p-note{margin:0;font-size:12px;opacity:.6}
+.p-contact{background:var(--b4-blue);color:#fff}
+</style>
+</head>
+<body>
+<div class="b4">
+<!-- b2b4c hero: header + first screen. Scope: .b4 -->
+<header class="b4-header">
+  <a class="b4-brand" href="#hero" dir="ltr" lang="en" aria-label="B2B4C — خانه">B2B<b>4</b>C</a>
+  <nav class="b4-nav" aria-label="منوی اصلی">
+    <a class="b4-link" href="#how">روند همکاری</a>
+    <a class="b4-link" href="#contact">تماس</a>
+  </nav>
+  <span class="b4-tagline">همکاری در صنعت ساختمان</span>
+</header>
+<main>
+  <section class="b4-hero" id="hero" aria-labelledby="b4-title">
+    <div class="b4-intro">
+      <div>
+        <h1 id="b4-title">همکاری برای <em>خریدار</em></h1>
+        <p class="b4-lead">سازنده و فروشنده برای انتخاب محصول متناسب با پروژه همکاری می‌کنند؛ نتیجه‌اش را خریدار در ساختمانی که تحویل می‌گیرد تجربه می‌کند.</p>
+      </div>
+      <div class="b4-actions">
+        <a class="b4-btn b4-btn-solid" href="#how">روند همکاری</a>
+        <a class="b4-btn" href="#contact">تماس با ما</a>
+      </div>
+    </div>
+
+    <div class="b4-board">
+      <div class="b4-lockup" role="group" aria-label="باز کردن عبارت B2B4C" aria-describedby="b4-hint" dir="ltr" lang="en">
+        <button class="b4-seg" type="button" aria-label="B2B — Business to Business" aria-pressed="false" data-open>
+          <span class="b4-mark" aria-hidden="true">B2B</span>
+          <span class="b4-full" aria-hidden="true"><span>Business</span><small>to</small><span>Business</span></span>
+        </button>
+        <button class="b4-seg b4-seg-four" type="button" aria-label="4 — for" aria-pressed="false" data-open>
+          <span class="b4-mark" aria-hidden="true">4</span>
+          <span class="b4-full" aria-hidden="true"><span>for</span></span>
+        </button>
+        <button class="b4-seg" type="button" aria-label="C — Consumer" aria-pressed="true" data-open data-active>
+          <span class="b4-mark" aria-hidden="true">C</span>
+          <span class="b4-full" aria-hidden="true"><span>Consumer</span></span>
+        </button>
+      </div>
+      <!-- dimension line: Persian role of each part, drawn like an architectural dimension -->
+      <div class="b4-dims" dir="ltr" aria-hidden="true">
+        <span data-open><i dir="rtl">سازنده و فروشنده</i></span>
+        <span data-open><i dir="rtl">برای</i></span>
+        <span data-open><i dir="rtl">خریدار</i></span>
+      </div>
+    </div>
+
+    <div class="b4-caption">
+      <p class="b4-meaning" role="status" aria-live="off" aria-atomic="true">خریدار نتیجه‌ی این تصمیم را در ساختمانی که تحویل می‌گیرد تجربه می‌کند.</p>
+      <p class="b4-hint" id="b4-hint">برای دیدن هر مرحله، <bdi>B2B</bdi>، <bdi>4</bdi> یا <bdi>C</bdi> را انتخاب کنید.</p>
+      <button class="b4-replay" type="button" hidden>پخش دوباره</button>
+    </div>
+  </section>
+  <!-- PREVIEW ONLY: placeholder sections so the menu, scroll-spy, dots and section glide have targets. Not delivered. -->
+  <section class="p-next" id="how">
+    <p class="p-note">نمونه‌ی پیش‌نمایش — محتوای این بخش تحویل نمی‌شود</p>
+    <h2 class="b4-rv">روند همکاری</h2>
+    <ol>
+      <li class="b4-rv"><b dir="ltr">B2B</b><span>سازنده و فروشنده برای انتخاب محصول متناسب با پروژه همکاری می‌کنند.</span></li>
+      <li class="b4-rv"><b dir="ltr">4</b><span>این همکاری با توجه به نیاز خریدار شکل می‌گیرد.</span></li>
+      <li class="b4-rv"><b dir="ltr">C</b><span>خریدار نتیجه‌ی این تصمیم را در ساختمانی که تحویل می‌گیرد تجربه می‌کند.</span></li>
+    </ol>
+  </section>
+  <section class="p-next p-contact" id="contact">
+    <p class="p-note">نمونه‌ی پیش‌نمایش — محتوای این بخش تحویل نمی‌شود</p>
+    <h2 class="b4-rv">تماس</h2>
+    <p class="b4-rv">اطلاعات تماس سایت اینجا قرار می‌گیرد.</p>
+  </section>
+</main>
+</div>
+<script src="b4-hero.js"></script>
+<script src="b4-site-config.js"></script>
+<script src="b4-site-ui.js"></script>
+<script>if (location.hash === "#noglide") window.SECTION_GLIDE = { selector: "#none" };</script>
+<script src="b4-section-glide.js"></script>
+</body>
+</html>

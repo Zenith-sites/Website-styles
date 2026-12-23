@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — تایپوگرافی تعاملی</title>
+<style>
+:root {
+  --paper:#f2f0e8;
+  --ink:#201f1d;
+  --blue:#243bc7;
+  --rule:#c0beb3;
+  font-family:Tahoma, Arial, sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+}
+* { box-sizing:border-box; }
+body { margin:0; }
+.shell { width:min(90%,1320px); margin:auto; }
+header { min-height:76px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--rule); }
+header span { font-size:13px; }
+.brand { font:bold 23px Arial,sans-serif; letter-spacing:-.06em; }
+.brand b { color:var(--blue); }
+main { padding-block:clamp(42px,8vh,96px) 36px; }
+h1 { margin:0; font-size:clamp(26px,4vw,57px); letter-spacing:-.06em; }
+.instructions { margin:12px 0 25px; color:#55534d; font-size:clamp(12px,1.35vw,15px); line-height:1.85; }
+.board {
+  position:relative;
+  background-color:#ebe9e0;
+  background-image:linear-gradient(#bbb8aa40 1px,transparent 1px),linear-gradient(90deg,#bbb8aa40 1px,transparent 1px);
+  background-size:22px 22px;
+  border:1px solid var(--rule);
+  padding:clamp(12px,3vw,40px);
+}
+.lockup { display:grid; grid-template-columns: 5fr 1.65fr 3.35fr; direction:ltr; }
+.segment {
+  position:relative;
+  min-width:0;
+  height:clamp(132px,24vw,330px);
+  padding:0;
+  border:0;
+  border-inline-start:1px solid var(--rule);
+  border-block:1px solid var(--rule);
+  background:transparent;
+  color:inherit;
+  text-align:left;
+  font-family:Arial,sans-serif;
+  cursor:pointer;
+  isolation:isolate;
+}
+.segment:last-child { border-inline-end:1px solid var(--rule); }
+.segment::after { content:""; position:absolute; inset:0; background:var(--blue); opacity:0; z-index:-1; transition:opacity .25s; }
+.segment[data-active] { color:white; }
+.segment[data-active]::after { opacity:1; }
+.segment:focus-visible { outline:3px solid var(--ink); outline-offset:3px; z-index:2; }
+.mark,.expanded {
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  pointer-events:none;
+  transition:opacity .25s,transform .4s cubic-bezier(.2,.75,.2,1);
+}
+.mark { font-weight:900; font-size:clamp(61px,16vw,225px); letter-spacing:-.09em; padding-inline-end:.08em; }
+.purpose .mark { color:var(--blue); }
+.expanded {
+  flex-direction:column;
+  line-height:.98;
+  font-size:clamp(17px,4.25vw,65px);
+  font-weight:800;
+  letter-spacing:-.065em;
+  opacity:0;
+  transform:translateY(12px) scale(.92);
+}
+.expanded small { font-size:.55em; letter-spacing:0; line-height:1.18; }
+.segment[data-open] .mark { opacity:0; transform:translateY(-15px) scale(.84); }
+.segment[data-open] .expanded { opacity:1; transform:none; }
+.purpose[data-open] .expanded { color:var(--blue); }
+.purpose[data-active] .expanded { color:white; }
+.track { display:grid; direction:ltr; grid-template-columns:5fr 1.65fr 3.35fr; height:19px; border-inline:1px solid var(--rule); }
+.track span { border-bottom:1px solid var(--rule); border-inline-end:1px solid var(--rule); }
+.track span:last-child { border-inline-end:0; }
+.track span[data-open] { border-bottom:3px solid var(--blue); }
+.caption { display:grid; grid-template-columns:1fr auto; align-items:center; gap:14px; min-height:92px; padding:12px 0; border-bottom:1px solid var(--rule); }
+.caption p { margin:0; font-size:14px; line-height:1.75; }
+#phrase { font:bold clamp(14px,2vw,27px)/1.2 Arial,sans-serif; letter-spacing:-.04em; }
+#phrase:empty { display:none; }
+@media(max-width:560px) {
+  header { min-height:60px; }
+  .caption { grid-template-columns:1fr; gap:4px; }
+  .expanded { letter-spacing:-.075em; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .mark,.expanded,.segment::after { transition:none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <span class="brand" dir="ltr">B2B<b>4</b>C</span>
+    <span>همکاری در صنعت ساختمان</span>
+  </header>
+  <main>
+    <h1>همکاری برای خریدار</h1>
+    <p class="instructions" id="instructions">ماوس را روی <bdi>B2B</bdi>، <bdi>4</bdi> و <bdi>C</bdi> حرکت دهید یا هر بخش را انتخاب کنید.</p>
+    <div class="board">
+      <div class="lockup" role="group" aria-label="باز کردن عبارت B2B4C" aria-describedby="instructions" lang="en">
+        <button class="segment" type="button" aria-label="B2B — Business to Business" aria-pressed="false">
+          <span class="mark" aria-hidden="true">B2B</span>
+          <span class="expanded" aria-hidden="true"><span>Business</span><small>to</small><span>Business</span></span>
+        </button>
+        <button class="segment purpose" type="button" aria-label="4 — for" aria-pressed="false">
+          <span class="mark" aria-hidden="true">4</span>
+          <span class="expanded" aria-hidden="true">for</span>
+        </button>
+        <button class="segment" type="button" aria-label="C — Consumer" aria-pressed="false">
+          <span class="mark" aria-hidden="true">C</span>
+          <span class="expanded" aria-hidden="true">Consumer</span>
+        </button>
+      </div>
+      <div class="track" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+    <div class="caption" role="status" aria-atomic="true">
+      <p id="meaning">نام B2B4C در سه مرحله باز می‌شود.</p>
+      <p id="phrase" dir="ltr" lang="en"></p>
+    </div>
+  </main>
+</div>
+<script>
+const segments = [...document.querySelectorAll('.segment')];
+const tracks = [...document.querySelectorAll('.track span')];
+const phrase = document.querySelector('#phrase');
+const meaning = document.querySelector('#meaning');
+const stages = [
+  ['Business to Business', 'سازنده و فروشنده برای انتخاب محصول متناسب با پروژه همکاری می‌کنند.'],
+  ['Business to Business for', 'این همکاری با توجه به نیاز خریدار شکل می‌گیرد.'],
+  ['Business to Business for Consumer', 'خریدار نتیجه‌ی این تصمیم را در ساختمانی که تحویل می‌گیرد تجربه می‌کند.']
+];
+let selected = -1;
+let hovered = -1;
+let focused = -1;
+
+function render() {
+  const active = hovered >= 0 ? hovered : focused >= 0 ? focused : selected;
+  segments.forEach((segment, index) => {
+    segment.toggleAttribute('data-open', index <= active);
+    segment.toggleAttribute('data-active', index === active);
+    segment.setAttribute('aria-pressed', String(index === selected));
+    tracks[index].toggleAttribute('data-open', index <= active);
+  });
+  const stage = stages[active];
+  phrase.textContent = stage?.[0] ?? '';
+  meaning.textContent = stage?.[1] ?? 'نام B2B4C در سه مرحله باز می‌شود.';
+}
+
+segments.forEach((segment, index) => {
+  segment.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    hovered = index;
+    render();
+  });
+  segment.addEventListener('pointerleave', () => {
+    hovered = -1;
+    render();
+  });
+  segment.addEventListener('focus', () => {
+    if (!segment.matches(':focus-visible')) return;
+    focused = index;
+    render();
+  });
+  segment.addEventListener('blur', () => {
+    focused = -1;
+    render();
+  });
+  segment.addEventListener('click', () => {
+    selected = index;
+    render();
+  });
+});
+</script>
+</body>
+</html>
