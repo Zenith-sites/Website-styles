@@ -16,7 +16,8 @@ iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
 </head>
 <body>
 <nav>
-  <button data-src="angle.html" aria-pressed="true">1 · Buyer's angle</button>
+  <button data-src="dubai.html" aria-pressed="true">★ Written around Dubai</button>
+  <button data-src="angle.html" aria-pressed="false">1 · Buyer's angle</button>
   <button data-src="build.html" aria-pressed="false">2 · Ground to key ↕</button>
   <button data-src="wall.html" aria-pressed="false">3 · Behind the wall</button>
   <button data-src="popup.html" aria-pressed="false">4 · Pop-up book</button>
@@ -27,7 +28,7 @@ iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
   <button data-src="day.html" aria-pressed="false">9 · One day ★new</button>
   <button data-src="track.html" aria-pressed="false">10 · Follow the need ↕ ★new</button>
 </nav>
-<iframe id="f" src="angle.html" title="Selected concept"></iframe>
+<iframe id="f" src="dubai.html" title="Selected concept"></iframe>
 <script>
 document.querySelector('nav').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;

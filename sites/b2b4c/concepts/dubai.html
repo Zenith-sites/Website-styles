@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2B4C — Written around Dubai</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root { --accent: #ffcf7a; }
+html, body { height: 100%; overflow: hidden; background: #050718; }
+#c { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+.shade { position: fixed; z-index: 2; inset: auto 0 0; height: 36%; background: linear-gradient(transparent, #03040ee6); pointer-events: none; }
+.foot { position: fixed; z-index: 4; left: 50%; translate: -50% 0; bottom: 18px; width: min(880px, calc(100% - 32px)); text-align: center; }
+.line { min-height: 3.2em; margin: 0 0 12px; font-size: clamp(15px, 1.7vw, 21px); line-height: 1.5; text-shadow: 0 2px 14px #000; }
+.row { display: flex; gap: 10px; align-items: center; }
+.row input { flex: 1; height: 32px; accent-color: #ffcf7a; min-width: 0; }
+.tag { position: fixed; z-index: 3; left: 0; top: 0; font-size: 12px; white-space: nowrap; padding: 3px 9px; border: 1px solid #ffcf7a80; border-radius: 99px; background: #070a1ccc; opacity: 0; transition: opacity .6s; pointer-events: none; }
+.end { position: fixed; z-index: 3; left: 0; right: 0; top: 68px; text-align: center; padding: 0 16px; opacity: 0; translate: 0 18px; transition: opacity .9s, translate .9s; pointer-events: none; text-shadow: 0 2px 30px #000; }
+.end.on { opacity: 1; translate: 0 0; }
+</style>
+</head>
+<body>
+<canvas id="c" class="gl" role="img" aria-label="Dubai towers at night while a ribbon of light spirals around Burj Khalifa and writes the B2B4C idea"></canvas>
+<div class="top"><span class="logo">B2B<b>4</b>C</span><span>Collaboration in construction</span></div>
+<div class="shade"></div>
+<div class="end" id="end"><h1>Built together,<br><em>for the buyer.</em></h1></div>
+<div class="foot">
+  <p class="line" id="line" aria-live="polite"></p>
+  <div class="row"><button class="pill" id="play">Pause</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Story position"></div>
+</div>
+<p class="nogl">Your browser has no WebGL. B2B4C: Business to Business, for the Consumer. Built together, for the buyer.</p>
+<script type="module">
+import { THREE, stage, loop, reduce, clamp, smooth } from './common.js';
+await document.fonts.load('800 90px Arch').catch(() => {});
+const canvas = document.getElementById('c');
+const { renderer, scene, camera } = stage(canvas, { fov: 42 });
+let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+
+/* ---------- sky ---------- */
+const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+  vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'varying vec3 p; void main(){ float h = normalize(p).y; vec3 c = mix(vec3(.42,.17,.16), vec3(.055,.06,.17), smoothstep(-.02,.16,h)); c = mix(c, vec3(.008,.012,.045), smoothstep(.16,.65,h)); gl_FragColor = vec4(c,1.); }' }));
+scene.add(sky);
+const stars = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) { const a = rnd() * 6.283, e = .12 + rnd() * 1.3; stars.set([Math.cos(a) * Math.cos(e) * 350, Math.sin(e) * 350, Math.sin(a) * Math.cos(e) * 350], i * 3); }
+const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(stars, 3));
+scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: '#aab6ff', size: 1.3, sizeAttenuation: false, transparent: true, opacity: .7 })));
+
+/* ---------- facades: lit windows drawn in the shader, so towers stay crisp ---------- */
+const facade = (tint, lit = .42, fx = 2.6, fy = 2.4) => new THREE.ShaderMaterial({
+  uniforms: { tint: { value: new THREE.Color(tint) }, lit: { value: lit }, f: { value: new THREE.Vector2(fx, fy) }, time: { value: 0 } },
+  vertexShader: 'varying vec3 w; varying vec3 n; void main(){ vec4 p = modelMatrix * vec4(position,1.); w = p.xyz; n = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * p; }',
+  fragmentShader: `uniform vec3 tint; uniform float lit; uniform vec2 f; uniform float time; varying vec3 w; varying vec3 n;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+  void main(){
+    vec3 N = normalize(n), V = normalize(cameraPosition - w);
+    float rim = pow(1. - abs(dot(N,V)), 3.);
+    float u = abs(N.x) > abs(N.z) ? w.z : w.x;
+    vec2 g = vec2(u * f.x, abs(w.y) * f.y), id = floor(g), q = fract(g);
+    float win = step(.18,q.x) * step(q.x,.82) * step(.25,q.y) * step(q.y,.75) * (1. - step(.7, abs(N.y)));
+    float r = h(id), on = step(1. - lit, h(id * .73 + 3.1)) * (.75 + .25 * sin(time * .7 + r * 40.));
+    vec3 base = mix(vec3(.018,.028,.075), vec3(.05,.085,.2), clamp(dot(N, normalize(vec3(-.5,.4,.8))),0.,1.));
+    vec3 lamp = mix(vec3(1.,.72,.38), vec3(.62,.82,1.), step(.78, r));
+    vec3 c = base + lamp * win * on * (.45 + r * .75) + tint * (rim * .9 + .04 * smoothstep(.9,1.,q.y));
+    c += vec3(1.,.55,.25) * .3 * exp(-abs(w.y) * .45);
+    gl_FragColor = vec4(c, 1.);
+  }` });
+const city = new THREE.Group(); scene.add(city);
+const mats = [facade('#4a78ff'), facade('#2fc7c0', .34), facade('#ff9a5a', .5), facade('#8b7bff', .3)];
+const add = (geo, mat, x = 0, y = 0, z = 0, parent = city) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+const beam = new THREE.MeshBasicMaterial({ color: '#ffe2b0' });
+const tube = (pts, r, mat = beam, parent = city, closed = false) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed, 'catmullrom', .2), 120, r, 6, closed), mat, 0, 0, 0, parent);
+const prism = (r0, r1, h, seg, mat, x, y, z, rot = 0, parent) => { const m = add(new THREE.CylinderGeometry(r1, r0, h, seg).translate(0, h / 2, 0), mat, x, y, z, parent); m.rotation.y = rot; return m; };
+
+// Burj Khalifa: three wings stepping back in a spiral
+const bk = facade('#7fa6ff', .46, 3.4, 2.8);
+prism(1.25, .75, 34, 6, bk, 0, 0, 0);
+for (let w = 0; w < 3; w++) for (let k = 0; k < 7; k++) {
+  const a = w * 2.094, d = 2.9 - k * .32, h = 7 + k * 3.7 + w * 1.25;
+  prism(.95 - k * .07, .9 - k * .07, h, 8, bk, Math.sin(a) * d, 0, Math.cos(a) * d);
+  add(new THREE.SphereGeometry(.09, 8, 6), beam, Math.sin(a) * d, h + .1, Math.cos(a) * d);
+}
+prism(.75, .35, 6, 6, bk, 0, 34, 0); prism(.3, .08, 6, 6, bk, 0, 40, 0); tube([[0, 45, 0], [0, 50, 0]], .045);
+// Burj Al Arab: the sail
+const sail = new THREE.Shape(); sail.moveTo(0, 0); sail.lineTo(4.6, 0); sail.bezierCurveTo(4.6, 6, 3, 11, 0, 15);
+const baa = new THREE.Group(); baa.position.set(-24, 0, 12); baa.rotation.y = .3; baa.scale.setScalar(1.25); city.add(baa);
+add(new THREE.ExtrudeGeometry(sail, { depth: 1.5, bevelEnabled: false }), facade('#eaf4ff', .25), 0, 0, -.75, baa);
+tube([[0, 0, .8], [0, 17.5, .8]], .12, beam, baa); tube([[4.6, 0, .8], [4, 6.5, .8], [2.4, 11.4, .8], [0, 15, .8]], .1, beam, baa);
+add(new THREE.CylinderGeometry(1.1, 1.1, .2, 24), beam, 2.9, 11.2, 0, baa);
+// Emirates Towers
+for (const [x, z, h] of [[19, -4, 24], [23.5, 1, 20]]) {
+  prism(1.7, 1.7, h, 3, mats[3], x, 0, z, .5); const tip = add(new THREE.ConeGeometry(1.7, 3.6, 3).translate(0, 1.8, 0), mats[3], x, h, z); tip.rotation.y = .5; tube([[x, h + 3.5, z], [x, h + 6, z]], .05);
+}
+// Cayan: the twisted tower
+for (let i = 0; i < 40; i++) { const m = add(new THREE.BoxGeometry(2.5, .48, 2.5), mats[2], -14, .25 + i * .5, -4); m.rotation.y = i * .04; }
+// Museum of the Future
+const motf = new THREE.Group(); motf.position.set(17, 4.2, 15); motf.rotation.y = -.35; city.add(motf);
+const ring = add(new THREE.TorusGeometry(2.6, 1.05, 24, 64), new THREE.MeshBasicMaterial({ color: '#9fb0c8' }), 0, 0, 0, motf); ring.scale.set(1.2, 1, .8);
+const script = document.createElement('canvas'); script.width = 1024; script.height = 256; { const g = script.getContext('2d'); g.fillStyle = '#56627c'; g.fillRect(0, 0, 1024, 256); g.strokeStyle = '#d6c08c'; g.lineWidth = 6; g.lineCap = 'round'; for (let i = 0; i < 120; i++) { const x = rnd() * 1000, y = rnd() * 250; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 30, y - 34, x + 45, y + 30, x + 75, y - 8); g.stroke(); } }
+const st = new THREE.CanvasTexture(script); st.wrapS = st.wrapT = THREE.RepeatWrapping; st.repeat.set(2, 1); st.colorSpace = THREE.SRGBColorSpace; ring.material = new THREE.MeshBasicMaterial({ map: st });
+prism(3.4, 2.8, 1.2, 32, mats[1], 17, 0, 15);
+// Dubai Frame
+for (const x of [-1.9, 1.9]) add(new THREE.BoxGeometry(1.1, 13, 1.1), mats[2], -9.5 + x, 6.5, 19); add(new THREE.BoxGeometry(4.9, 1.1, 1.1), mats[2], -9.5, 13.4, 19);
+// the rest of the skyline
+for (let i = 0; i < 150; i++) {
+  const a = rnd() * 6.283, d = 15 + Math.pow(rnd(), .7) * 46, x = Math.sin(a) * d, z = Math.cos(a) * d;
+  if (z > -3 && Math.abs(x) < 32) continue;   // the front stays clear for the landmarks
+  if ([[-14, -4], [19, -4], [23, 1]].some(([px, pz]) => Math.hypot(x - px, z - pz) < 5.5)) continue;
+  const h = 2 + Math.pow(rnd(), 2.2) * 15, s = .7 + rnd() * 1.1, seg = [4, 4, 6, 16][i % 4];
+  prism(s, s * (.75 + rnd() * .25), h, seg, mats[i % 4], x, 0, z, rnd() * 3);
+  if (h > 9) tube([[x, h, z], [x, h + 1.5 + rnd() * 2, z]], .035);
+}
+// reflection in the creek
+const mirror = city.clone(); mirror.scale.y = -1; scene.add(mirror);
+const water = new THREE.Mesh(new THREE.CircleGeometry(200, 64), new THREE.ShaderMaterial({ transparent: true, uniforms: { time: { value: 0 } },
+  vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position,1.); w=p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }',
+  fragmentShader: 'uniform float time; varying vec3 w; void main(){ float r = sin(w.z*3.1 + sin(w.x*.7+time)*2. + time*1.4) * sin(w.x*1.3 - time*.6 + w.z*.4); gl_FragColor = vec4(vec3(.008,.014,.045) + max(r,0.)*vec3(.02,.03,.08), .74 + r*.14); }' }));
+water.rotation.x = -Math.PI / 2; scene.add(water);
+
+/* ---------- the writing: a spiral ribbon around Burj Khalifa ---------- */
+const LINES = [
+  'B2B4C is Business to Business, for the Consumer. ',
+  'The builder knows what the project needs. ',
+  'The supplier knows which product fits. ',
+  'They decide together, around the buyer. ',
+  'And someone comes home. '];
+const R = 6.4, H = 1.65, PITCH = 3.9, Y0 = 5, PX = 128, PER = H / PX;
+const ribbon = new THREE.Group(); scene.add(ribbon);
+const measure = document.createElement('canvas').getContext('2d'); measure.font = '800 92px Arch';
+let total = 0;
+const parts = LINES.map((text, i) => {
+  const w = Math.ceil(measure.measureText(text).width), len = w * PER, start = total; total += len;
+  const c = document.createElement('canvas'); c.width = w; c.height = PX; const g = c.getContext('2d');
+  g.font = '800 92px Arch'; g.textBaseline = 'middle'; g.fillStyle = i === 0 || i === 4 ? '#ffd58c' : '#ffffff'; g.fillText(text, 0, PX / 2 + 4);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const N = Math.ceil(len * 4), pos = [], uv = [], idx = [];
+  for (let k = 0; k <= N; k++) {
+    const s = start + len * k / N, th = s / R, y = Y0 + th / 6.283 * PITCH;
+    for (const v of [0, 1]) { pos.push(Math.sin(th) * R, y + (v - .5) * H, Math.cos(th) * R); uv.push(k / N, v); }
+    if (k < N) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { map: { value: tex }, shown: { value: 0 } },
+    vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: 'uniform sampler2D map; uniform float shown; varying vec2 v; void main(){ if (v.x > shown) discard; vec4 t = texture2D(map, v); float edge = smoothstep(.05,0.,shown - v.x) * step(shown, .999); float a = gl_FrontFacing ? t.a : t.a*.16; gl_FragColor = vec4(mix(pow(t.rgb, vec3(.4545)), vec3(1.,.85,.5), edge), a); }' });
+  ribbon.add(new THREE.Mesh(geo, mat));
+  return { start, len, mat };
+});
+// thin light rails above and below the words, growing with the pen
+const railMat = new THREE.MeshBasicMaterial({ color: '#ffc66b', transparent: true, opacity: .75 });
+const rails = [-.98, .98].map(off => { const pts = []; for (let k = 0; k <= 700; k++) { const th = total * k / 700 / R; pts.push(new THREE.Vector3(Math.sin(th) * R, Y0 + th / 6.283 * PITCH + off, Math.cos(th) * R)); }
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1400, .022, 5), railMat); ribbon.add(m); return m; });
+const pen = new THREE.Mesh(new THREE.SphereGeometry(.2, 20, 14), new THREE.MeshBasicMaterial({ color: '#fff4d6' })); ribbon.add(pen);
+// finale: one giant ring around the whole district
+const big = document.createElement('canvas'); big.width = 4096; big.height = 160; { const g = big.getContext('2d'); g.font = '800 104px Arch'; g.textBaseline = 'middle'; g.fillStyle = '#ffd58c'; const s = 'B2B4C  ·  BUSINESS TO BUSINESS FOR THE CONSUMER  ·  '; g.fillText(s, 0, 84, 4096); }
+const bt = new THREE.CanvasTexture(big); bt.colorSpace = THREE.SRGBColorSpace; bt.wrapS = THREE.RepeatWrapping; bt.anisotropy = 8; bt.repeat.x = 2;
+const halo = new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 4, 160, 1, true), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, opacity: 0 })); halo.position.y = 26; scene.add(halo);
+
+const names = [['Burj Al Arab', -21, 20, 12], ['Dubai Frame', -9.5, 15.5, 19], ['Cayan Tower', -14, 22, -4], ['Burj Khalifa', 0, 7, 8], ['Museum of the Future', 17, 9.5, 15], ['Emirates Towers', 21, 30, -2]].map(([txt, x, y, z]) => {
+  const el = document.createElement('span'); el.className = 'tag'; el.textContent = txt; document.body.append(el); return { el, p: new THREE.Vector3(x, y, z) };
+});
+const v = new THREE.Vector3();
+
+/* ---------- bloom ---------- */
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quadScene.add(quad);
+const rt = (s = 0) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: s });
+const main = rt(4), a1 = rt(), b1 = rt(), a2 = rt(), b2 = rt();
+const pass = (fs, uniforms) => new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy,0.,1.); }', fragmentShader: 'varying vec2 v; ' + fs });
+const bright = pass('uniform sampler2D t; void main(){ vec3 c = texture2D(t,v).rgb; float l = max(c.r,max(c.g,c.b)); gl_FragColor = vec4(c * smoothstep(.22,.75,l),1.); }', { t: { value: null } });
+const blur = pass('uniform sampler2D t; uniform vec2 d; void main(){ vec3 c = texture2D(t,v).rgb*.227; for(int i=1;i<5;i++){ float w = i==1?.1945:i==2?.1216:i==3?.054:.0162; c += (texture2D(t,v+d*float(i)*1.4).rgb + texture2D(t,v-d*float(i)*1.4).rgb)*w; } gl_FragColor = vec4(c,1.); }', { t: { value: null }, d: { value: new THREE.Vector2() } });
+const comp = pass('uniform sampler2D s; uniform sampler2D p; uniform sampler2D q; void main(){ vec3 c = texture2D(s,v).rgb + texture2D(p,v).rgb*.55 + texture2D(q,v).rgb*.8; c *= 1. - .35*dot(v-.5,v-.5)*2.; gl_FragColor = vec4(c,1.); }', { s: { value: null }, p: { value: null }, q: { value: null } });
+const run = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); };
+const blurInto = (src, a, b) => { blur.uniforms.t.value = src.texture; blur.uniforms.d.value.set(1 / a.width, 0); run(blur, a); blur.uniforms.t.value = a.texture; blur.uniforms.d.value.set(0, 1 / a.height); run(blur, b); };
+let sw = 0, sh = 0; const size = new THREE.Vector2();
+function draw() {
+  renderer.getDrawingBufferSize(size);
+  if (size.x !== sw || size.y !== sh) { sw = size.x; sh = size.y; main.setSize(sw, sh); a1.setSize(sw >> 2, sh >> 2); b1.setSize(sw >> 2, sh >> 2); a2.setSize(sw >> 3, sh >> 3); b2.setSize(sw >> 3, sh >> 3); }
+  renderer.setRenderTarget(main); renderer.render(scene, camera);
+  bright.uniforms.t.value = main.texture; run(bright, a2); blurInto(a2, a1, b1); blurInto(b1, a2, b2);
+  comp.uniforms.s.value = main.texture; comp.uniforms.p.value = b1.texture; comp.uniforms.q.value = b2.texture; run(comp, null);
+}
+
+/* ---------- timeline ---------- */
+const WRITE = 26, FINALE = 6, END = WRITE + FINALE;
+const seek = document.getElementById('seek'), play = document.getElementById('play'), lineEl = document.getElementById('line'), end = document.getElementById('end');
+let t = reduce ? END : 0, playing = !reduce, yaw = 0, drag = null, spin = 0, shownLine = -1;
+const label = () => play.textContent = t >= END ? 'Replay' : playing ? 'Pause' : 'Play';
+play.onclick = () => { if (t >= END) { t = 0; playing = true; } else playing = !playing; label(); };
+seek.oninput = () => { t = seek.value / 1000 * END; playing = false; label(); };
+canvas.onpointerdown = e => { drag = { x: e.clientX, y: yaw }; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => { if (drag) yaw = drag.y + (e.clientX - drag.x) * .006; };
+canvas.onpointerup = canvas.onpointercancel = () => drag = null;
+addEventListener('wheel', e => { t = clamp(t + e.deltaY * .012, 0, END); }, { passive: true });
+const look = new THREE.Vector3();
+loop((dt, now) => {
+  if (playing) { t = Math.min(END, t + dt); if (t >= END) playing = false; }
+  label(); if (document.activeElement !== seek) seek.value = t / END * 1000;
+  const s = clamp(t / WRITE) * total, f = smooth(0, 1, (t - WRITE) / FINALE);
+  parts.forEach(p => p.mat.uniforms.shown.value = clamp((s - p.start) / p.len));
+  rails.forEach(r => r.geometry.setDrawRange(0, Math.floor(r.geometry.index.count / 30 * s / total) * 30));
+  const th = s / R, headY = Y0 + th / 6.283 * PITCH;
+  pen.position.set(Math.sin(th) * R, headY, Math.cos(th) * R); pen.visible = f < .05; pen.scale.setScalar(1 + .25 * Math.sin(now * 9));
+  if (!reduce && t >= END) spin += dt * .07;
+  ribbon.rotation.y = -th + .5 * (1 - f) + spin;             // the pen stays just right of centre, so fresh words are readable
+  city.rotation.y = mirror.rotation.y = f * .0 + spin * (f === 1 ? 1 : 0);
+  halo.material.opacity = f; halo.visible = f > 0; halo.rotation.y = reduce ? 1.9 : now * .09;
+  const asp = camera.aspect, near = Math.max(32, 19 / asp), far = Math.max(72, 56 / asp);
+  const d = near + (far - near) * f, ly = (headY - .6) * (1 - f) + 19 * f;
+  camera.position.set(Math.sin(yaw) * d, ly + 1.5 * (1 - f) + 5 * f, Math.cos(yaw) * d);
+  look.set(0, ly - f * (asp < .8 ? 2 : 0), 0); camera.lookAt(look);
+  for (const m of [...mats, bk]) m.uniforms.time.value = now; water.material.uniforms.time.value = reduce ? 0 : now;
+  const i = f > .3 ? 5 : Math.max(0, parts.findLastIndex(p => s >= p.start));
+  if (i !== shownLine) { shownLine = i; lineEl.textContent = (i === 5 ? 'Builders and suppliers, deciding together for the person who will live there.' : LINES[i]).trim(); }
+  end.classList.toggle('on', f > .6);
+  draw();
+  for (const n of names) {
+    v.copy(n.p).applyAxisAngle(camera.up, city.rotation.y).project(camera);
+    const x = (v.x + 1) / 2 * canvas.clientWidth, y = (1 - v.y) / 2 * canvas.clientHeight, half = n.el.offsetWidth / 2;
+    n.el.style.translate = `${x - half}px ${y}px`; n.el.style.opacity = f > .9 && x > half && x < canvas.clientWidth - half ? 1 : 0;
+  }
+});
+</script>
+</body>
+</html>
