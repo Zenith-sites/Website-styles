@@ -1783,6 +1783,7 @@
     function setVal(e, v) { var proto = e.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(e, v); e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }
     function total() { var st = document.querySelector(((I.search || {}).status) || '.dba-sort [role="status"]'), m = st && /\bof\s+([\d,]+)/i.exec(st.textContent); return m ? m[1] : ''; }
 
+    if (I.photo === false || /[?&]bg=none\b/.test(location.search)) hero.classList.add('ui-nophoto');      // intro.photo:false (or ?bg=none in a preview) = hero without its photograph
     hero.classList.add('ui-intro-on'); hero.setAttribute('data-intro', 'wait');
     var box = el('div', 'ui-intro'), lead = el('p', 'ui-lead'), roles = el('div', 'ui-roles'), tabs = el('div', 'ui-rtabs'), panel = el('div', 'ui-panel'), chip = el('button', 'ui-langchip');
     var D = I.deck || null, deckOn = !!D, deckChecked = false, wideMQ = window.matchMedia('(min-width:921px)'), deck = el('section', 'ui-deck'), xbtn = el('button', 'ui-pclose'), dockTimer = 0, dockUp = false, deckIv = 0;   // >= 921px: the real listings fill the hero, the role cards rise from the bottom after a few seconds

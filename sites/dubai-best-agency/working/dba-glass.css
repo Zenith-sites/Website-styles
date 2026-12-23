@@ -350,6 +350,12 @@ html:root::after { transition: opacity 1.2s ease; }
 }
 :root[data-theme="dark"].dba-night-ready .dba-home .dba-city > img.dba-night { opacity: 1; }
 .dba-home .dba-city figcaption { z-index: 1; }
+/* ---- hero without its photograph (intro.photo:false, or ?bg=none in a preview) ----
+   The hero shows the page's own backdrop (blurred photo + soft light bars, the same the glass uses everywhere) instead of the sharp skyline,
+   plus a quiet navy/gold wash so the glass cards still have colour to refract. */
+.dba-home .zen-hero.ui-nophoto .dba-city { display: none; }
+.dba-home .zen-hero.ui-nophoto { background: radial-gradient(900px 520px at 14% 4%, rgba(216, 178, 96, .16), transparent 70%), radial-gradient(1100px 640px at 88% 96%, rgba(60, 120, 170, .22), transparent 72%), linear-gradient(180deg, rgba(8, 14, 28, .55), rgba(8, 14, 28, .2) 60%, transparent); }
+:root[data-theme="light"] .dba-home .zen-hero.ui-nophoto { background: radial-gradient(900px 520px at 14% 4%, rgba(216, 178, 96, .22), transparent 70%), radial-gradient(1100px 640px at 88% 96%, rgba(90, 150, 210, .2), transparent 72%); }
 @media (min-width: 701px) {
   .dba-home .dba-city > img { object-position: calc(62% + var(--pan, 0) * 1px) 50%; }   /* --pan is in px: a fixed, small sweep at every width (it was +-5% of the overflow = 120-230px, faster on narrow screens) */
 }
@@ -871,7 +877,7 @@ html .dba-home .zen-hero.ui-intro-on[lang="zh"] { font-family: "PingFang SC", "M
 }
 .dba-home .ui-rcard > i { grid-area: i; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--gl-accent-text); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
 .dba-home .ui-rcard > b { grid-area: b; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--gl-text); background: var(--gl-fill); transition: translate .35s, background-color .3s, color .3s; }
-.dba-home .ui-rcard .ui-rt { grid-area: t; align-self: end; font: 700 18px/1.2 var(--dba-font-sans); }
+.dba-home .ui-rcard .ui-rt { grid-area: t; align-self: end; font: 700 20px/1.2 var(--dba-font-sans); }
 .dba-home .ui-rcard .ui-rd { grid-area: d; align-self: start; font: 400 13.5px/1.4 var(--dba-font-sans); color: var(--ui-i-muted); }
 .dba-home .ui-intro[data-s="pick"] .ui-rcard { animation: ui-rin .75s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 110ms + 120ms); }
 @keyframes ui-rin { from { opacity: 0; translate: 0 26px; scale: .96; } }
@@ -1058,7 +1064,7 @@ html .dba-home .zen-hero.ui-intro-on[lang="zh"] { font-family: "PingFang SC", "M
   .dba-home .ui-if select { padding-inline-end: 26px; background-position: right 9px center; }
   .dba-home .ui-ishow { padding: 12px; border-radius: 24px; }
   .dba-home .ui-rtab { font-size: 12px; padding: 9px 4px; }
-  .dba-home .ui-rcard { padding: 13px 14px; column-gap: 14px; } .dba-home .ui-rcard > i { width: 44px; height: 44px; }
+  .dba-home .ui-rcard { padding: 13px 14px; column-gap: 14px; } .dba-home .ui-rcard > i { width: 52px; height: 52px; }
   .dba-home .ui-ishow-l { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: -4px; padding: 0 4px; gap: 10px; }
   .dba-home .ui-ishow-l::-webkit-scrollbar { display: none; }
   .dba-home .ui-irow { flex: 0 0 62%; scroll-snap-align: start; padding: 6px; background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
@@ -1177,9 +1183,10 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
   :root[data-theme="light"] .dba-home .ui-intro.has-deck .ui-rcard { background-color: rgba(255, 255, 255, .6); }
   .dba-home .ui-intro.has-deck .ui-lead { display: none; }          /* no "Who are you?" line: the cards say it themselves ("I'm a developer"...) */
   .dba-home .ui-intro.has-deck .ui-rcard { width: auto; min-width: 0; min-height: var(--ui-dh); padding: calc(clamp(12px, 1.8svh, 18px) * max(1, var(--ui-u, 1))) calc(16px * max(1, var(--ui-u, 1))); border-radius: calc(22px * max(1, var(--ui-u, 1))); }
-  .dba-home .ui-intro.has-deck .ui-rcard > i { width: calc(clamp(38px, 4.4svh, 52px) * max(1, var(--ui-u, 1))); }
+  .dba-home .ui-intro.has-deck .ui-rcard > i { width: calc(clamp(54px, 7.2svh, 78px) * max(1, var(--ui-u, 1))); }
+  .dba-home .ui-intro.has-deck .ui-rcard > i svg { width: 50%; height: 50%; stroke-width: 1.9; }
   .dba-home .ui-intro.has-deck .ui-rcard > b { width: calc(34px * max(1, var(--ui-u, 1))); height: calc(34px * max(1, var(--ui-u, 1))); }
-  .dba-home .ui-intro.has-deck .ui-rcard .ui-rt { font-size: calc(clamp(15px, 1.22vw, 20px) * max(1, var(--ui-u, 1))); margin-top: 4px; }
+  .dba-home .ui-intro.has-deck .ui-rcard .ui-rt { font-size: calc(clamp(19px, 1.7vw, 28px) * max(1, var(--ui-u, 1))); margin-top: 6px; }
   .dba-home .ui-intro.has-deck .ui-rcard .ui-rd { font-size: calc(clamp(12px, .86vw, 13.5px) * max(1, var(--ui-u, 1))); line-height: 1.4; min-height: 2.8em; }
   .dba-home .ui-intro.has-deck[data-s="deck"] :is(.ui-roles, .ui-lead) { visibility: hidden; opacity: 0; pointer-events: none; }
   .dba-home .ui-intro.has-deck[data-s="pick"] .ui-rcard { animation: ui-dock-in .95s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 90ms); }
