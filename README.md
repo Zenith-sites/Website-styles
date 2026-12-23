@@ -8,7 +8,7 @@ It must be served over HTTP(S) (ES modules do not run from file://).
 
 ## Before going live
 - **Portal link:** the "Portal login" button points to `#portal`. Replace it with the real portal URL.
-- **Copy:** the three dark panels (Builder, Supplier, Together) are draft text and make claims about the service. They need the owner's approval.
+- **Copy:** the chapter lines and the three dark panels (Connection, Collaboration, Construction) are draft text and make claims about the service. They need the owner's approval.
 
 ## Files
 - `index.html` — page, styles and scene
