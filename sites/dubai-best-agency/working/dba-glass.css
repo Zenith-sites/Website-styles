@@ -908,7 +908,7 @@ html .dba-home .zen-hero.ui-intro-on[lang="zh"] { font-family: "PingFang SC", "M
 @media (hover: hover) { .dba-home .ui-rtab[aria-selected="false"]:hover { background: var(--gl-fill); } }
 .dba-home .ui-rtab[aria-selected="true"] { color: var(--gl-accent-ink); }
 .dba-home .ui-panel { margin-top: clamp(12px, 2.2svh, 18px); max-width: 1100px; animation: ui-pin .6s .08s cubic-bezier(.2, .8, .2, 1) both; transition: opacity .18s, translate .18s; }
-.dba-home .ui-panel[data-p="developer"], .dba-home .ui-panel[data-p="agency"], .dba-home .ui-panel[data-p="seller"] { max-width: var(--ui-col); }
+.dba-home .ui-panel[data-p="developer"], .dba-home .ui-panel[data-p="agency"], .dba-home .ui-panel[data-p="seller"], .dba-home .ui-panel[data-p="buyer"] { max-width: var(--ui-col); }
 @keyframes ui-pin { from { opacity: 0; translate: 0 20px; } }
 .dba-home .ui-panel.is-swap { opacity: 0; translate: var(--sx, 0) 0; }
 .dba-home .ui-panel.is-jump { transition: none; }
@@ -1113,6 +1113,11 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
    Structure: .zen-hero > .ui-deck (.ui-dhd, .ui-dgrid > button.ui-dc x9) + .ui-intro.has-deck (.ui-lead, .ui-roles > .ui-rcard x5 = the dock, .ui-rtabs, .ui-panel, .ui-pclose). Below 921px none of this applies (role cards -> tabs -> panel, as before). */
 .dba-home .ui-deck { display: none; --ui-deck-css: 1; }
 .dba-home .ui-pclose { display: none; }
+/* a role is open: no tab bar (config intro.tabs:false); a Back pill sits where the tabs were and returns to the role cards */
+.dba-home .ui-intro[data-s="role"] .ui-pclose {
+  position: relative; z-index: 4; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px 0 14px; margin-top: clamp(8px, 1.6svh, 20px); border: 0; border-radius: 99px; cursor: pointer;
+  font: 600 14px/1 var(--dba-font-sans); color: var(--gl-text); background: var(--ui-i-solid); box-shadow: var(--gl-rim); animation: ui-fade .5s .25s both;
+}
 .dba-home .ui-rtabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .dba-home .ui-rbadge { position: absolute; top: 12px; inset-inline-end: 60px; padding: 4px 9px; border-radius: 99px; font: 700 10.5px/1 var(--dba-font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gl-accent-ink); background: linear-gradient(180deg, var(--gl-accent), var(--gl-accent-2)); font-style: normal; }
 @media (max-width: 920px) { .dba-home .ui-rbadge { inset-inline-end: 64px; top: 10px; } }
@@ -1181,10 +1186,6 @@ html .dba-home .zen-nav .zenith-portal-name, html .dba-home .zen-nav.ui-menu-on 
   .dba-home .ui-intro.has-deck[data-s="role"] .ui-roles::before { display: none; }
 
   /* a role is open: the panel sits under the title, "All roles" is a pill under the language chip */
-  .dba-home .ui-intro.has-deck[data-s="role"] .ui-pclose {
-    position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border: 0; border-radius: 99px; cursor: pointer; inset-inline-end: var(--ui-px); top: calc(var(--dba-header-h) + clamp(14px, 3svh, 36px) + 50px);
-    font: 600 13px/1 var(--dba-font-sans); color: var(--gl-text); background: var(--ui-i-solid); box-shadow: var(--gl-rim); animation: ui-fade .5s .3s both;
-  }
   .dba-home .ui-pclose svg { width: 18px; height: 18px; }
   [dir="rtl"] .dba-home .ui-pclose svg { scale: -1 1; }
   .dba-home .ui-pclose:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }

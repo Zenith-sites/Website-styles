@@ -1786,7 +1786,7 @@
     hero.classList.add('ui-intro-on'); hero.setAttribute('data-intro', 'wait');
     var box = el('div', 'ui-intro'), lead = el('p', 'ui-lead'), roles = el('div', 'ui-roles'), tabs = el('div', 'ui-rtabs'), panel = el('div', 'ui-panel'), chip = el('button', 'ui-langchip');
     var D = I.deck || null, deckOn = !!D, deckChecked = false, wideMQ = window.matchMedia('(min-width:921px)'), deck = el('section', 'ui-deck'), xbtn = el('button', 'ui-pclose'), dockTimer = 0, dockUp = false, deckIv = 0;   // >= 921px: the real listings fill the hero, the role cards rise from the bottom after a few seconds
-    xbtn.type = 'button';
+    xbtn.type = 'button'; var noTabs = I.tabs === false;      // intro.tabs:false = no tab bar inside a role; a Back button returns to the role cards
     function deckReady() {                              // the deck needs its CSS (option B glass file sets --ui-deck-css); without it keep the plain role cards
       if (deckChecked || !deckOn) return deckOn; deckChecked = true;
       if (getComputedStyle(deck).getPropertyValue('--ui-deck-css').trim() !== '1') { deckOn = false; deck.remove(); box.classList.remove('has-deck'); }
@@ -1795,7 +1795,7 @@
     function useDeck() { return deckReady() && wideMQ.matches; }
     roles.setAttribute('role', 'group'); tabs.setAttribute('role', 'tablist'); panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-live', 'polite'); chip.type = 'button';
     var ind = el('i', 'ui-ind'); ind.setAttribute('aria-hidden', 'true');
-    box.appendChild(lead); box.appendChild(roles); box.appendChild(tabs); box.appendChild(panel); box.appendChild(xbtn); if (deckOn) { box.classList.add('has-deck'); hero.appendChild(deck); } hero.appendChild(box); hero.appendChild(chip);
+    box.appendChild(lead); box.appendChild(roles); box.appendChild(tabs); box.appendChild(xbtn); box.appendChild(panel); if (deckOn) { box.classList.add('has-deck'); hero.appendChild(deck); } hero.appendChild(box); hero.appendChild(chip);
     box.setAttribute('data-s', 'wait'); tabs.hidden = true; panel.hidden = true;
     var mnav = document.querySelector(((cfg.menu || {}).nav) || '.zen-nav nav'), mlang = null;       // phones: the language switch lives in the menu panel (the corner chip is hidden there)
     if (mnav) { mlang = el('button', 'ui-menu-lang'); mlang.type = 'button'; mnav.appendChild(mlang); mlang.addEventListener('click', function () { var sc = document.querySelector('.ui-menu-scrim'); if (sc) sc.click(); openLang(false); }); }
@@ -1973,8 +1973,8 @@
       var cards = roles.querySelectorAll('.ui-rcard'), sel = null, i, rtl = hero.getAttribute('dir') === 'rtl', n = 0;
       for (i = 0; i < cards.length; i++) if (cards[i].getAttribute('data-role') === key) sel = cards[i];
       function show() {                                    // tabs + panel take the place of the cards
-        var from = sel && !useDeck() ? sel.getBoundingClientRect() : null;
-        roles.hidden = true; lead.hidden = true; tabs.hidden = false; panel.hidden = false; setTabs(key); renderPanel(); placeInd(true);
+        var from = sel && !useDeck() && !noTabs ? sel.getBoundingClientRect() : null;
+        roles.hidden = true; lead.hidden = true; tabs.hidden = noTabs; panel.hidden = false; setTabs(key); renderPanel(); placeInd(true);
         if (!reduce.matches && from && tabs.animate) {     // the chosen card melts into the tab bar: it grows from the card's box to the bar's box
           var to = tabs.getBoundingClientRect(), r = getComputedStyle(tabs).borderRadius, cut = Math.max(0, to.width - from.width);
           tabs.animate([{ clipPath: 'inset(0 ' + (rtl ? 0 : cut) + 'px 0 ' + (rtl ? cut : 0) + 'px round 24px)', opacity: .2 }, { clipPath: 'inset(0 round ' + r + ')', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -1982,7 +1982,7 @@
       }
       if (reduce.matches) { show(); return; }
       for (i = 0; i < cards.length; i++) if (cards[i] !== sel) { cards[i].style.setProperty('--o', n++); cards[i].classList.add('is-out'); }
-      if (sel && useDeck()) sel.classList.add('is-sel');
+      if (sel && (useDeck() || noTabs)) sel.classList.add('is-sel');
       else if (sel) { sel.classList.add('is-sel'); var rr = roles.getBoundingClientRect(), sr = sel.getBoundingClientRect(), top = rr.top - sr.top, left = rtl ? rr.right - sr.right : rr.left - sr.left; sel.animate([{ transform: 'none' }, { transform: 'translate(' + left + 'px,' + top + 'px)' }], { duration: 480, delay: 140, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' }); }
       lead.classList.add('is-out'); setTimeout(show, 560);
     }
