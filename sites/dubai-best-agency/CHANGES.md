@@ -836,6 +836,16 @@
 - ریزه‌کاری: فاصلهٔ ۷px دو طرف منو از متن؛ برچسب «Zenith Direct» دیگر دو خطی نمی‌شود.
 **تست:** ۱۴۴۰، ۱۳۶۶×۷۶۸، ۱۰۲۴×۷۶۸، ۳۹۰ (en/fa): جا می‌شود، بدون overflow؛ تغییر منو ← گزارش زنده ← `is-touched`. **صادقانه:** رنگ دقیق حلقه و سرعت پالس سلیقه‌ای است؛ اگر پررنگ بود با `--` در `ui-sw-ring` قابل تنظیم است.
 
+### ۷۶. دور ۵۷: واژه‌های ساده‌تر در جملهٔ سرمایه‌گذاری (فقط متن، ۶ زبان)
+
+**چرا:** «Smaller entry ticket» و «Whole-project partnership» اصطلاح حرفه‌ای‌اند؛ سرمایه‌گذار تازه‌کار با نگاه اول نمی‌فهمد.
+- **جمله:** «I want to invest. I'm looking for **easy payment plans**. My budget is **any amount**.» (قبلاً «My priority is Pay over time and my budget is any budget»).
+- **سه گزینهٔ هدف:** «easy payment plans» (= پیش‌فروش با اقساط بلند) / «a small first investment» (= Pool investment) / «a share in a big project» (= Partnership). **بودجه:** any amount / up to AED 1M / AED 1M – 2.5M / over AED 2.5M.
+- **Buy/Rent:** «any home»، «any price» (به‌جای any type of home / any budget).
+- **گزارش:** «Best fit» → «Top pick»، «N matches on this page» → «N options»، «See all matches» → «See all options»، یادداشت ریسک ساده‌تر: «Returns are estimates, not promises. Read the offer documents before you decide.»
+- عربی/فارسی/روسی/اردو/چینی هم معادل ساده‌تر گرفتند (پیش‌نویس؛ گویش‌ور ببیند). نوار «Your path» همین عبارت‌ها را نشان می‌دهد.
+**نیاز به تأیید حقوقی:** عبارت‌های «easy payment plans» و «a share in a big project» را تیم حقوقی/فروش با واقعیت قرارداد تطبیق دهد.
+
 ## چیزهایی که عمداً دست نزدم (و دلیل)
 
 | مورد | چرا نه | پیشنهاد من |

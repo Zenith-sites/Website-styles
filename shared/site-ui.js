@@ -2154,7 +2154,7 @@
     function flowPanel(key) {
       var F = (I.flows || {})[key] || { kind: 'acts' }, wrap = el('div', 'ui-fl'), out = el('div', 'ui-fo'), sen = el('p', 'ui-sen'), st = F.kind === 'invest' ? { goal: 'plan', bud: '0' } : {}, touched = false;
       function opts(name) {
-        if (F.kind === 'invest') return name === 'goal' ? GOALS.map(function (g) { return { v: g, t: tr('inv.' + g) }; }) : [0, 1, 2, 3].map(function (n) { return { v: String(n), t: n ? tr('inv.b' + n) : tr('o.price') }; });
+        if (F.kind === 'invest') return name === 'goal' ? GOALS.map(function (g) { return { v: g, t: tr('inv.' + g) }; }) : [0, 1, 2, 3].map(function (n) { return { v: String(n), t: tr('inv.b' + n) }; });
         var f = (F.slots || {})[name] && realField(F.slots[name]), o = []; if (!f || !f.options) return [{ v: '', t: tr('o.' + name) }];
         Array.prototype.forEach.call(f.options, function (op, i) { o.push({ v: op.value, t: i === 0 ? tr('o.' + name) : name === 'price' ? 'AED ' + short(num(op.value)) : op.textContent.trim() }); }); return o;
       }
