@@ -2161,7 +2161,7 @@
       function slot(name) {
         var lb = el('label', 'ui-sw'), sl = el('select'), o = opts(name); sl.setAttribute('aria-label', name);
         o.forEach(function (x) { var op = el('option'); op.value = x.v; op.textContent = x.t; sl.appendChild(op); }); if (st[name] != null) sl.value = st[name]; else st[name] = sl.value;
-        sl.addEventListener('change', function () { st[name] = sl.value; touched = true; track('qualifier_answered', { q: name, a: sl.value }); render(); }); lb.appendChild(sl); lb.appendChild(el('i', '', svg('chev'))); return lb;
+        sl.addEventListener('change', function () { st[name] = sl.value; touched = true; flowEl.classList.add('is-touched'); track('qualifier_answered', { q: name, a: sl.value }); render(); }); lb.appendChild(sl); lb.appendChild(el('i', '', svg('chev'))); return lb;
       }
       tr('flow.' + key).split(/(\{\w+\})/).forEach(function (p) { var m = /^\{(\w+)\}$/.exec(p); if (m) sen.appendChild(slot(m[1])); else if (p) sen.appendChild(document.createTextNode(p)); });
       function render() {
@@ -2189,7 +2189,7 @@
       Array.prototype.forEach.call(roles.querySelectorAll('.ui-rcard'), function (c) { var on = c.getAttribute('data-role') === sel; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', String(on)); });
       Array.prototype.forEach.call(roles.querySelectorAll('.ui-grp'), function (g) { g.classList.toggle('has-on', !!(sel && g.querySelector('.ui-rcard.is-on'))); });
       if (sel) roles.setAttribute('data-sel', sel); else roles.removeAttribute('data-sel');
-      flowEl.innerHTML = ''; flowEl.hidden = !sel; if (sel) { flowEl.setAttribute('data-k', sel); flowEl.appendChild(flowPanel(sel)); track('intent_selected', { intent: sel }); }
+      flowEl.innerHTML = ''; flowEl.hidden = !sel; flowEl.classList.remove('is-touched'); if (sel) { flowEl.setAttribute('data-k', sel); flowEl.appendChild(flowPanel(sel)); track('intent_selected', { intent: sel }); }
       if (g0 && !reduce.matches && g0.animate) { var dy = y0 - g0.getBoundingClientRect().top; if (Math.abs(dy) > 2) Array.prototype.forEach.call(roles.querySelectorAll('.ui-grp'), function (g) { g.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' }); }); }      // the panels glide to their new place instead of jumping
     }
     function showBar() {                               // in the Properties title row: what the visitor chose, why the list looks the way it does, one click to change it
