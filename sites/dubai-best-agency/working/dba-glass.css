@@ -1445,3 +1445,81 @@ html .dba-home .zen-hero:not(.ui-intro-on):not(.ui-intro-off) > :not(.dba-city) 
 }
 @media (prefers-reduced-motion: reduce) { .dba-home .ui-ich, .dba-home .ui-rs, .dba-home .ui-trust { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .dba-home .ui-ich, .dba-home .ui-rs, .dba-home .ui-il, .dba-home .ui-ibar { border: 1px solid CanvasText; } }
+
+
+/* ===== 32. R55: inline flow (config intro.inline) =====
+   Short group panels (title + icon cards, no descriptions). A click highlights the card (.is-on, others dim) and opens .ui-flow under both panels: ONE sentence whose blanks are
+   inline selects (.ui-sen > .ui-sw > select), then the live shortlist (.ui-rep: headline + best-fit line + 3 compact cards + actions) or, for developer / agency / seller, 1-3 action pills.
+   Esc / a second click on the card / a click outside folds it. Phones: cards become one row of three per group, the roles box scrolls. */
+.dba-home .ui-intro.has-groups .ui-roles.is-inline { align-content: center; row-gap: calc(var(--ui-gap) * 1.2); }
+.dba-home .ui-roles.is-inline .ui-grp { gap: calc(10px * var(--uu)); padding-block: calc(12px * var(--uu)) calc(14px * var(--uu)); }
+.dba-home .ui-roles.is-inline .ui-gt { font-size: calc(clamp(18px, 1.5vw, 24px) * var(--uu)); }
+.dba-home .ui-intro.has-groups .ui-roles.is-inline .ui-rcard { min-height: calc(clamp(84px, 11svh, 112px) * var(--uu)); grid-template-columns: minmax(0, 1fr); grid-template-areas: "i" "t"; justify-items: center; align-content: center; text-align: center; row-gap: calc(8px * var(--uu)); padding: calc(10px * var(--uu)) calc(8px * var(--uu)); }
+.dba-home .ui-roles.is-inline .ui-rcard .ui-rd, .dba-home .ui-roles.is-inline .ui-rcard > b { display: none; }
+.dba-home .ui-roles.is-inline .ui-rcard .ui-rt { grid-area: t; font-size: calc(clamp(15px, 1.2vw, 18px) * var(--uu)); align-self: center; }
+.dba-home .ui-roles.is-inline .ui-rcard > i { grid-area: i; justify-self: center; width: calc(44px * var(--uu)); height: calc(44px * var(--uu)); }
+.dba-home .ui-roles.is-inline .ui-rbadge { inset-block-start: calc(8px * var(--uu)); inset-inline-end: calc(8px * var(--uu)); top: auto; translate: none; }
+.dba-home .ui-roles.is-inline .ui-rcard { transition: translate .35s cubic-bezier(.2, .8, .2, 1), scale .35s, opacity .35s, box-shadow .35s, background-color .35s; }
+.dba-home .ui-roles.is-inline[data-sel] .ui-rcard:not(.is-on) { opacity: .6; }
+.dba-home .ui-roles.is-inline .ui-rcard.is-on { background-color: rgba(255, 196, 77, .2); box-shadow: var(--gl-rim), 0 0 0 2px var(--gl-accent), 0 10px 34px -10px rgba(255, 190, 70, .55); }
+:root[data-theme="light"] .dba-home .ui-roles.is-inline .ui-rcard.is-on { background-color: rgba(255, 196, 77, .3); }
+.dba-home .ui-roles.is-inline .ui-grp.has-on { box-shadow: var(--gl-rim), 0 0 0 1px var(--gl-accent); }
+.dba-home .ui-flow { grid-column: 1 / -1; position: relative; pointer-events: auto; box-sizing: border-box; padding: calc(clamp(14px, 2svh, 22px) * var(--uu)) calc(clamp(14px, 1.6vw, 26px) * var(--uu)); border-radius: calc(32px * var(--uu)); background-color: rgba(10, 16, 30, .5); box-shadow: var(--gl-rim), inset 0 0 0 1px var(--gl-line); animation: ui-pin .55s cubic-bezier(.2, .8, .2, 1) both; transition: opacity .35s; }
+:root[data-theme="light"] .dba-home .ui-flow { background-color: rgba(255, 255, 255, .62); }
+.dba-home .ui-flow[hidden] { display: none; }
+.dba-home .zen-hero.ui-leaving .ui-flow { opacity: 0; }
+.dba-home .ui-fl { display: grid; gap: calc(14px * var(--uu)); }
+.dba-home .ui-sen { margin: 0; font: 600 calc(clamp(17px, 1.55vw, 24px) * var(--uu))/calc(1.55) var(--dba-font-sans); color: var(--gl-text); text-wrap: pretty; }
+.dba-home .ui-sw { position: relative; display: inline-flex; align-items: center; margin-inline: 4px; vertical-align: baseline; max-width: 100%; }
+.dba-home .ui-sw select { appearance: none; -webkit-appearance: none; max-width: 100%; margin: 0; padding: .12em 2.1em .12em .75em; padding-inline: .75em 2.1em; border: 0; border-radius: 999px; cursor: pointer; font: 700 inherit/1.3 var(--dba-font-sans); font-size: inherit; color: var(--gl-accent-text); background-color: var(--gl-fill); box-shadow: inset 0 0 0 1.5px var(--gl-accent); text-overflow: ellipsis; transition: background-color .25s, box-shadow .25s; }
+.dba-home .ui-sw select option { color: #111; background: #fff; font-weight: 500; }
+.dba-home .ui-sw select:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 3px; }
+@media (hover: hover) { .dba-home .ui-sw select:hover { background-color: rgba(255, 196, 77, .18); } }
+.dba-home .ui-sw > i { position: absolute; inset-inline-end: .7em; top: 50%; translate: 0 -50%; display: grid; pointer-events: none; color: var(--gl-accent-text); }
+.dba-home .ui-sw > i svg { width: .8em; height: .8em; stroke-width: 3; }
+.dba-home .ui-fo { display: grid; gap: calc(10px * var(--uu)); }
+.dba-home .ui-rep { display: grid; gap: calc(10px * var(--uu)); animation: ui-pin .4s both; }
+.dba-home .ui-rh { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font: 400 calc(14px * var(--uu))/1.4 var(--dba-font-sans); color: var(--ui-i-muted); }
+.dba-home .ui-rh b { font-weight: 700; color: var(--gl-text); }
+.dba-home .ui-rh span { color: var(--gl-accent-text); font-weight: 600; }
+.dba-home .ui-fo .ui-rs { grid-template-columns: 34% minmax(0, 1fr); grid-template-rows: none; }
+.dba-home .ui-fo .ui-rsp { aspect-ratio: auto; min-height: calc(96px * var(--uu)); }
+.dba-home .ui-fo .ui-rsx { padding: calc(9px * var(--uu)) calc(12px * var(--uu)); align-content: center; }
+.dba-home .ui-fo .ui-rsx strong { font-size: calc(16px * var(--uu)); }
+.dba-home .ui-fo .ui-rsl { margin-top: 3px; }
+.dba-home .ui-fa-l { display: flex; flex-wrap: wrap; gap: 10px; }
+.dba-home a.ui-fa { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 8px 0 10px; border-radius: 999px; text-decoration: none; color: var(--gl-text); background-color: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); font: 700 calc(15px * var(--uu))/1.2 var(--dba-font-sans); transition: translate .3s, box-shadow .3s; }
+.dba-home a.ui-fa > i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--gl-accent-text); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.dba-home a.ui-fa > i svg { width: 20px; height: 20px; }
+.dba-home a.ui-fa > b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--gl-fill); }
+.dba-home a.ui-fa > b svg { width: 16px; height: 16px; }
+.dba-home [dir="rtl"] a.ui-fa > b svg { scale: -1 1; }
+.dba-home a.ui-fa.is-primary { color: var(--gl-accent-ink); background-color: var(--dba-gold-fill); background-image: var(--gl-spec); box-shadow: none; }
+.dba-home a.ui-fa.is-primary > i, .dba-home a.ui-fa.is-primary > b { color: var(--gl-accent-ink); background: rgba(255, 255, 255, .35); box-shadow: none; }
+@media (hover: hover) { .dba-home a.ui-fa:hover { translate: 0 -3px; box-shadow: inset 0 0 0 1px var(--gl-accent), 0 12px 28px -14px rgba(0, 0, 0, .5); } }
+.dba-home a.ui-fa:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 3px; }
+@media (max-height: 800px) and (min-width: 921px) { .dba-home .ui-intro.has-groups .ui-roles.is-inline[data-sel] .ui-rcard { min-height: calc(68px * var(--uu)); row-gap: 4px; } .dba-home .ui-roles.is-inline[data-sel] .ui-rcard > i { width: 34px; height: 34px; } .dba-home .ui-roles.is-inline[data-sel] .ui-grp { padding-block: 8px 10px; gap: 6px; } .dba-home .ui-intro.has-groups .ui-roles.is-inline { row-gap: 10px; } .dba-home .ui-fo .ui-rsp { min-height: 64px; } .dba-home .ui-fo .ui-rsl { display: none; } .dba-home .ui-flow { padding-block: 12px; } .dba-home .ui-sen { line-height: 1.45; } }
+@media (max-width: 920px) {
+  .dba-home .ui-intro.has-deck .ui-roles.is-inline { align-content: start; gap: 8px; }
+  .dba-home .ui-intro.has-deck .ui-roles.is-inline[data-sel] { overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding-bottom: 96px; scrollbar-width: none; }
+  .dba-home .ui-roles.is-inline .ui-gc { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
+  .dba-home .ui-roles.is-inline .ui-grp { padding: 8px 10px 10px; gap: 6px; }
+  .dba-home .ui-roles.is-inline .ui-gt { font-size: 15px; }
+  .dba-home .ui-intro.has-groups .ui-roles.is-inline .ui-rcard { min-height: 74px; padding: 8px 4px; row-gap: 4px; }
+  .dba-home .ui-roles.is-inline .ui-rcard > i { width: 34px; height: 34px; }
+  .dba-home .ui-roles.is-inline .ui-rcard .ui-rt { font-size: 12.5px; }
+  .dba-home .ui-flow { padding: 12px; border-radius: 22px; }
+  .dba-home .ui-sen { font-size: 15.5px; line-height: 1.8; }
+  .dba-home .ui-sw select { padding-block: .08em; padding-inline: .6em 1.9em; }
+  .dba-home .ui-roles.is-inline .ui-rbadge { inset-block-start: 3px; inset-inline-end: 3px; padding: 1px 6px; font-size: 9px; }
+  .dba-home .ui-intro.has-groups .ui-roles.is-inline[data-sel] .ui-rcard { min-height: 58px; row-gap: 2px; }
+  .dba-home .ui-roles.is-inline[data-sel] .ui-rcard > i { width: 28px; height: 28px; } .dba-home .ui-roles.is-inline[data-sel] .ui-rcard > i svg { width: 17px; height: 17px; }
+  .dba-home .ui-roles.is-inline[data-sel] .ui-grp { padding-block: 6px 8px; gap: 4px; }
+  .dba-home .ui-rh { font-size: 12.5px; }
+  .dba-home .ui-fo .ui-ires { grid-template-columns: minmax(0, 1fr); }
+  .dba-home .ui-fo .ui-rs { grid-template-columns: 34% minmax(0, 1fr); }
+  .dba-home .ui-fo .ui-rsp { min-height: 74px; }
+}
+@media (max-width: 700px) { .dba-home .ui-fo .ui-rs:nth-child(n+3) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dba-home .ui-flow, .dba-home .ui-rep { animation: none !important; } .dba-home .ui-roles.is-inline .ui-rcard { transition: none; } }
+@media (forced-colors: active) { .dba-home .ui-roles.is-inline .ui-rcard.is-on { outline: 3px solid Highlight; } .dba-home .ui-sw select, .dba-home .ui-flow { border: 1px solid CanvasText; } }

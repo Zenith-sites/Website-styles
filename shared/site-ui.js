@@ -1788,6 +1788,7 @@
     hero.classList.add('ui-intro-on'); hero.setAttribute('data-intro', 'wait');
     var box = el('div', 'ui-intro'), lead = el('p', 'ui-lead'), roles = el('div', 'ui-roles'), tabs = el('div', 'ui-rtabs'), panel = el('div', 'ui-panel'), chip = el('button', 'ui-langchip');
     var D = I.deck || null, deckOn = !!D, deckChecked = false, wideMQ = window.matchMedia('(min-width:921px)'), deck = el('section', 'ui-deck'), xbtn = el('button', 'ui-pclose'), dockTimer = 0, dockUp = false, deckIv = 0;   // >= 921px: the real listings fill the hero, the role cards rise from the bottom after a few seconds
+    var sel = null, flowEl = el('section', 'ui-flow');      // inline mode (config intro.inline): a click on a role card highlights it and opens ONE interactive sentence + a live shortlist under the cards, on the same screen
     var V = I.invest || null, LD = I.leads || {}, IK = 'ui-intent', trust = el('ul', 'ui-trust'), ibar = null;      // V = the investor path (config intro.invest): a role whose panel asks two short questions and shows where to start; LD = lead links (advisor, brochure); the visitor's answers are remembered in localStorage (IK)
     var G = I.groups || null, mini = el('div', 'ui-mini'), veil = el('div', 'ui-veil'), miniOn = false, miniTimer = 0, uid = 0;      // G: the role cards come in groups (config intro.groups); mini = the same roles as small chips beside the title once the visitor dismisses the cards
     xbtn.type = 'button'; var noTabs = I.tabs === false;      // intro.tabs:false = no tab bar inside a role; a Back button returns to the role cards
@@ -1807,6 +1808,7 @@
     var mnav = document.querySelector(((cfg.menu || {}).nav) || '.zen-nav nav'), mlang = null;       // phones: the language switch lives in the menu panel (the corner chip is hidden there)
     if (mnav) { mlang = el('button', 'ui-menu-lang'); mlang.type = 'button'; mnav.appendChild(mlang); mlang.addEventListener('click', function () { var sc = document.querySelector('.ui-menu-scrim'); if (sc) sc.click(); openLang(false); }); }
 
+    function inl() { return !!(I.inline && G && deckOn); }
     /* ---- texts / direction ---- */
     function applyLang() {
       var L = langOf(cur) || {}, rtl = L.dir === 'rtl';
@@ -1821,20 +1823,23 @@
       if (useG) G.forEach(function (g) {                 // one glass panel per group (title + its role cards) and, in the mini bar, one block per group
         var sec = el('section', 'ui-grp'), cs = el('div', 'ui-gc'), mg = el('div', 'ui-mg'), mc = el('div', 'ui-mgc'), mt = el('button', 'ui-mgt', '<span>' + esc(tr('group.' + g.key + '.s')) + '</span>' + svg('chev'));
         sec.setAttribute('data-g', g.key); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', tr('group.' + g.key + '.t'));
-        sec.appendChild(el('header', 'ui-gh', '<h3 class="ui-gt">' + esc(tr('group.' + g.key + '.t')) + '</h3><p class="ui-gd">' + esc(tr('group.' + g.key + '.d')) + '</p>')); sec.appendChild(cs); roles.appendChild(sec);
+        sec.appendChild(el('header', 'ui-gh', inl() ? '<h3 class="ui-gt">' + esc(tr('group.' + g.key + '.s')) + '</h3>' : '<h3 class="ui-gt">' + esc(tr('group.' + g.key + '.t')) + '</h3><p class="ui-gd">' + esc(tr('group.' + g.key + '.d')) + '</p>')); sec.appendChild(cs); roles.appendChild(sec);
         mg.setAttribute('data-g', g.key); mt.type = 'button'; mt.setAttribute('aria-label', tr('group.' + g.key + '.t') + ' \u2013 ' + tr('group.more')); mt.addEventListener('click', fromMini); mg.appendChild(mt); mg.appendChild(mc); mini.appendChild(mg);
         gbox[g.key] = cs; gmini[g.key] = mc;
       });
       (I.roles || []).forEach(function (r, i) {
-        var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(tr(r.key + '.t')) + '</span><span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span>' + (r.badge ? '<em class="ui-rbadge">' + esc(tr('new')) + '</em>' : '') + '<b>' + svg('arrow') + '</b>');
-        function act() { if (r.go) goProps(r.go); else pick(r.key); }
+        var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(inl() ? trs(r.key) : tr(r.key + '.t')) + '</span>' + (inl() ? '' : '<span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span>') + (r.badge ? '<em class="ui-rbadge">' + esc(tr('new')) + '</em>' : '') + (inl() ? '' : '<b>' + svg('arrow') + '</b>'));
+        function act() { if (inl()) selectRole(r.key); else if (r.go) goProps(r.go); else pick(r.key); }
+        function actMini() { if (inl()) { fromMini(); setTimeout(function () { selectRole(r.key, true); }, 520); } else act(); }
+        if (inl()) b.setAttribute('aria-pressed', 'false');
         b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', act); (useG && gbox[r.group] || roles).appendChild(b);
-        if (useG && gmini[r.group]) { var mb = el('button', 'ui-mc', '<i>' + svg(r.icon) + '</i><span>' + esc(trs(r.key)) + '</span>' + (r.badge ? '<em class="ui-mdot" title="' + esc(tr('new')) + '"></em>' : '')); mb.type = 'button'; mb.setAttribute('data-role', r.key); mb.setAttribute('aria-label', tr(r.key + '.t')); mb.addEventListener('click', act); gmini[r.group].appendChild(mb); }
+        if (useG && gmini[r.group]) { var mb = el('button', 'ui-mc', '<i>' + svg(r.icon) + '</i><span>' + esc(trs(r.key)) + '</span>' + (r.badge ? '<em class="ui-mdot" title="' + esc(tr('new')) + '"></em>' : '')); mb.type = 'button'; mb.setAttribute('data-role', r.key); mb.setAttribute('aria-label', tr(r.key + '.t')); mb.addEventListener('click', actMini); gmini[r.group].appendChild(mb); }
         var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(trs(r.key)) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
         t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
       });
       if (useG) { Array.prototype.forEach.call(roles.querySelectorAll('.ui-gc'), function (c) { c.style.setProperty('--n', c.children.length); }); Array.prototype.forEach.call(mini.querySelectorAll('.ui-mgc'), function (c) { c.parentNode.style.setProperty('--n', c.children.length); }); }
       mini.setAttribute('aria-label', tr('group.nav'));
+      if (inl()) { roles.classList.add('is-inline'); roles.appendChild(flowEl); flowEl.hidden = true; if (sel) selectRole(sel, true); } else roles.classList.remove('is-inline');
       xbtn.innerHTML = svg('back') + '<span>' + esc(tr('back')) + '</span>'; deck.setAttribute('aria-label', tr('buy.featured')); if (deck.firstChild) deckHead();
       if (role) renderPanel();
       fitTitle(); placeInd(true);
@@ -1869,7 +1874,7 @@
       return anims;
     }
     function toMini() {                                // click on the empty space around the cards: the cards fly up beside the title, the listings come back clear
-      if (miniOn || role || !G || !deckOn || !dockUp) return; miniOn = true; clearTimeout(miniTimer); placeTop();
+      if (miniOn || role || !G || !deckOn || !dockUp) return; if (sel) selectRole(null); miniOn = true; clearTimeout(miniTimer); placeTop();
       hero.classList.remove('ui-veil-on'); hero.classList.add('ui-leaving');
       if (reduce.matches || !flyCards(true)) { hero.classList.remove('ui-leaving', 'ui-ov'); hero.classList.add('ui-mini-on'); return; }
       miniTimer = setTimeout(function () { hero.classList.add('ui-mini-on'); miniTimer = setTimeout(function () { hero.classList.remove('ui-ov', 'ui-leaving'); roles.querySelectorAll('.ui-rcard').forEach(function (c) { c.getAnimations().forEach(function (an) { if (an.__ui) an.cancel(); }); }); }, 460); }, 240);
@@ -1878,7 +1883,7 @@
       if (!miniOn || role) return; miniOn = false; clearTimeout(miniTimer);
       hero.classList.remove('ui-mini-on', 'ui-leaving'); hero.classList.add('ui-ov', 'ui-veil-on'); if (!reduce.matches) flyCards(false);
     }
-    veil.addEventListener('click', toMini);
+    veil.addEventListener('click', toMini); roles.addEventListener('click', function (e) { if (e.target === roles && inl()) toMini(); });      // phones: the roles box scrolls, so its empty area folds the cards too
     function svcClick(a, e) {
       if (a.href.charAt(0) !== '#') return;
       e.preventDefault(); jump(a.href);
@@ -1962,7 +1967,7 @@
       var b = roles.querySelector('.ui-rcard[data-role="' + was + '"]'); if (b) b.focus({ preventScroll: true });
     }
     xbtn.addEventListener('click', closeRole);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.querySelector('dialog[open], .ui-lang')) { if (role) closeRole(); else if (G && dockUp && !miniOn && box.getAttribute('data-s') === 'pick') toMini(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.querySelector('dialog[open], .ui-lang')) { if (role) closeRole(); else if (inl() && sel && dockUp && !miniOn) selectRole(null); else if (G && dockUp && !miniOn && box.getAttribute('data-s') === 'pick') toMini(); } });
     window.addEventListener('resize', function () { setU(); fitTitle(); placeTop(); });
     if (wideMQ.addEventListener) wideMQ.addEventListener('change', function () { if (deckOn && moved) { fillDeck(); placeTop(); buildDeck(); } });
     function placeInd(now) {                          // the gold pill slides under the selected tab
@@ -2049,16 +2054,19 @@
     var GOALS = ['plan', 'pool', 'part'];
     function stageOf(r) { var t = r.stage || ''; return /pool/i.test(t) ? 'pool' : /partner/i.test(t) ? 'part' : /off-?plan/i.test(t) ? 'plan' : 'other'; }
     function budgetOf(i) { var b = (V.budgets || [])[i - 1] || {}; return { min: b.min || 0, max: b.max || 0 }; }
+    function shortlist(out) {                           // three different projects first (the same building twice says little), then fill up with the remaining units
+      var pick3 = [], seenP = {}, rest = [];
+      out.forEach(function (r) { var k = r.project || r.name; if (!seenP[k] && pick3.length < 3) { seenP[k] = 1; pick3.push(r); } else rest.push(r); });
+      while (pick3.length < 3 && rest.length) pick3.push(rest.shift());
+      return pick3;
+    }
     function matches(goal, bi) {
       var rows = readCards(60, '.dba-property'), b = bi ? budgetOf(bi) : { min: 0, max: 0 }, out = [], exact = true;
       function ok(r, relax) { var p = num(r.price); return stageOf(r) === goal && (relax || !bi || ((!b.min || p >= b.min) && (!b.max || p <= b.max))); }
       out = rows.filter(function (r) { return ok(r); });
       if (!out.length) { out = rows.filter(function (r) { return ok(r, true); }); exact = false; }
       out.sort(function (a, c) { return (c.direct ? 1 : 0) - (a.direct ? 1 : 0) || (goal === 'pool' ? num(a.price) - num(c.price) : 0); });
-      var pick3 = [], seenP = {}, rest = [];          // three different projects first (the same building twice says little), then fill up with the remaining units
-      out.forEach(function (r) { var k = r.project || r.name; if (!seenP[k] && pick3.length < 3) { seenP[k] = 1; pick3.push(r); } else rest.push(r); });
-      while (pick3.length < 3 && rest.length) pick3.push(rest.shift());
-      return { rows: pick3, exact: exact, all: out.length };
+      return { rows: shortlist(out), exact: exact, all: out.length, dir: out.filter(function (r) { return r.direct; }).length };
     }
     function applyFilters(goal, bi) {                   // "See all matches": fill the page's real filters (type / off-plan chip / max price), then scroll to the list
       var f, b = bi ? budgetOf(bi) : null, sel, i, best = null;
@@ -2109,6 +2117,80 @@
         });
       }
       start(); return wrap;
+    }
+
+    /* ---- inline flow: one interactive sentence + a live shortlist ("report") under the highlighted card ---- */
+    function short(n) { return n >= 1e6 ? +(n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'K' : String(n); }
+    function bedsOf(r) { var t = r.facts.join(' '); if (/studio/i.test(t)) return 0; var m = /(\d+)\s*beds?\b/i.exec(t); return m ? +m[1] : null; }
+    function matchBuy(st) {
+      var rows = readCards(60, '.dba-property'), p = st.price ? +st.price : 0, out = rows.filter(function (r) {
+        var s = stageOf(r), t = (r.name + ' ' + r.project);
+        if (st.type === 'Partnership') { if (s !== 'part') return false; } else if (st.type && !new RegExp(st.type === 'Apartment' ? 'apartment|studio' : st.type, 'i').test(t)) return false;
+        if (st.beds !== '' && st.beds != null && bedsOf(r) !== +st.beds) return false;
+        return !p || num(r.price) <= p;
+      });
+      out.sort(function (a, c) { return (c.direct ? 1 : 0) - (a.direct ? 1 : 0) || num(a.price) - num(c.price); });
+      return { rows: shortlist(out), exact: true, all: out.length, dir: out.filter(function (r) { return r.direct; }).length };
+    }
+    function applyReal(o) {                            // the sentence -> the page's real filters (purpose, type, bedrooms, max price), then the list
+      var go = function () { var f; [['type', 'Property type'], ['beds', 'Bedrooms'], ['price', 'Max. price']].forEach(function (x) { if (o[x[0]] == null) return; f = realField(x[1]); if (f) setVal(f, o[x[0]]); }); jump((I.search || {}).section || '#properties'); if (G && deckOn && !miniOn) setTimeout(toMini, 900); };
+      if (o.purpose) { var bs = document.querySelectorAll('.dba-market button'), i, re = new RegExp('^' + o.purpose + '$', 'i'); for (i = 0; i < bs.length; i++) if (re.test(bs[i].textContent.trim()) && !bs[i].disabled) { if (bs[i].getAttribute('aria-pressed') !== 'true') bs[i].click(); setTimeout(go, 600); return; } }
+      go();
+    }
+    function resCard(r, from) {
+      var rb = el('button', 'ui-rs', '<span class="ui-rsp"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd">' + svg('ok') + esc(tr('direct')) + '</i>' : '') + '</span><span class="ui-rsx"><strong>' + esc(r.price) + '</strong><span class="ui-rsn">' + esc(r.project || r.name) + '</span><span class="ui-rsa">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span>' + (r.plan ? '<span class="ui-rsl">' + esc(r.plan) + '</span>' : '') + '</span>');
+      rb.type = 'button'; rb.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); rb.addEventListener('click', function () { track('listing_opened', { from: from, stage: stageOf(r) }); openCard(r); }); return rb;
+    }
+    function reportBox(m, key, see, note) {
+      var box = el('div', 'ui-rep'), best = null, i;
+      for (i = 0; i < m.rows.length; i++) if (m.rows[i].direct) { best = m.rows[i]; break; } if (!best) best = m.rows[0];
+      box.appendChild(el('p', 'ui-rh', m.rows.length ? '<b>' + esc(!m.exact ? tr('rep.near') : (m.dir ? tr('rep.h') : tr('rep.h0')).replace('{n}', m.all).replace('{d}', m.dir)) + '</b>' + (best ? '<span>' + esc(tr('rep.best').replace('{name}', best.project || best.name).replace('{price}', best.price) + (best.plan ? ' \u00b7 ' + best.plan : '')) + '</span>' : '') : '<b>' + esc(tr('rep.none')) + '</b>'));
+      if (m.rows.length) { var l = el('div', 'ui-ires'); m.rows.forEach(function (r) { l.appendChild(resCard(r, key)); }); box.appendChild(l); }
+      var row = el('div', 'ui-iact'), all = el('button', 'ui-il is-main ui-iall', svg('search') + '<span>' + esc(tr('inv.all')) + (m.all > 3 ? ' (' + m.all + ')' : '') + '</span>'); all.type = 'button';
+      all.addEventListener('click', function () { track('cta_clicked', { cta: 'see_all', where: key }); see(); }); row.appendChild(all);
+      var ll = leadLinks(key); if (ll) while (ll.firstChild) row.appendChild(ll.firstChild);
+      box.appendChild(row); if (note) box.appendChild(el('p', 'ui-inote ui-risk', esc(tr('inv.note')))); return box;
+    }
+    function flowPanel(key) {
+      var F = (I.flows || {})[key] || { kind: 'acts' }, wrap = el('div', 'ui-fl'), out = el('div', 'ui-fo'), sen = el('p', 'ui-sen'), st = F.kind === 'invest' ? { goal: 'plan', bud: '0' } : {}, touched = false;
+      function opts(name) {
+        if (F.kind === 'invest') return name === 'goal' ? GOALS.map(function (g) { return { v: g, t: tr('inv.' + g) }; }) : [0, 1, 2, 3].map(function (n) { return { v: String(n), t: n ? tr('inv.b' + n) : tr('o.price') }; });
+        var f = (F.slots || {})[name] && realField(F.slots[name]), o = []; if (!f || !f.options) return [{ v: '', t: tr('o.' + name) }];
+        Array.prototype.forEach.call(f.options, function (op, i) { o.push({ v: op.value, t: i === 0 ? tr('o.' + name) : name === 'price' ? 'AED ' + short(num(op.value)) : op.textContent.trim() }); }); return o;
+      }
+      function slot(name) {
+        var lb = el('label', 'ui-sw'), sl = el('select'), o = opts(name); sl.setAttribute('aria-label', name);
+        o.forEach(function (x) { var op = el('option'); op.value = x.v; op.textContent = x.t; sl.appendChild(op); }); if (st[name] != null) sl.value = st[name]; else st[name] = sl.value;
+        sl.addEventListener('change', function () { st[name] = sl.value; touched = true; track('qualifier_answered', { q: name, a: sl.value }); render(); }); lb.appendChild(sl); lb.appendChild(el('i', '', svg('chev'))); return lb;
+      }
+      tr('flow.' + key).split(/(\{\w+\})/).forEach(function (p) { var m = /^\{(\w+)\}$/.exec(p); if (m) sen.appendChild(slot(m[1])); else if (p) sen.appendChild(document.createTextNode(p)); });
+      function render() {
+        out.innerHTML = '';
+        if (F.kind === 'invest' && V) {
+          var bi = +st.bud, m = matches(st.goal, bi || 0); if (touched) intentSet({ i: V.role, g: st.goal, b: bi || 0 });
+          out.appendChild(reportBox(m, 'invest', function () { intentSet({ i: V.role, g: st.goal, b: bi || 0 }); applyFilters(st.goal, bi || 0); if (G && deckOn && !miniOn) setTimeout(toMini, 900); }, true));
+        } else if (F.kind === 'buy') {
+          out.appendChild(reportBox(matchBuy(st), 'buy', function () { applyReal({ purpose: 'Buy', type: st.type, beds: st.beds, price: st.price }); }));
+        } else if (F.kind === 'rent') {
+          var row = el('div', 'ui-iact'), go = el('button', 'ui-il is-main', svg('search') + '<span>' + esc(tr('rent.go')) + '</span>'); go.type = 'button';
+          go.addEventListener('click', function () { track('cta_clicked', { cta: 'rent', where: 'rent' }); applyReal({ purpose: 'Rent', beds: st.beds, price: st.price }); }); row.appendChild(go); out.appendChild(row);
+        } else {
+          var acts = el('div', 'ui-fa-l'); ((I.actions || {})[key] || []).forEach(function (a) {
+            var x = el('a', 'ui-fa' + (a.primary ? ' is-primary' : ''), '<i>' + svg(a.icon || 'arrow') + '</i><span>' + esc(tr((a.ns || key) + '.' + a.key + '.t')) + '</span><b>' + svg('arrow') + '</b>'); x.href = a.href; x.addEventListener('click', function (e) { svcClick(a, e); }); acts.appendChild(x);
+          }); out.appendChild(acts);
+        }
+      }
+      wrap.appendChild(sen); wrap.appendChild(out); render(); return wrap;
+    }
+    function selectRole(key, keep) {
+      if (!inl()) return; if (!keep && key && sel === key) key = null;           // a second click on the same card folds its sentence again
+      var g0 = roles.querySelector('.ui-grp'), y0 = g0 ? g0.getBoundingClientRect().top : 0;
+      sel = key;
+      Array.prototype.forEach.call(roles.querySelectorAll('.ui-rcard'), function (c) { var on = c.getAttribute('data-role') === sel; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', String(on)); });
+      Array.prototype.forEach.call(roles.querySelectorAll('.ui-grp'), function (g) { g.classList.toggle('has-on', !!(sel && g.querySelector('.ui-rcard.is-on'))); });
+      if (sel) roles.setAttribute('data-sel', sel); else roles.removeAttribute('data-sel');
+      flowEl.innerHTML = ''; flowEl.hidden = !sel; if (sel) { flowEl.setAttribute('data-k', sel); flowEl.appendChild(flowPanel(sel)); track('intent_selected', { intent: sel }); }
+      if (g0 && !reduce.matches && g0.animate) { var dy = y0 - g0.getBoundingClientRect().top; if (Math.abs(dy) > 2) Array.prototype.forEach.call(roles.querySelectorAll('.ui-grp'), function (g) { g.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' }); }); }      // the panels glide to their new place instead of jumping
     }
     function showBar() {                               // in the Properties title row: what the visitor chose, why the list looks the way it does, one click to change it
       var it = intentGet(), mk = document.querySelector((I.list || {}).section || '.dba-market');
