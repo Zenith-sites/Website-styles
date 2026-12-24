@@ -1253,7 +1253,7 @@ html .dba-home.dba-home .zen-hero.ui-intro-on .zen-hero-copy, html .dba-home.dba
 .dba-home .zen-hero.ui-veil-on:not([data-ro]) .ui-veil { opacity: 1; visibility: visible; transition: opacity .9s; }
 html.gl-lite .dba-home .ui-veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(6, 10, 22, .8); }
 html.gl-lite[data-theme="light"] .dba-home .ui-veil { background: rgba(255, 255, 255, .85); }
-.dba-home .ui-intro.has-groups .ui-roles { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: calc(var(--ui-gap) * 1.6); align-items: stretch; visibility: hidden; opacity: 0; }
+.dba-home .ui-intro.has-groups .ui-roles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--ui-gap) * 1.6); align-items: stretch; visibility: hidden; opacity: 0; }
 .dba-home .zen-hero.ui-ov .ui-intro.has-groups .ui-roles { visibility: visible; opacity: 1; }
 .dba-home .ui-grp {
   position: relative; pointer-events: auto; display: flex; flex-direction: column; gap: calc(12px * var(--uu)); min-width: 0; box-sizing: border-box; transition: background-color .5s, box-shadow .5s;
@@ -1280,7 +1280,7 @@ html.gl-lite[data-theme="light"] .dba-home .ui-veil { background: rgba(255, 255,
 @media (hover: hover) { .dba-home .ui-mgt:hover { color: var(--gl-accent-text); } }
 .dba-home .ui-mgt:focus-visible, .dba-home .ui-mc:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
 .dba-home .ui-mgc { flex: 1 1 auto; min-height: 0; display: flex; gap: calc(6px * var(--uu)); }
-.dba-home .ui-mc { position: relative; flex: 1 1 0; min-width: calc(88px * var(--uu)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(5px * var(--uu)); padding: calc(4px * var(--uu)) calc(8px * var(--uu)); border: 0; border-radius: calc(15px * var(--uu)); cursor: pointer; color: var(--gl-text); background: rgba(255, 255, 255, .07); font: 600 calc(12.5px * var(--uu))/1.15 var(--dba-font-sans); text-align: center; transition: background .25s, translate .25s; }
+.dba-home .ui-mc { position: relative; flex: 1 1 0; min-width: calc(72px * var(--uu)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(5px * var(--uu)); padding: calc(4px * var(--uu)) calc(8px * var(--uu)); border: 0; border-radius: calc(15px * var(--uu)); cursor: pointer; color: var(--gl-text); background: rgba(255, 255, 255, .07); font: 600 calc(12.5px * var(--uu))/1.15 var(--dba-font-sans); text-align: center; transition: background .25s, translate .25s; }
 :root[data-theme="light"] .dba-home .ui-mc { background: rgba(0, 0, 0, .05); }
 .dba-home .ui-mc i { display: block; line-height: 0; color: var(--gl-accent-text); }
 .dba-home .ui-mc i svg { width: calc(24px * var(--uu)); height: calc(24px * var(--uu)); }
@@ -1372,3 +1372,76 @@ html.gl-lite[data-theme="light"] .dba-home .ui-veil { background: rgba(255, 255,
    Safety: if the script never loads (network, blocked), the animation below flips visibility back after 4 s, so the old hero is shown instead of an empty one. */
 html .dba-home .zen-hero:not(.ui-intro-on):not(.ui-intro-off) > :not(.dba-city) { visibility: hidden; animation: ui-hero-failsafe 0s linear 4s forwards; }
 @keyframes ui-hero-failsafe { to { visibility: visible; } }
+
+
+/* ===== 31. R54: investor path (two questions -> where to start), "Zenith Direct" badge, trust line, remembered intent bar =====
+   Structure: .ui-panel[data-p=investor] > .ui-plead + .ui-inv[data-step=1|2|res] > .ui-iq1 + (.ui-ich-l > .ui-ich x3 | .ui-ires > .ui-rs x3 + .ui-iact + .ui-inote). Intent bar: .ui-ibar above the Properties filters.
+   .ui-trust = three short proof lines in the hero beside the title (desktop only, hidden while the folded role bar sits there). Everything uses the glass tokens; reduced-motion kills the entrance animation. */
+.dba-home .ui-panel[data-p="investor"] { max-width: min(100%, 1040px); }
+.dba-home .ui-inv { display: grid; gap: 14px; }
+.dba-home .ui-iq1 { margin: 0; font: 600 clamp(15px, 1.2vw, 18px)/1.4 var(--dba-font-sans); color: var(--gl-text); }
+.dba-home .ui-iq1 b { display: inline-block; margin-inline-end: 10px; padding: 3px 10px; border-radius: 999px; font: 700 11px/1.4 var(--dba-font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--gl-accent-text); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.dba-home .ui-ich-l { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-gap, 12px); }
+.dba-home .ui-ich { display: grid; align-content: center; gap: 6px; min-height: 92px; padding: 16px 18px; border: 0; border-radius: 22px; text-align: start; cursor: pointer; font: inherit; color: var(--gl-text); background-color: var(--gl-fill); box-shadow: var(--gl-rim), inset 0 0 0 1px var(--gl-line); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); transition: translate .3s cubic-bezier(.2, .9, .2, 1), box-shadow .3s, background-color .3s; animation: ui-pin .5s calc(var(--i, 0) * 70ms) cubic-bezier(.2, .8, .2, 1) both; }
+.dba-home .ui-ict { font: 700 clamp(15px, 1.25vw, 18px)/1.25 var(--dba-font-sans); }
+.dba-home .ui-icd { font: 400 13px/1.4 var(--dba-font-sans); color: var(--ui-i-muted); }
+@media (hover: hover) { .dba-home .ui-ich:hover { translate: 0 -4px; box-shadow: var(--gl-rim-hover, var(--gl-rim)), 0 18px 40px -16px rgba(0, 0, 0, .5), inset 0 0 0 1px var(--gl-accent); } }
+.dba-home .ui-ich:focus-visible, .dba-home .ui-rs:focus-visible, .dba-home .ui-il:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 3px; }
+.dba-home .ui-ires { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-gap, 12px); }
+.dba-home .ui-rs { all: unset; box-sizing: border-box; display: grid; grid-template-rows: auto 1fr; border-radius: 22px; overflow: clip; cursor: pointer; color: var(--gl-text); background-color: var(--gl-fill); box-shadow: var(--gl-rim), inset 0 0 0 1px var(--gl-line); transition: translate .3s cubic-bezier(.2, .9, .2, 1), box-shadow .3s; animation: ui-pin .5s cubic-bezier(.2, .8, .2, 1) both; }
+.dba-home .ui-rs:nth-child(2) { animation-delay: .07s; } .dba-home .ui-rs:nth-child(3) { animation-delay: .14s; }
+@media (hover: hover) { .dba-home .ui-rs:hover { translate: 0 -4px; box-shadow: var(--gl-rim-hover, var(--gl-rim)), 0 18px 40px -16px rgba(0, 0, 0, .5); } }
+.dba-home .ui-rsp { position: relative; display: block; aspect-ratio: 16 / 8.5; overflow: hidden; }
+.dba-home .ui-rsp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dba-home .ui-rsp em { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; padding: 4px 10px; border-radius: 999px; font: 700 11px/1.3 var(--dba-font-sans); font-style: normal; color: #fff; background: rgba(10, 16, 30, .62); }
+.dba-home .ui-rsx { display: grid; gap: 3px; padding: 12px 14px 14px; align-content: start; min-width: 0; }
+.dba-home .ui-rsx strong { font: 700 clamp(16px, 1.3vw, 19px)/1.25 var(--dba-font-sans); color: var(--gl-accent-text); }
+.dba-home .ui-rsn { font: 700 14px/1.3 var(--dba-font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dba-home .ui-rsa { font: 400 12.5px/1.35 var(--dba-font-sans); color: var(--ui-i-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dba-home .ui-rsl { justify-self: start; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font: 600 11.5px/1.4 var(--dba-font-sans); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dba-home .ui-dd { position: absolute; inset-block-end: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 6px; border-radius: 999px; font: 700 10.5px/1.4 var(--dba-font-sans); font-style: normal; letter-spacing: .02em; color: var(--gl-accent-ink); background-color: var(--dba-gold-fill); box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+.dba-home .ui-dd svg { width: 12px; height: 12px; stroke-width: 3; }
+.dba-home .ui-iact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dba-home .ui-ilinks { display: contents; }
+.dba-home .ui-il { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer; font: 600 14px/1 var(--dba-font-sans); color: var(--gl-text); background-color: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); transition: translate .3s, box-shadow .3s; }
+.dba-home .ui-il svg { width: 18px; height: 18px; }
+.dba-home .ui-il.is-main { color: var(--gl-accent-ink); background-color: var(--dba-gold-fill); background-image: var(--gl-spec); box-shadow: none; }
+@media (hover: hover) { .dba-home .ui-il:hover { translate: 0 -2px; box-shadow: inset 0 0 0 1px var(--gl-accent), 0 10px 24px -12px rgba(0, 0, 0, .5); } }
+.dba-home .ui-iredo { margin-inline-start: auto; color: var(--ui-i-muted); background: transparent; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; padding: 0 6px; }
+.dba-home .ui-inote { margin: 0; max-width: 70ch; font: 400 12.5px/1.5 var(--dba-font-sans); color: var(--ui-i-muted); }
+.dba-home .ui-risk { opacity: .85; }
+
+/* trust line beside the title (desktop, only while nothing else sits there) */
+.dba-home .ui-trust { display: none; list-style: none; margin: 0; padding: 0; }
+@media (min-width: 1181px) {
+  .dba-home .zen-hero[data-s-in]:not(.ui-mini-on):not(.ui-mini-low):not([data-ro]) .ui-trust { display: grid; align-content: center; gap: calc(9px * var(--uu)); position: absolute; z-index: 5; top: var(--ui-mt, 90px); height: var(--ui-mh, 120px); inset-inline-end: calc(var(--ui-px) + var(--ui-cw, 110px) + clamp(14px, 1.8vw, 32px)); max-width: 40%; animation: ui-pin .8s .3s cubic-bezier(.2, .8, .2, 1) both; }
+  .dba-home .ui-trust li { display: flex; align-items: center; gap: calc(10px * var(--uu)); font: 600 calc(14px * var(--uu))/1.3 var(--dba-font-sans); color: var(--gl-text); text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+  :root[data-theme="light"] .dba-home .ui-trust li { text-shadow: 0 0 12px rgba(255, 255, 255, .85); }
+  .dba-home .ui-trust li svg { flex: none; width: calc(22px * var(--uu)); height: calc(22px * var(--uu)); padding: calc(4px * var(--uu)); border-radius: 50%; stroke-width: 3; color: var(--gl-accent-ink); background-color: var(--dba-gold-fill); }
+}
+
+/* remembered intent: bar above the Properties filters */
+.dba-home .ui-ibar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 0; margin-inline-start: auto; min-width: 0; max-width: 100%; padding: 5px 6px 5px 16px; border-radius: 999px; color: var(--gl-text); background-color: var(--gl-fill); box-shadow: var(--gl-rim), inset 0 0 0 1px var(--gl-line); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+.dba-home .ui-ibt { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: 400 13px/1.3 var(--dba-font-sans); white-space: nowrap; }
+.dba-home .ui-ibt svg { flex: none; width: 20px; height: 20px; color: var(--gl-accent-text); }
+.dba-home .ui-ibt b { font-weight: 700; }
+.dba-home .ui-ibt span { color: var(--ui-i-muted); overflow: hidden; text-overflow: ellipsis; }
+.dba-home .ui-iba { display: inline-flex; align-items: center; gap: 8px; }
+.dba-home .ui-ibar .ui-il { min-height: 32px; padding: 0 14px; font-size: 12.5px; flex: none; }
+.dba-home .ui-ibar .ui-il svg { width: 16px; height: 16px; }
+.dba-home .zen-nav .zen-portal[data-intent-cta] { background-color: var(--dba-gold-fill); color: var(--gl-accent-ink); }
+
+@media (max-width: 920px) {
+  .dba-home .ui-ich-l, .dba-home .ui-ires { grid-template-columns: minmax(0, 1fr); }
+  .dba-home .ui-ich { min-height: 0; padding: 12px 16px; }
+  .dba-home .ui-icd { font-size: 12.5px; }
+  .dba-home .ui-rs { grid-template-columns: 38% minmax(0, 1fr); grid-template-rows: none; }
+  .dba-home .ui-rsp { aspect-ratio: auto; min-height: 92px; }
+  .dba-home .ui-rsx { padding: 10px 12px; }
+  .dba-home .dba-market > .dba-section-title:has(.ui-ibar) { flex-wrap: wrap; }
+  .dba-home .ui-ibar { flex-basis: 100%; margin-inline-start: 0; }
+  .dba-home .ui-ibt { white-space: normal; }
+  .dba-home .ui-iredo { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dba-home .ui-ich, .dba-home .ui-rs, .dba-home .ui-trust { animation: none !important; transition: none !important; } }
+@media (forced-colors: active) { .dba-home .ui-ich, .dba-home .ui-rs, .dba-home .ui-il, .dba-home .ui-ibar { border: 1px solid CanvasText; } }
