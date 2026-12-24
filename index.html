@@ -35,7 +35,7 @@ main { position: relative; z-index: 2; }
 .intro::before { content: ""; position: absolute; z-index: -1; inset: -40px 0; background: radial-gradient(closest-side, #0000007a, #0000 100%); pointer-events: none; }
 .intro p { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-shadow: 0 1px 12px #000; }
 .intro p span { font-size: clamp(20px, 2.4vw, 32px); line-height: 1.2; letter-spacing: -.01em; }
-.intro p .four { font-size: clamp(28px, 3.6vw, 48px); letter-spacing: .12em; margin-right: -.12em; }
+.intro p .four { letter-spacing: .12em; margin-right: -.12em; }
 .intro ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, auto); gap: 10px; }
 .intro a { display: inline-block; color: #fff; text-decoration: none; min-width: 148px; padding: 10px 18px; font-size: 16px; border: 1px solid #ffffff66; border-radius: 99px; background: #00000059; }
 @media (max-width: 760px) { .intro { gap: 18px; top: min(56svh, 100svh - 250px); } .intro ul { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 340px); } .intro a { display: block; min-width: 0; padding: 11px 8px; } }
@@ -96,7 +96,8 @@ html.has-cur, html.has-cur * { cursor: none !important; }
 .title h2 b, .roll b, .intro a b { font-weight: inherit; color: var(--gold); }
 .btn:hover, .btn:focus-visible, .dock { --gold: #8f6500; }
 .dock .btn:hover, .dock .btn:focus-visible { --gold: #f5c04a; }
-.top .logo b { color: #0a0a0a; text-shadow: 0 0 1px #fff, 0 0 9px #ffffffb3; }   /* the glow keeps the black 4 readable over the dark panels */
+.top .logo b { color: #0a0a0a; text-shadow: none; transition: text-shadow .25s; }
+.top .logo.on-dark b { text-shadow: 0 0 1px #fff, 0 0 9px #ffffffb3; }   /* only while a black panel is behind the logo */
 .logo em { font-style: normal; color: #f5c04a; }
 </style>
 </head>
@@ -295,6 +296,13 @@ now_.onclick = () => open(menu.hidden);
 menu.onclick = () => open(false);
 addEventListener('keydown', ev => { if (ev.key === 'Escape') { open(false); now_.focus(); } });
 const intro = document.querySelector('.intro');
+const logo = document.querySelector('.top .logo'), four = logo.querySelector('b'), panels = [...document.querySelectorAll('.panel')];
+function logoOnDark() {
+  const b = four.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+  const dx = (innerWidth / 2 - x) / (.75 * innerWidth), curve = .08 * innerHeight * Math.sqrt(Math.max(0, 1 - dx * dx));   // the panel's curved edges at this x
+  logo.classList.toggle('on-dark', panels.some(p => { const r = p.getBoundingClientRect(); return y > r.top - curve && y < r.bottom + curve; }));
+}
+addEventListener('scroll', logoOnDark, { passive: true }); addEventListener('resize', logoOnDark); logoOnDark();
 let mx = 0, my = 0, cx = 0, cy = 0, age = reduce ? 9 : 0, turn = 0, blur = 0, view = 0, current = -1, diveS = 0;
 const ptr = new THREE.Vector2(-1, -1), last = new THREE.Vector2(-1, -1);
 addEventListener('pointerleave', () => ptr.set(-1, -1));
