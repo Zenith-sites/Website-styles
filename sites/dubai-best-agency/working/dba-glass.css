@@ -1528,3 +1528,16 @@ html .dba-home .zen-hero:not(.ui-intro-on):not(.ui-intro-off) > :not(.dba-city) 
 @media (max-width: 700px) { .dba-home .ui-fo .ui-rs:nth-child(n+3) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dba-home .ui-flow, .dba-home .ui-rep, .dba-home .ui-sw::after { animation: none !important; } .dba-home .ui-roles.is-inline .ui-rcard { transition: none; } }
 @media (forced-colors: active) { .dba-home .ui-roles.is-inline .ui-rcard.is-on { outline: 3px solid Highlight; } .dba-home .ui-sw select, .dba-home .ui-flow { border: 1px solid CanvasText; } }
+
+/* 33. R58: "Back" before the filter chips of the Properties list. One click returns to the top, where the choices are (site-ui.js listBack()). Ghost glass pill, same height as the chips. */
+.dba-home .ui-lback { display: inline-flex; align-items: center; flex: none; justify-content: center; width: 40px; height: 40px; padding: 0; margin: 0; border: 0; border-radius: 99px; cursor: pointer; font: 600 14px/1 var(--dba-font-sans); letter-spacing: 0; text-transform: none; color: var(--gl-text); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); transition: translate .25s, background-color .25s, box-shadow .25s; }
+.dba-home .ui-lback svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: translate .25s; }
+.dba-home [dir="rtl"] .ui-lback svg, html[dir="rtl"] .dba-home .ui-lback svg { scale: -1 1; }
+@media (hover: hover) { .dba-home .ui-lback:hover { translate: 0 -1px; background: var(--gl-warm, var(--gl-fill)); } .dba-home .ui-lback:hover svg { translate: -2px 0; } .dba-home [dir="rtl"] .ui-lback:hover svg { translate: 2px 0; } }
+.dba-home .ui-lback:active { scale: .96; }
+.dba-home .ui-lback:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
+/* saved copy: the chips sit straight in the toolbar (no wrapper), so keep Back + chips together on the left and the sort/pages on the right */
+.dba-home .dba-toolbar:has(> .ui-lback) { justify-content: flex-start; gap: 8px; }
+.dba-home .dba-toolbar:has(> .ui-lback) > .dba-sort { margin-inline-start: auto; }
+@media (max-width: 920px) { .dba-home .ui-lback { width: 36px; height: 36px; align-self: flex-start; justify-self: start; } }
+@media (prefers-reduced-motion: reduce) { .dba-home .ui-lback, .dba-home .ui-lback svg { transition: none; } }

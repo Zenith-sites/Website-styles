@@ -1761,7 +1761,7 @@
     var copy = hero.querySelector(I.copy || '.zen-hero-copy'), h1 = copy && copy.querySelector('h1'); if (!h1) return;
     var T = I.text || {}, LANGS = I.langs || [], KEY = I.storeKey || 'ui-lang', cur = 'en', role = null, moved = false, phone = window.matchMedia('(max-width:700px)');
     var ICONS = {
-      home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
+      home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', chevl: '<path d="M15 5l-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
       building: '<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M14 9h5a1 1 0 0 1 1 1v11"/><path d="M8 8h2M8 12h2M8 16h2M17 13h0M17 17h0"/><path d="M3 21h18"/>',
       key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8-8M16 7l3 3M14 9l2 2"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
@@ -1813,6 +1813,7 @@
     function applyLang() {
       var L = langOf(cur) || {}, rtl = L.dir === 'rtl';
       if (V) { headerCta(); showBar(); }
+      if (lback) { lback.setAttribute('aria-label', tr('back')); }
       if (V && V.trust) { trust.innerHTML = V.trust.map(function (k) { return '<li>' + svg('ok') + '<span>' + esc(tr(k)) + '</span></li>'; }).join(''); }
       hero.setAttribute('lang', cur); hero.setAttribute('dir', rtl ? 'rtl' : 'ltr'); document.documentElement.setAttribute('data-ui-lang', cur);
       h1.innerHTML = tr('title'); lead.textContent = tr('lead');
@@ -2182,7 +2183,9 @@
       }
       wrap.appendChild(sen); wrap.appendChild(out); render(); return wrap;
     }
+    var lastSel = null;
     function selectRole(key, keep) {
+      if (key) lastSel = key;
       if (!inl()) return; if (!keep && key && sel === key) key = null;           // a second click on the same card folds its sentence again
       var g0 = roles.querySelector('.ui-grp'), y0 = g0 ? g0.getBoundingClientRect().top : 0;
       sel = key;
@@ -2203,6 +2206,21 @@
       ch.addEventListener('click', function () { intentSet(null); track('intent_changed', {}); jump('#home'); setTimeout(function () { if (miniOn) fromMini(); }, 700); });
       acts.appendChild(ch); ibar.appendChild(acts); if (at && at.classList && at.classList.contains('dba-section-title')) at.appendChild(ibar); else if (at && at.after) at.after(ibar); else mk.insertBefore(ibar, mk.firstChild);      // inside the section title row: the market grid fits one screen, an extra row would not
     }
+    var lback = null;
+    function listBack() {                              // a plain "Back" before the filter chips: one click returns to the top where the choices are (with the last role still selected when the cards are on)
+      if (I.listBack === false) return;
+      var mk = document.querySelector((I.list || {}).section || '.dba-market'), ch = mk && mk.querySelector((I.listBackBefore) || '.dba-chips'), ac = ch && ch.parentNode; if (!ac) return;
+      if (lback && lback.nextSibling === ch) return;
+      if (!lback) {
+        lback = el('button', 'ui-lback', svg('chevl')); lback.type = 'button'; lback.setAttribute('aria-label', tr('back'));
+        lback.addEventListener('click', function () {
+          track('list_back', {}); jump('#home');
+          if (G && deckOn) setTimeout(function () { if (miniOn) fromMini(); if (lastSel && inl()) setTimeout(function () { selectRole(lastSel, true); }, 600); }, 700);
+        });
+      }
+      ac.insertBefore(lback, ch);
+    }
+    (function () { var n = 0, iv = setInterval(function () { var mk = document.querySelector((I.list || {}).section || '.dba-market'); if (mk) { clearInterval(iv); listBack(); var q = 0; new MutationObserver(function () { if (q) return; q = requestAnimationFrame(function () { q = 0; listBack(); }); }).observe(mk, { childList: true, subtree: true }); } else if (++n > 60) clearInterval(iv); }, 300); })();
     function headerCta() {                             // a returning investor sees "Talk to an advisor" in the header instead of the portal button (members keep the portal link in the menu/footer)
       var a = document.querySelector((V && V.headerCta) || '.zen-nav .zen-portal'), it = intentGet(); if (!a || !V || !LD.advisor) return;
       var tn = null, n; for (n = a.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { tn = n; break; } if (!tn) return;
