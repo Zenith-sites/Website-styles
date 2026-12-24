@@ -91,3 +91,25 @@
     if (!raf) raf = requestAnimationFrame(step);
   }, { passive: true });
 })();
+
+/* Theme sync with the site's own switch (round 59). The site sets html[data-sandbox-theme="day|night"] before hydration and its CSS paints the sections from it,
+   but the kit's header button only changed html[data-theme]. After a click in the live site the header turned light while the sections stayed dark (dark text on dark cards).
+   Now every theme change mirrors to data-sandbox-theme and to the site's own preference key, so the page, the inner pages and the next visit agree. No-op when the site has no such attribute (saved copy). */
+(function () {
+  var R = document.documentElement, KEY = 'dba-sandbox-appearance';
+  function sync() {
+    if (!R.hasAttribute('data-sandbox-theme')) return;
+    var want = R.getAttribute('data-theme') === 'dark' ? 'night' : 'day';
+    if (R.getAttribute('data-sandbox-theme') !== want) R.setAttribute('data-sandbox-theme', want);
+  }
+  new MutationObserver(sync).observe(R, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('gl:theme', function (e) {
+    sync();
+    try {
+      if (!R.hasAttribute('data-sandbox-theme')) return;
+      if (e.detail && e.detail.pref === 'auto') localStorage.removeItem(KEY);      // "auto" = follow the device, as the site's own script does when nothing is saved
+      else localStorage.setItem(KEY, R.getAttribute('data-theme') === 'dark' ? 'night' : 'day');
+    } catch (err) { }
+  });
+  sync();
+})();

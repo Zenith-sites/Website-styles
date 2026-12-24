@@ -1471,10 +1471,11 @@ html .dba-home .zen-hero:not(.ui-intro-on):not(.ui-intro-off) > :not(.dba-city) 
 .dba-home .ui-fl { display: grid; gap: calc(14px * var(--uu)); }
 .dba-home .ui-sen { margin: 0; font: 600 calc(clamp(17px, 1.55vw, 24px) * var(--uu))/calc(1.55) var(--dba-font-sans); color: var(--gl-text); text-wrap: pretty; }
 .dba-home .ui-sw { position: relative; display: inline-flex; align-items: center; margin-inline: 7px; vertical-align: baseline; max-width: 100%; }
-.dba-home .ui-flow .ui-sw select { appearance: none; -webkit-appearance: none; max-width: 100%; height: auto; min-height: 0; margin: 0; padding-block: .1em .12em; padding-inline: .7em 2.5em; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--dba-font-sans); font-weight: 700; font-size: 1em; line-height: 1.35; letter-spacing: inherit; color: var(--gl-accent-ink); background-color: var(--dba-gold-fill); background-image: var(--gl-spec); box-shadow: 0 6px 18px -8px rgba(255, 190, 70, .8), inset 0 0 0 1px rgba(255, 255, 255, .35); text-overflow: ellipsis; transition: translate .25s, box-shadow .25s; }
+/* html:root = extra specificity: the live site paints every <select> in night mode from html[data-sandbox-theme=night] :is(.dba-home ...) select (specificity 0,3,2), which turned the gold pills dark */
+html:root .dba-home .ui-flow .ui-sw select { appearance: none; -webkit-appearance: none; max-width: 100%; height: auto; min-height: 0; margin: 0; padding-block: .1em .12em; padding-inline: .7em 2.5em; border: 0; border-radius: 999px; cursor: pointer; font-family: var(--dba-font-sans); font-weight: 700; font-size: 1em; line-height: 1.35; letter-spacing: inherit; color: var(--gl-accent-ink); background-color: var(--dba-gold-fill); background-image: var(--gl-spec); box-shadow: 0 6px 18px -8px rgba(255, 190, 70, .8), inset 0 0 0 1px rgba(255, 255, 255, .35); text-overflow: ellipsis; transition: translate .25s, box-shadow .25s; }
 .dba-home .ui-flow .ui-sw select option { color: #111; background: #fff; font-weight: 500; font-size: 16px; }
 .dba-home .ui-sw select:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 3px; }
-@media (hover: hover) { .dba-home .ui-flow .ui-sw select:hover { translate: 0 -2px; box-shadow: 0 10px 22px -8px rgba(255, 190, 70, .95), inset 0 0 0 1px rgba(255, 255, 255, .55); } }
+@media (hover: hover) { html:root .dba-home .ui-flow .ui-sw select:hover { translate: 0 -2px; box-shadow: 0 10px 22px -8px rgba(255, 190, 70, .95), inset 0 0 0 1px rgba(255, 255, 255, .55); } }
 .dba-home .ui-sw > i { position: absolute; inset-inline-end: .28em; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; pointer-events: none; color: var(--gl-accent-ink); background: rgba(255, 255, 255, .5); }
 .dba-home .ui-sw > i svg { width: .85em; height: .85em; stroke-width: 3.2; }
 /* "this is changeable": a soft gold ring pulses out of each blank (3 times, staggered) until the visitor touches any of them */
@@ -1541,3 +1542,12 @@ html .dba-home .zen-hero:not(.ui-intro-on):not(.ui-intro-off) > :not(.dba-city) 
 .dba-home .dba-toolbar:has(> .ui-lback) > .dba-sort { margin-inline-start: auto; }
 @media (max-width: 920px) { .dba-home .ui-lback { width: 36px; height: 36px; align-self: flex-start; justify-self: start; } }
 @media (prefers-reduced-motion: reduce) { .dba-home .ui-lback, .dba-home .ui-lback svg { transition: none; } }
+
+/* 34. R59: the site's own "Location" field (<label class="dba-hero-area">, added by the site code next to the sentence) becomes part of the sentence:
+   same font as the words around it, same gold pill select, "·" separator like the other labelled blanks, wraps with the sentence instead of sitting small on its own line. */
+.dba-home .ui-flow .ui-sen .dba-hero-area { display: inline-flex; flex-direction: row; align-items: baseline; flex-wrap: nowrap; gap: .4em; margin-inline: 0; max-inline-size: 100%; font: inherit; letter-spacing: inherit; text-transform: none; color: inherit; vertical-align: baseline; }
+.dba-home .ui-flow .ui-sen .dba-hero-area::before { content: "\00B7"; margin-inline-end: .1em; }
+.dba-home .ui-flow .ui-sen .dba-hero-area > span:first-child { font: inherit; letter-spacing: inherit; text-transform: none; color: inherit; }
+.dba-home .ui-flow .ui-sen .dba-hero-area > .ui-sw { display: inline-flex; margin: 0; min-inline-size: 0; font: inherit; }
+.dba-home .ui-flow .ui-sen .dba-hero-area select { min-block-size: 0; max-inline-size: min(15em, 100%); font: inherit; font-weight: 700; padding-block: .1em .12em; padding-inline: .7em 2.5em; }
+@media (max-width: 920px) { .dba-home .ui-flow .ui-sen .dba-hero-area { display: inline-flex; width: auto; margin-block-start: 0; } .dba-home .ui-flow .ui-sen .dba-hero-area select { min-block-size: 0; max-inline-size: min(11em, 100%); } }
