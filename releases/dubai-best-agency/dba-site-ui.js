@@ -739,7 +739,7 @@
       var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(function (n) { return !isNaN(n); }), gap = parseFloat(cs.columnGap) || 0, h = c.clientHeight;
       var P = build(); opened = true; busy = true; anims = []; faded = [];
       openPin = rec ? rec.btn : null; view = rec ? 'one' : 'all';
-      var column = (tracks.length === 2 || tracks.length === 3) && window.innerWidth > 700, item = rec ? rec.item : null;   // 2 columns: map takes the right one; 3 columns (large screens): map takes the right TWO
+      var column = (tracks.length === 2 || tracks.length === 3) && window.innerWidth > 700 && !document.documentElement.hasAttribute('data-ui-merged'), item = rec ? rec.item : null;   // 2 columns: map takes the right one; 3 columns (large screens): map takes the right TWO
       mode = column ? 'column' : 'sheet';
       if (column) {
         layer.appendChild(P); P.classList.remove('sheet');
@@ -1780,7 +1780,8 @@
       key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8-8M16 7l3 3M14 9l2 2"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/>',
-      chevd: '<path d="m6 9 6 6 6-6"/>', sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+      sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.2.6 3.5 2.5 3.5 5.6"/>',
+      chevd: '<path d="m6 9 6 6 6-6"/>', bed: '<path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 15h18M7 9V6h4v3"/>', wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13V8H6.5A2.5 2.5 0 0 1 4 7.5z"/><path d="M16 13.5h.1"/>', home2: '<path d="M3 20h18M5 20V9l7-5 7 5v11M10 20v-5h4v5"/>', sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
       chart: '<path d="M4 4v16h16"/><path d="m7.5 15 3.5-4 3 3 5-6.5"/><path d="M16 7.5h3.5V11"/>', chat: '<path d="M20.5 12a8 8 0 0 1-11.6 7.1L4 20.3l1.3-4.5A8 8 0 1 1 20.5 12Z"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', chev: '<path d="m6 9 6 6 6-6"/>', pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>', door: '<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>', doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'
     };
     function svg(n) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
@@ -1957,26 +1958,108 @@
       var old = deck.querySelector('.ui-dhd'); if (old) old.replaceWith(h); else deck.insertBefore(h, deck.firstChild);
       deckSearch(true); return h;
     }
-    function deckSearch(force) {                            // the Properties-page search panel, nothing applied: its button says how many listings the portal has; it drives the page's real filters like the role panels do
+    function deckSearch(force) {                            // the Properties-page search panel; in the merged list it applies live and is kept in sync with the real filters instead of being rebuilt
       var S = I.search || {}, old = deck.querySelector('.ui-dsearch'), grid = deck.querySelector('.ui-dgrid');
+      if (old && merged && !old.classList.contains('is-wait') && !force) { syncSearch(old); toolsBuild(); return; }
       if (!force && old && !old.classList.contains('is-wait') && old.getAttribute('data-n') === total()) return;
       if (old && old.contains(document.activeElement)) return;                          // never replace a form while the visitor is typing in it
-      var f = searchForm('', { fields: S.heroFields, quick: false, cls: 'ui-dsearch' });
+      var f = searchForm('', { fields: S.heroFields, quick: false, cls: 'ui-dsearch', live: merged });
       if (old) old.replaceWith(f); else deck.insertBefore(f, grid || null);
+      if (merged && !f.classList.contains('is-wait')) { var b = f.querySelector('.ui-imore'); if (b) b.addEventListener('click', function () { mfToggle(); }); toolsBuild(); }
+    }
+    function syncSearch(f) {                                // real filter values -> the strip (never touches the field being typed in), the button says how many properties there are
+      var S = I.search || {}, FL = S.heroFields || [], n = total();
+      FL.forEach(function (fd, i) { var r = realField(fd.from), v = f.elements[i]; if (r && v && document.activeElement !== v && v.value !== r.value) v.value = r.value; });
+      var sp = f.querySelector('.ui-igo span'); if (sp && f.getAttribute('data-n') !== n) { sp.textContent = n ? tr('buy.go').replace('{n}', n) : tr('buy.go0'); f.setAttribute('data-n', n); }
+    }
+    /* ---- tools under the strip: status chips, active filters (removable), count, sort, map; "Filters" opens the rest (importance ranking ...) ---- */
+    var toolsEl = null, mfEl = null, mfScrim = null, mfOpen = false, toolsT = 0, toolsSig = '';
+    function toolsSoon() { clearTimeout(toolsT); toolsT = setTimeout(function () { toolsSync(); }, 260); }
+    function rankEls() { return Array.prototype.slice.call(document.querySelectorAll(((I.search || {}).rank) || '.dba-rank-filters select')); }
+    function chipEls() { return Array.prototype.slice.call(document.querySelectorAll(((I.search || {}).chips) || '.dba-chips button')); }
+    function sortEl() { return document.querySelector(((I.search || {}).sort) || '.dba-sort select'); }
+    function optText(r) { if (r.tagName !== 'SELECT') return r.value; var o = r.options[r.selectedIndex]; return o ? o.textContent.trim() : r.value; }
+    function allFields() {                                  // every real filter the panel mirrors: [{ el, label, strip }]
+      var S = I.search || {}, out = [];
+      (S.heroFields || []).forEach(function (fd) { var r = realField(fd.from); if (r) out.push({ el: r, label: tr(fd.key), strip: true }); });
+      rankEls().forEach(function (r, i) { var l = r.closest('label'), nm = l && l.querySelector('.dba-rank-name'); out.push({ el: r, label: tr('rl.' + i) !== 'rl.' + i ? tr('rl.' + i) : (nm ? nm.textContent.trim() : 'Rank'), rank: true }); });
+      return out;
+    }
+    function actives() { return allFields().filter(function (f) { return f.el.value !== '' && f.el.value != null; }); }
+    function clearAll() { allFields().forEach(function (f) { if (f.el.value !== '') setVal(f.el, ''); }); var cs = chipEls(); if (cs[0] && cs[0].getAttribute('aria-pressed') !== 'true') cs[0].click(); toolsSoon(); setTimeout(function () { var f = deck.querySelector('.ui-dsearch'); if (f) syncSearch(f); mfFill(); }, 300); }
+    function toolsBuild() {
+      if (!merged) return; var f = deck.querySelector('.ui-dsearch'); if (!f || f.classList.contains('is-wait')) return;
+      if (!toolsEl) {
+        toolsEl = el('div', 'ui-dtb'); toolsEl.innerHTML = '<div class="ui-dst" role="group"></div><div class="ui-dac" aria-live="polite"></div><div class="ui-dtr"><span class="ui-dcnt"></span><label class="ui-dsort"><span class="sr-only"></span><select></select></label><button type="button" class="ui-dmap">' + svg('globe') + '<span></span></button></div>';
+        toolsEl.querySelector('.ui-dmap').addEventListener('click', function () { var b = document.querySelector('.ui-mapbtn'); if (b) b.click(); });
+        toolsEl.querySelector('.ui-dsort select').addEventListener('change', function (e) { var r = sortEl(); if (r) setVal(r, e.target.value); toolsSoon(); });
+        toolsEl.querySelector('.ui-dac').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-all')) { clearAll(); return; } var fl = allFields()[+b.getAttribute('data-i')]; if (fl) { setVal(fl.el, ''); var sf = deck.querySelector('.ui-dsearch'); if (sf) syncSearch(sf); toolsSoon(); } });
+        toolsEl.querySelector('.ui-dst').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; var cs = chipEls(), c = cs[+b.getAttribute('data-i')]; if (c) { c.click(); toolsSoon(); } });
+      }
+      if (toolsEl.previousElementSibling !== f) f.insertAdjacentElement('afterend', toolsEl);
+      toolsSync();
+    }
+    function toolsSync() {
+      if (!toolsEl || !merged) return;
+      var cs = chipEls(), st = toolsEl.querySelector('.ui-dst'), sig0 = cs.map(function (c, i) { return i + ':' + c.getAttribute('aria-pressed') + ':' + c.textContent; }).join('|');
+      if (st.getAttribute('data-sig') !== sig0) { st.setAttribute('data-sig', sig0); st.innerHTML = cs.map(function (c, i) { var t = tr('st.' + i); return '<button type="button" data-i="' + i + '" aria-pressed="' + (c.getAttribute('aria-pressed') === 'true') + '">' + esc(t !== 'st.' + i ? t : c.textContent.trim()) + '</button>'; }).join(''); }
+      var ac = actives(), n = total(), box = toolsEl.querySelector('.ui-dac'), sig = ac.map(function (f) { return f.label + '=' + optText(f.el); }).join('|');
+      if (box.getAttribute('data-sig') !== sig) { box.setAttribute('data-sig', sig); var all = allFields(); box.innerHTML = ac.map(function (f) { var ix = all.indexOf(f); return '<button type="button" data-i="' + ix + '" aria-label="' + esc(tr('mf.remove').replace('{f}', f.label)) + '"><b>' + esc(f.label) + '</b>' + esc(optText(f.el)) + svg('x') + '</button>'; }).join('') + (ac.length > 1 ? '<button type="button" class="ui-dclr" data-all="1">' + esc(tr('mf.clear')) + '</button>' : ''); }
+      toolsEl.querySelector('.ui-dcnt').textContent = n ? tr('tb.count').replace('{n}', n) : '';
+      var sr = sortEl(), ss = toolsEl.querySelector('.ui-dsort select'), lab = toolsEl.querySelector('.ui-dsort .sr-only');
+      if (sr && ss) { var sg = Array.prototype.map.call(sr.options, function (o) { return o.value + o.textContent; }).join('|'); if (ss.getAttribute('data-sig') !== sg) { ss.setAttribute('data-sig', sg); ss.innerHTML = Array.prototype.map.call(sr.options, function (o) { var t = tr('sort.' + o.value); return '<option value="' + esc(o.value) + '">' + esc(t !== 'sort.' + o.value ? t : o.textContent) + '</option>'; }).join(''); } ss.value = sr.value; lab.textContent = tr('f.sort'); } else toolsEl.querySelector('.ui-dsort').hidden = true;
+      var mb = toolsEl.querySelector('.ui-dmap'); mb.querySelector('span').textContent = tr('tb.map'); mb.hidden = !document.querySelector('.ui-mapbtn');
+      var f = deck.querySelector('.ui-dsearch'), badge = f && f.querySelector('.ui-imc'); if (badge) { var k = ac.filter(function (x) { return x.rank; }).length; badge.hidden = !k; badge.textContent = k || ''; }
+    }
+    function mfFill() {                                     // the "Filters" panel: the importance ranking (and, on phones, the strip's other fields), values read from the real filters now
+      if (!mfEl) return; var body = mfEl.querySelector('.ui-mfb'), all = allFields(); body.innerHTML = '';
+      var ph = el('div', 'ui-mfs ui-mf-ph', '<h4>' + esc(tr('mf.prop')) + '</h4>'), rk = el('div', 'ui-mfs', '<h4>' + esc(tr('mf.rank')) + '</h4>'), grid = el('div', 'ui-mfg');
+      function fieldBox(fl) {
+        var lb = el('label', 'ui-mff', '<span>' + esc(fl.label) + '</span>'), se = document.createElement('select'), real = fl.el;
+        if (real.tagName === 'SELECT') { Array.prototype.forEach.call(real.options, function (o) { var op = document.createElement('option'); op.value = o.value; var t = tr('rk.' + (fl.rank ? (o.value || 'any') : 'x')); op.textContent = fl.rank && t !== 'rk.' + (o.value || 'any') ? t : o.textContent; se.appendChild(op); }); se.value = real.value; }
+        else { se = document.createElement('input'); se.type = 'search'; se.value = real.value; se.placeholder = tr('f.loc.ph'); }
+        se.addEventListener(se.tagName === 'SELECT' ? 'change' : 'input', function () { setVal(real, se.value); var sf = deck.querySelector('.ui-dsearch'); if (sf) syncSearch(sf); toolsSoon(); mfCount(); });
+        lb.appendChild(se); return lb;
+      }
+      all.forEach(function (fl) { if (fl.rank) grid.appendChild(fieldBox(fl)); else ph.appendChild(fieldBox(fl)); });
+      body.appendChild(ph); rk.appendChild(grid); var gl = document.querySelector('a.dba-guide-link'); if (gl) { var a = gl.cloneNode(true); a.removeAttribute('class'); a.className = 'dba-guide-link ui-mfguide'; a.textContent = tr('mf.how'); rk.appendChild(a); }
+      if (all.some(function (fl) { return fl.rank; })) body.appendChild(rk); mfCount();
+    }
+    function mfCount() { if (!mfEl) return; var n = total(); mfEl.querySelector('.ui-mfshow span').textContent = n ? tr('mf.show').replace('{n}', n) : tr('mf.show0'); }
+    function mfToggle(force) {
+      var f = deck.querySelector('.ui-dsearch'); if (!f) return; var open = force != null ? force : !mfOpen;
+      if (open && !mfEl) {
+        mfEl = el('div', 'ui-mf'); mfEl.setAttribute('role', 'dialog'); mfEl.setAttribute('aria-label', tr('mf.title')); mfEl.hidden = true; mfEl.setAttribute('data-glide', 'off');
+        mfEl.innerHTML = '<header><h3>' + esc(tr('mf.title')) + '</h3><button type="button" class="ui-mfx" aria-label="' + esc(tr('close') !== 'close' ? tr('close') : 'Close') + '">' + svg('x') + '</button></header><div class="ui-mfb"></div><footer><button type="button" class="ui-mfclr">' + esc(tr('mf.clear')) + '</button><button type="button" class="ui-mfshow"><span></span></button></footer>';
+        mfEl.querySelector('.ui-mfx').addEventListener('click', function () { mfToggle(false); }); mfEl.querySelector('.ui-mfshow').addEventListener('click', function () { mfToggle(false); jump('#properties'); });
+        mfEl.querySelector('.ui-mfclr').addEventListener('click', function () { clearAll(); });
+        mfScrim = el('div', 'ui-mfscrim'); mfScrim.hidden = true; mfScrim.addEventListener('click', function () { mfToggle(false); });
+        deck.appendChild(mfScrim); deck.appendChild(mfEl);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mfOpen) { mfToggle(false); var b = deck.querySelector('.ui-imore'); if (b) b.focus(); } });
+        document.addEventListener('pointerdown', function (e) { if (mfOpen && !mfEl.contains(e.target) && !(e.target.closest && e.target.closest('.ui-imore'))) mfToggle(false); }, true);
+      }
+      if (!mfEl) return;
+      var host = window.innerWidth <= 700 ? (document.querySelector(cfg.root || 'body') || document.body) : deck;        // phones: a real bottom sheet above everything (the deck is its own stacking context)
+      if (open && mfEl.parentNode !== host) { host.appendChild(mfScrim); host.appendChild(mfEl); }
+      mfOpen = open; f.querySelector('.ui-imore').setAttribute('aria-expanded', String(open));
+      if (open) { mfFill(); mfEl.style.setProperty('--ui-mf-top', (f.offsetTop + f.offsetHeight + 10) + 'px'); mfEl.hidden = false; mfScrim.hidden = false; void mfEl.offsetWidth; mfEl.classList.add('is-open'); mfScrim.classList.add('is-open'); document.documentElement.classList.toggle('ui-mf-lock', window.innerWidth <= 700); var fe = mfEl.querySelector('select,input'); if (fe && window.innerWidth > 700) setTimeout(function () { fe.focus({ preventScroll: true }); }, 60); }
+      else { mfEl.classList.remove('is-open'); mfScrim.classList.remove('is-open'); document.documentElement.classList.remove('ui-mf-lock'); setTimeout(function () { if (!mfOpen) { mfEl.hidden = true; mfScrim.hidden = true; } }, 260); }
     }
     /* ---- one list: the hero deck is THE property list (config intro.deck.merge, default on). The page's own Properties section stays in the DOM (the site's React keeps filters, paging and the details dialog alive)
        but is collapsed; the deck mirrors it page by page, "Load more" fetches the next page through the real pager and the hero grows with the list. ---- */
     var merged = false, pageRows = [], visible = 0, lastTotal = null, moreBusy = false, listMO = null, moT = 0, footSig = '';
     function pageNo() { var c = document.querySelector('.dba-pages-bottom [aria-current="page"], .dba-pages [aria-current="page"]'), n = c ? parseInt(c.textContent, 10) : 1; return n > 0 ? n : 1; }
     function pagerBtn(re) { var bs = document.querySelectorAll((I.list || {}).pager || '.dba-pages button'), i, t; for (i = 0; i < bs.length; i++) { t = bs[i].getAttribute('aria-label') || bs[i].textContent; if (re.test(t) && !bs[i].disabled) return bs[i]; } return null; }
+    function tileOn() { return merged && D.card !== 'row' && wideMQ.matches; }      // >= 921px: photo-on-top tiles (config intro.deck.card: 'row' = the older horizontal cards)
+    function firstN() { return tileOn() ? (D.tileFirst || 6) : deckMax(); }
     function totalN() { return parseInt(String(total() || '0').replace(/,/g, ''), 10) || 0; }
     function readPage() { return readCards(60, null, false, (I.list || {}).item || '.dba-property'); }
     function allRows() { var seen = {}, out = []; pageRows.forEach(function (pg, pi) { if (pg) pg.forEach(function (r) { if (seen[r.key]) return; seen[r.key] = 1; r.page = pi + 1; out.push(r); }); }); return out; }
     function syncPages() {                               // true when the real list has cards; resets the accumulated pages when the real list was refiltered / re-sorted (page 1 changed)
       var rows = readPage(); if (!rows.length) return false;
       var p = pageNo(), t = total(), f = pageRows[0];
-      if (p === 1 && f && (f[0].key !== rows[0].key || f.length !== rows.length || t !== lastTotal)) { pageRows = []; visible = deckMax(); var g = deck.querySelector('.ui-dgrid'); if (g) g.innerHTML = ''; }
-      pageRows[p - 1] = rows; lastTotal = t; if (!visible) visible = deckMax(); return true;
+      if (p === 1 && f && (f[0].key !== rows[0].key || f.length !== rows.length || t !== lastTotal)) { pageRows = []; visible = firstN(); var g = deck.querySelector('.ui-dgrid'); if (g) g.innerHTML = ''; }
+      pageRows[p - 1] = rows; lastTotal = t; if (!visible) visible = firstN(); return true;
     }
     function hasNext() { return allRows().length < totalN() || (!totalN() && !!pagerBtn(/next/i)); }
     function goRealPage(n, cb) {                         // clicks the real pager until page n is shown and its cards are rendered
@@ -1995,7 +2078,7 @@
     }
     function loadMore() {
       if (moreBusy) return; var g = deck.querySelector('.ui-dgrid'); if (!g) return;
-      if (!hero.classList.contains('ui-grow')) { var c = g.firstElementChild; if (c) hero.style.setProperty('--ui-row-h', Math.round(c.getBoundingClientRect().height) + 'px'); }
+      if (!hero.classList.contains('ui-grow') && !tileOn()) { var c = g.firstElementChild; if (c) hero.style.setProperty('--ui-row-h', Math.round(c.getBoundingClientRect().height) + 'px'); }
       visible += wideMQ.matches ? 9 : 6; track('load_more', { shown: visible }); fetchUntil();
     }
     function openRow(r) {                                // a card of an earlier page: bring that page back in the real list, then open it there
@@ -2007,7 +2090,7 @@
       var n = g.children.length, tn = totalN(), more = (tn ? n < tn : !!pagerBtn(/next/i)), sig = [n, tn, more, moreBusy].join('|'); if (f && footSig === sig) return;
       if (f && f.contains(document.activeElement) && !moreBusy && sig.split('|')[2] === footSig.split('|')[2]) { footSig = sig; }
       footSig = sig; if (!f) { f = el('div', 'ui-dfoot'); deck.appendChild(f); }
-      if (!more && n <= deckMax()) { f.hidden = true; return; } f.hidden = false;
+      if (!more && n <= firstN()) { f.hidden = true; return; } f.hidden = false;
       var pct = tn ? Math.max(4, Math.min(100, Math.round(n / tn * 100))) : 100;
       f.innerHTML = '<span class="ui-dcount">' + esc(tr('deck.shown').replace('{a}', n).replace('{n}', tn || n)) + '</span><span class="ui-dbar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>'
         + (more ? '<button type="button" class="ui-dmore' + (moreBusy ? ' is-busy' : '') + '"' + (moreBusy ? ' aria-busy="true"' : '') + '><span>' + esc(tr('deck.more')) + '</span>' + svg('chevd') + '</button>' : '<span class="ui-dend">' + esc(tr('deck.end').replace('{n}', tn || n)) + '</span>');
@@ -2019,15 +2102,21 @@
       Array.prototype.forEach.call(document.querySelectorAll('.ui-dots a[href="#' + mk.id + '"]'), function (a) { var li = a.closest('li'); if (li) li.setAttribute('data-ui-removed', ''); });
       if (window.MutationObserver) { listMO = new MutationObserver(function () { clearTimeout(moT); moT = setTimeout(function () { if (deckReady()) buildDeck(); }, 140); }); listMO.observe(mk, { childList: true, subtree: true }); }
       if (window.ResizeObserver) new ResizeObserver(function () { growFit(); }).observe(deck);
+      if (window.MutationObserver) { var gf = 0; new MutationObserver(function () { cancelAnimationFrame(gf); gf = requestAnimationFrame(function () { growFit(); setTimeout(growFit, 700); }); }).observe(hero, { attributes: true, attributeFilter: ['class'] }); }   // the deck's top moves when the role cards fold into the mini bar
+      window.addEventListener('resize', function () { growFit(); });
       document.addEventListener('click', function (e) {          // every link to the old list (header, footer, hero buttons) now lands on the hero list
         var l = e.target.closest && e.target.closest('a[href$="#' + mk.id + '"]'); if (!l || deck.contains(l) || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault(); toList();
       });
     }
     function growFit() {                                 // the hero is as tall as its list (one screen until "Load more")
-      var grow = merged && visible > deckMax() && deck.querySelector('.ui-dgrid') && deck.querySelector('.ui-dgrid').children.length > deckMax();
+      var gg = deck.querySelector('.ui-dgrid'), grow = merged && !!gg;                                  // the list always sizes the hero now (tools row + tiles are content-high)
+      deck.setAttribute('data-card', tileOn() ? 'tile' : 'row');
       hero.classList.toggle('ui-grow', !!grow);
-      if (grow) { var pb = parseFloat(getComputedStyle(hero).getPropertyValue('--ui-pb')) || 24; hero.style.minHeight = Math.ceil(deck.offsetTop + deck.scrollHeight + pb) + 'px'; } else hero.style.removeProperty('min-height');
+      if (grow) {
+        var pr = hero.__uiPb || (hero.__uiPb = document.createElement('i')); pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:0;height:var(--ui-pb,24px)'; if (!pr.parentNode) hero.appendChild(pr);
+        var pb = pr.offsetHeight || 24; hero.style.minHeight = Math.ceil(deck.offsetTop + deck.scrollHeight + pb) + 'px';
+      } else hero.style.removeProperty('min-height');
     }
     function deckEmpty(g) {                              // the real list found nothing: say so in the deck, with a way back
       var mk = document.querySelector((I.list || {}).section || '.dba-market'); if (!merged || !mk || !mk.querySelector('.dba-empty')) return false;
@@ -2051,7 +2140,7 @@
         var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd">' + svg('ok') + esc(tr('direct')) + '</i>' : '') + '</span>'
           + '<span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>'
           + '<span class="ui-dwd"><span class="ui-dmeta"><span class="ui-dloc">' + svg('pin') + '<span>' + esc(r.area) + '</span></span><span class="ui-dprj">' + esc(r.project) + '</span></span><strong class="ui-dname">' + esc(r.name) + '</strong><span class="ui-dprice">' + esc(r.price) + '</span>'
-          + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan">' + esc(r.plan) + '</span>' : '') + '</span>');
+          + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '">' + esc(r.plan) + '</span>' : '') + (r.by && !r.direct ? '<span class="ui-dby">' + esc(r.by) + '</span>' : '') + '</span>');
         b.type = 'button'; b.style.setProperty('--i', merged ? i % 9 : i); b.setAttribute('data-k', r.key); b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); b.addEventListener('click', function (e) { e.stopPropagation(); setTimeout(function () { if (merged) openRow(r); else openCard(r); }, 0); }); g.appendChild(b);      // opened after the click finished: the site closes its dialog on an outside click that is still bubbling
       }
       for (i = g.children.length; i < rows.length; i++) add(rows[i], i);
@@ -2109,16 +2198,25 @@
       var h = '';
       FL.forEach(function (fd, i) {
         var r = real[i], id = 'ui-is-' + fid + '-' + i;
-        h += '<label class="ui-if' + (r.tagName === 'INPUT' ? ' ui-it' : '') + '" for="' + id + '"><span>' + esc(tr(fd.key)) + '</span>';
+        h += '<label class="ui-if' + (r.tagName === 'INPUT' ? ' ui-it' : '') + '" for="' + id + '">' + (o.live && fd.icon ? '<i class="ui-ifi" aria-hidden="true">' + svg(fd.icon) + '</i>' : '') + '<span>' + esc(tr(fd.key)) + '</span>';
         if (r.tagName === 'SELECT') { h += '<select id="' + id + '">'; Array.prototype.forEach.call(r.options, function (o) { h += '<option value="' + esc(o.value) + '"' + (o.value === r.value ? ' selected' : '') + '>' + esc(o.textContent) + '</option>'; }); h += '</select>'; }
         else h += '<input id="' + id + '" type="search" autocomplete="off" placeholder="' + esc(tr(fd.key + '.ph')) + '" value="' + esc(r.value || '') + '">';
         h += '</label>';
       });
       var n = total(); f.setAttribute('data-n', n);
+      if (o.live) h += '<button type="button" class="ui-imore" aria-haspopup="dialog" aria-expanded="false">' + svg('sliders') + '<span>' + esc(tr('f.more')) + '</span><em class="ui-imc" hidden></em></button>';
       h += '<button type="submit" class="ui-igo">' + svg('search') + '<span>' + esc(ns === 'rent' ? tr('rent.go') : (n ? tr('buy.go').replace('{n}', n) : tr('buy.go0'))) + '</span></button>';
       if (o.quick !== false) h += '<div class="ui-iq"><span>' + esc(tr('buy.popular')) + '</span>' + (S.quick || []).map(function (q, i) { return '<button type="button" data-q="' + i + '">' + esc(tr(q.key)) + '</button>'; }).join('') + '</div>';
       f.innerHTML = h;
       f.addEventListener('submit', function (e) { e.preventDefault(); FL.forEach(function (fd, i) { var v = f.elements[i]; if (real[i] && v) setVal(real[i], v.value); }); jump(S.section || '#properties'); });
+      if (o.live) {                                      // the hero search applies as you go: selects at once, the text field after a short pause (Enter / the button apply and scroll to the top of the list)
+        var lt = 0;
+        FL.forEach(function (fd, i) {
+          var v = f.elements[i]; if (!v || !real[i]) return;
+          if (v.tagName === 'SELECT') v.addEventListener('change', function () { setVal(real[i], v.value); toolsSoon(); });
+          else v.addEventListener('input', function () { clearTimeout(lt); lt = setTimeout(function () { setVal(real[i], v.value); toolsSoon(); }, 450); });
+        });
+      }
       f.addEventListener('click', function (e) {
         var b = e.target instanceof Element ? e.target.closest('button[data-q]') : null; if (!b) return;
         var q = S.quick[+b.getAttribute('data-q')], btns = document.querySelectorAll('.dba-chips button'), k;
