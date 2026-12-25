@@ -1557,3 +1557,23 @@ html:root .dba-home .ui-flow .ui-sw select { appearance: none; -webkit-appearanc
 .dba-home .ui-flow .ui-sen .ui-lw { display: inline; white-space: nowrap; }   /* "· Location [select]" wraps as one unit */
 .dba-home .ui-flow .ui-sen .ui-lw .ui-sw select { max-inline-size: min(15em, 100%); text-overflow: ellipsis; }
 html[data-ui-location="off"] .dba-home .dba-hero-area, html[data-ui-location="off"] .dba-home .dba-hero-area-results { display: none !important; }
+
+/* 36. R61: the sentence is ONE LINE on desktop and tablet. It is a row of units ("Label [select]", .ui-seg) separated by "·" (.ui-dot). site-ui.js fitSen() shrinks the font
+   (never below 13px) until the row fits; if even that is not enough the units wrap as a tidy grid (.is-wrap); on phones every unit gets its own full-width row. No orphan "· Location" on a second line. */
+.dba-home .ui-flow .ui-fl .ui-sen { display: flex; flex-wrap: nowrap; align-items: center; gap: .35em .75em; white-space: nowrap; text-wrap: nowrap; }
+.dba-home .ui-flow .ui-sen .ui-seg { display: inline-flex; align-items: center; flex: 0 0 auto; gap: .45em; min-inline-size: 0; }
+.dba-home .ui-flow .ui-sen .ui-seg .ui-sw { min-inline-size: 0; margin: 0; }
+.dba-home .ui-flow .ui-sen .ui-seg .ui-sw select { max-inline-size: 100%; text-overflow: ellipsis; field-sizing: content; }
+.dba-home .ui-flow .ui-sen .ui-dot { flex: none; font-style: normal; opacity: .55; }
+.dba-home .ui-flow .ui-sen .dba-hero-area { flex: 0 0 auto; }
+.dba-home .ui-flow .ui-sen.is-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr)); gap: .55em 1.2em; white-space: normal; }
+.dba-home .ui-flow .ui-sen.is-wrap .ui-dot, .dba-home .ui-flow .ui-sen.is-wrap .dba-hero-area::before { display: none; }
+.dba-home .ui-flow .ui-sen.is-wrap .ui-seg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5em; }
+.dba-home .ui-flow .ui-sen.is-wrap .ui-seg .ui-sw { display: flex; }
+.dba-home .ui-flow .ui-sen.is-wrap .ui-seg .ui-sw select { inline-size: 100%; field-sizing: fixed; }
+.dba-home .ui-flow .ui-sen.is-wrap .dba-hero-area { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; max-inline-size: none; }
+.dba-home .ui-flow .ui-sen.is-wrap .dba-hero-area > .ui-sw { display: flex; }
+.dba-home .ui-flow .ui-sen.is-wrap .dba-hero-area select { inline-size: 100%; max-inline-size: none; field-sizing: fixed; }
+@media (max-width: 700px) { .dba-home .ui-flow .ui-sen.is-wrap { grid-template-columns: minmax(0, 1fr); font-size: 15.5px; line-height: 1.4; } }
+.dba-home .ui-flow .ui-fl { grid-template-columns: minmax(0, 1fr); }
+.dba-home .ui-flow .ui-fl > .ui-sen { min-inline-size: 0; inline-size: 100%; max-inline-size: 100%; }

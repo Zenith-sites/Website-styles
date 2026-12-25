@@ -2174,16 +2174,20 @@
       function slot(name) {
         var lb = el('label', 'ui-sw'), sl = el('select'), o = opts(name); sl.setAttribute('aria-label', name);
         o.forEach(function (x) { var op = el('option'); op.value = x.v; op.textContent = x.t; sl.appendChild(op); }); if (st[name] != null) sl.value = st[name]; else st[name] = sl.value;
-        sl.addEventListener('change', function () { st[name] = sl.value; touched = true; flowEl.classList.add('is-touched'); track('qualifier_answered', { q: name, a: sl.value }); render(); }); lb.appendChild(sl); lb.appendChild(el('i', '', svg('chev'))); return lb;
+        sl.addEventListener('change', function () { st[name] = sl.value; touched = true; flowEl.classList.add('is-touched'); track('qualifier_answered', { q: name, a: sl.value }); render(); fitSoon(); }); lb.appendChild(sl); lb.appendChild(el('i', '', svg('chev'))); return lb;
       }
+      var cur = el('span', 'ui-seg');                                  // a sentence is a row of units "Label [select]" separated by "·": a unit never breaks in the middle
+      function flush() { if (!cur.firstChild) return; if (sen.lastChild) { var d = el('i', 'ui-dot'); d.textContent = '\u00b7'; d.setAttribute('aria-hidden', 'true'); sen.appendChild(d); } sen.appendChild(cur); cur = el('span', 'ui-seg'); }
       tr('flow.' + key).split(/(\{\w+\})/).forEach(function (p) {
         var m = /^\{(\w+)\}$/.exec(p);
-        if (m && m[1] === 'loc') {                                    // optional trailing blank: " · Location [Any area]"; nothing at all when the config switches it off or there are no areas
+        if (m && m[1] === 'loc') {                                    // optional last unit "Location [Any area]": nothing at all when the config switches it off or there are no areas
           if (!locOn() || locAreas().length < 2) return;
-          var w = el('span', 'ui-lw'); w.appendChild(document.createTextNode(' \u00b7 ' + tr('loc.l') + ' ')); w.appendChild(slot('loc')); sen.appendChild(w); return;
+          flush(); cur.classList.add('ui-lw'); cur.appendChild(document.createTextNode(tr('loc.l'))); cur.appendChild(slot('loc')); flush(); return;
         }
-        if (m) sen.appendChild(slot(m[1])); else if (p) sen.appendChild(document.createTextNode(p));
+        if (m) { cur.appendChild(slot(m[1])); return; }
+        p.split(/\s*\u00b7\s*/).forEach(function (t, k) { if (k) flush(); t = t.trim(); if (t) cur.appendChild(document.createTextNode(t)); });
       });
+      flush();
       function render() {
         out.innerHTML = '';
         if (F.kind === 'invest' && V) {
@@ -2202,6 +2206,20 @@
       }
       if (sen.firstChild) wrap.appendChild(sen); wrap.appendChild(out); render(); return wrap;
     }
+    /* One line on desktop and tablet: the sentence shrinks (never below ~13px) until every unit fits its row; only when even that is not enough it wraps as tidy units (.is-wrap), on phones as one unit per row. */
+    var fitRaf = 0, fitRO = null;
+    function fitSen() {
+      var s = flowEl.querySelector('.ui-sen'); if (!s || flowEl.hidden || !s.clientWidth) return;
+      s.classList.remove('is-wrap'); s.style.removeProperty('font-size');
+      var base = parseFloat(getComputedStyle(s).fontSize) || 17, fs = base, MIN = 13, k = 0;
+      if (window.innerWidth <= 700) { s.classList.add('is-wrap'); return; }
+      while (s.scrollWidth > s.clientWidth + 1 && k++ < 6 && fs > MIN) { fs = Math.max(MIN, fs * s.clientWidth / s.scrollWidth * 0.99); s.style.fontSize = fs.toFixed(2) + 'px'; }
+      if (s.scrollWidth > s.clientWidth + 1) { s.style.removeProperty('font-size'); s.classList.add('is-wrap'); }
+    }
+    function fitSoon() { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(function () { fitRaf = requestAnimationFrame(fitSen); }); }
+    window.addEventListener('resize', fitSoon);
+    if (window.ResizeObserver) { fitRO = new ResizeObserver(fitSoon); fitRO.observe(flowEl); }
+    if (window.MutationObserver) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].target.closest && ms[i].target.closest('.ui-sen') && ms[i].type === 'childList') { fitSoon(); return; } }).observe(flowEl, { childList: true, subtree: true });      // the site's own Location field joins the sentence after it was built
     var lastSel = null;
     function selectRole(key, keep) {
       if (key) lastSel = key;
@@ -2211,7 +2229,7 @@
       Array.prototype.forEach.call(roles.querySelectorAll('.ui-rcard'), function (c) { var on = c.getAttribute('data-role') === sel; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', String(on)); });
       Array.prototype.forEach.call(roles.querySelectorAll('.ui-grp'), function (g) { g.classList.toggle('has-on', !!(sel && g.querySelector('.ui-rcard.is-on'))); });
       if (sel) roles.setAttribute('data-sel', sel); else roles.removeAttribute('data-sel');
-      flowEl.innerHTML = ''; flowEl.hidden = !sel; flowEl.classList.remove('is-touched'); if (sel) { flowEl.setAttribute('data-k', sel); flowEl.appendChild(flowPanel(sel)); track('intent_selected', { intent: sel }); }
+      flowEl.innerHTML = ''; flowEl.hidden = !sel; flowEl.classList.remove('is-touched'); if (sel) { flowEl.setAttribute('data-k', sel); flowEl.appendChild(flowPanel(sel)); track('intent_selected', { intent: sel }); fitSoon(); }
       if (g0 && !reduce.matches && g0.animate) { var dy = y0 - g0.getBoundingClientRect().top; if (Math.abs(dy) > 2) Array.prototype.forEach.call(roles.querySelectorAll('.ui-grp'), function (g) { g.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' }); }); }      // the panels glide to their new place instead of jumping
     }
     function showBar() {                               // in the Properties title row: what the visitor chose, why the list looks the way it does, one click to change it
