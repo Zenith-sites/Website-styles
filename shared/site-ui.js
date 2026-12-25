@@ -210,8 +210,20 @@
 
   /* ---------- sections, ids, dots, scroll-spy ---------- */
   var secs = [], dots = null, links = [];
+  function removeSections() {                      // config `remove: ['#partner-offers', ...]`: sections the page does not show (hidden by CSS, markup untouched, React keeps working); their header links go too and they leave the dots / scroll-spy
+    var R = cfg.remove; if (!R || !R.length) return;
+    if (!document.querySelector('style[data-ui-removed]')) { var st = document.createElement('style'); st.setAttribute('data-ui-removed', ''); st.textContent = '[data-ui-removed]{display:none!important}'; document.head.appendChild(st); }
+    R.forEach(function (sel) {
+      var els; try { els = document.querySelectorAll(sel); } catch (e) { return; }
+      Array.prototype.forEach.call(els, function (e) {
+        e.setAttribute('data-ui-removed', ''); e.setAttribute('aria-hidden', 'true');
+        if (e.id) Array.prototype.forEach.call(document.querySelectorAll('a[href$="#' + e.id + '"]'), function (l) { if (!e.contains(l)) l.setAttribute('data-ui-removed', ''); });
+      });
+    });
+  }
   function init() {
-    secs = Array.prototype.slice.call(document.querySelectorAll(SECTIONS));
+    removeSections();
+    secs = Array.prototype.slice.call(document.querySelectorAll(SECTIONS)).filter(function (e) { return !e.hasAttribute('data-ui-removed'); });
     if (!secs.length) return;
     secs.forEach(function (s, i) {
       var label = LABELS[i];
@@ -1361,7 +1373,8 @@
       grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
       tag: '<path d="M3.5 12.2V4.6a1.1 1.1 0 0 1 1.1-1.1h7.6l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/>',
       users: '<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.4-3.3 2.8-5.2 6-5.2s5.6 1.9 6 5.2"/><path d="M16 5.6a3.2 3.2 0 0 1 0 5.8M18 14.6c1.8.7 2.8 2.3 3 4.4"/>',
-      info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.4M12 7.7v.1"/>'
+      info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.4M12 7.7v.1"/>',
+      door: '<path d="M6.5 20.5V5.4A1.4 1.4 0 0 1 7.9 4h8.2a1.4 1.4 0 0 1 1.4 1.4v15.1"/><path d="M4 20.5h16"/><path d="M14.2 12.3v.1"/>'
     };
     function hdrH() { var h = document.querySelector(T.header || '.zen-nav'); return h ? h.getBoundingClientRect().height + 16 : 72; }
     function reduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -1399,8 +1412,9 @@
       if (active) return; root = document.querySelector(cfg.root || 'body') || document.body;
       bar = document.createElement('nav'); bar.className = 'ui-tabbar'; bar.setAttribute('aria-label', T.label || 'Quick navigation');
       T.items.forEach(function (it) {
-        var id = String(it.href || '').replace(/^#/, ''); if (id !== 'home' && !document.getElementById(id)) return;
+        var ext = it.href && String(it.href).charAt(0) !== '#', id = String(it.href || '').replace(/^#/, ''); if (!ext && id !== 'home' && (!document.getElementById(id) || document.getElementById(id).hasAttribute('data-ui-removed'))) return;      // an href without # is a plain link to another page (no scroll-spy)
         var a = document.createElement('a'); a.href = it.href; a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[it.icon] || P.grid) + '</svg><span>' + it.label + '</span>';
+        if (ext) { bar.appendChild(a); return; }
         a.addEventListener('click', function (e) { e.preventDefault(); go(id); });
         bar.appendChild(a); links.push({ id: id, a: a });
       });
@@ -1766,6 +1780,7 @@
       key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8-8M16 7l3 3M14 9l2 2"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/>',
+      chevd: '<path d="m6 9 6 6 6-6"/>', sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
       chart: '<path d="M4 4v16h16"/><path d="m7.5 15 3.5-4 3 3 5-6.5"/><path d="M16 7.5h3.5V11"/>', chat: '<path d="M20.5 12a8 8 0 0 1-11.6 7.1L4 20.3l1.3-4.5A8 8 0 1 1 20.5 12Z"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', chev: '<path d="m6 9 6 6 6-6"/>', pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>', door: '<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>', doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'
     };
     function svg(n) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
@@ -1774,7 +1789,14 @@
     function trs(k) { var s = tr(k + '.s'); return s === k + '.s' ? tr(k + '.t') : s; }          // short label (tabs); falls back to the card title
     function tr(k) { var d = T[cur]; return d && d[k] != null ? d[k] : ((T.en || {})[k] != null ? T.en[k] : k); }
     function langOf(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === c) return LANGS[i]; return null; }
-    function jump(sel) { var t = document.querySelector(sel || '#properties'); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }
+    function toList() {                                // the list lives in the hero now (merged): close any role panel, fold the cards into the bar, show the top of the hero
+      if (role) closeRole(); if (sel) selectRole(null); if (G && deckOn && dockUp && !miniOn) toMini();
+      window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
+    function jump(sel) {
+      if (merged && (!sel || sel === '#properties' || sel === (I.list || {}).section)) { toList(); return; }
+      var t = document.querySelector(sel || '#properties'); if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+    }
     function realField(from) {
       var S = I.search || {}, ls = document.querySelectorAll((S.scope || 'body') + ' label'), i, t;      // wide on purpose: on phones the filters feature moves some labels into its own sheet
       for (i = 0; i < ls.length; i++) { if (ls[i].closest('.ui-intro, .ui-deck')) continue; t = ls[i].querySelector('span'); if (t && t.textContent.trim().toLowerCase().indexOf(from.toLowerCase()) === 0) return ls[i].querySelector('select,input'); }
@@ -1912,8 +1934,8 @@
     function intentSet(v) { try { if (v) localStorage.setItem(IK, JSON.stringify(v)); else localStorage.removeItem(IK); } catch (e) { } if (v) document.documentElement.setAttribute('data-intent', v.i); else document.documentElement.removeAttribute('data-intent'); headerCta(); showBar(); }
     function num(t) { var m = /([\d][\d,]*(?:\.\d+)?)/.exec(String(t).replace(/\s/g, '')); return m ? parseFloat(m[1].replace(/,/g, '')) : 0; }
     function isDirect(by) { return !!(V && V.direct && by && by.toLowerCase().indexOf(String(V.direct).toLowerCase()) >= 0); }
-    function readCards(max, more, first) {                     // the page's own listing cards (photo, stage, price, project, area); `showcase.card` may be a getter (the site swaps buy / rent featured sets); `more` = a second selector appended after it (de-duplicated)
-      var C = I.showcase || {}, sels = [C.card || '.dba-property'], rows = [], seen = {}, s, cards, i, c, im, r, k;
+    function readCards(max, more, first, only) {                     // the page's own listing cards (photo, stage, price, project, area); `showcase.card` may be a getter (the site swaps buy / rent featured sets); `more` = a second selector appended after it (de-duplicated)
+      var C = I.showcase || {}, sels = [only || C.card || '.dba-property'], rows = [], seen = {}, s, cards, i, c, im, r, k;
       if (more) { if (first) sels.unshift(more); else sels.push(more); }
       function tx(root, sel) { var e = sel && root.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
       for (s = 0; s < sels.length && rows.length < max; s++) {
@@ -1942,24 +1964,102 @@
       var f = searchForm('', { fields: S.heroFields, quick: false, cls: 'ui-dsearch' });
       if (old) old.replaceWith(f); else deck.insertBefore(f, grid || null);
     }
+    /* ---- one list: the hero deck is THE property list (config intro.deck.merge, default on). The page's own Properties section stays in the DOM (the site's React keeps filters, paging and the details dialog alive)
+       but is collapsed; the deck mirrors it page by page, "Load more" fetches the next page through the real pager and the hero grows with the list. ---- */
+    var merged = false, pageRows = [], visible = 0, lastTotal = null, moreBusy = false, listMO = null, moT = 0, footSig = '';
+    function pageNo() { var c = document.querySelector('.dba-pages-bottom [aria-current="page"], .dba-pages [aria-current="page"]'), n = c ? parseInt(c.textContent, 10) : 1; return n > 0 ? n : 1; }
+    function pagerBtn(re) { var bs = document.querySelectorAll((I.list || {}).pager || '.dba-pages button'), i, t; for (i = 0; i < bs.length; i++) { t = bs[i].getAttribute('aria-label') || bs[i].textContent; if (re.test(t) && !bs[i].disabled) return bs[i]; } return null; }
+    function totalN() { return parseInt(String(total() || '0').replace(/,/g, ''), 10) || 0; }
+    function readPage() { return readCards(60, null, false, (I.list || {}).item || '.dba-property'); }
+    function allRows() { var seen = {}, out = []; pageRows.forEach(function (pg, pi) { if (pg) pg.forEach(function (r) { if (seen[r.key]) return; seen[r.key] = 1; r.page = pi + 1; out.push(r); }); }); return out; }
+    function syncPages() {                               // true when the real list has cards; resets the accumulated pages when the real list was refiltered / re-sorted (page 1 changed)
+      var rows = readPage(); if (!rows.length) return false;
+      var p = pageNo(), t = total(), f = pageRows[0];
+      if (p === 1 && f && (f[0].key !== rows[0].key || f.length !== rows.length || t !== lastTotal)) { pageRows = []; visible = deckMax(); var g = deck.querySelector('.ui-dgrid'); if (g) g.innerHTML = ''; }
+      pageRows[p - 1] = rows; lastTotal = t; if (!visible) visible = deckMax(); return true;
+    }
+    function hasNext() { return allRows().length < totalN() || (!totalN() && !!pagerBtn(/next/i)); }
+    function goRealPage(n, cb) {                         // clicks the real pager until page n is shown and its cards are rendered
+      var tries = 0, started = false;
+      (function step() {
+        var cur = pageNo(); if (cur === n && readPage().length) { cb(true); return; }
+        if (++tries > 60) { cb(false); return; }
+        if (!started || tries % 12 === 0) { var b = cur === n ? null : (pagerBtn(new RegExp('^\\s*(page\\s*)?' + n + '\\s*$', 'i')) || (cur < n ? pagerBtn(/next/i) : pagerBtn(/prev/i))); if (b) { b.click(); started = true; } }
+        setTimeout(step, 130);
+      })();
+    }
+    function fetchUntil() {                              // loads real pages until `visible` cards exist (or there are no more)
+      if (allRows().length >= visible || !hasNext()) { moreBusy = false; buildDeck(); return; }
+      moreBusy = true; footSig = ''; deckFoot(); var target = pageRows.length + 1;
+      goRealPage(target, function (ok) { if (ok) syncPages(); if (!ok) { moreBusy = false; buildDeck(); return; } fetchUntil(); });
+    }
+    function loadMore() {
+      if (moreBusy) return; var g = deck.querySelector('.ui-dgrid'); if (!g) return;
+      if (!hero.classList.contains('ui-grow')) { var c = g.firstElementChild; if (c) hero.style.setProperty('--ui-row-h', Math.round(c.getBoundingClientRect().height) + 'px'); }
+      visible += wideMQ.matches ? 9 : 6; track('load_more', { shown: visible }); fetchUntil();
+    }
+    function openRow(r) {                                // a card of an earlier page: bring that page back in the real list, then open it there
+      var cur = readPage().filter(function (x) { return x.key === r.key; })[0]; if (cur) { openCard(cur); return; }
+      goRealPage(r.page || 1, function (ok) { if (!ok) return; var x = readPage().filter(function (y) { return y.key === r.key; })[0]; if (x) openCard(x); });
+    }
+    function deckFoot() {
+      var f = deck.querySelector('.ui-dfoot'), g = deck.querySelector('.ui-dgrid'); if (!merged || !g) return;
+      var n = g.children.length, tn = totalN(), more = (tn ? n < tn : !!pagerBtn(/next/i)), sig = [n, tn, more, moreBusy].join('|'); if (f && footSig === sig) return;
+      if (f && f.contains(document.activeElement) && !moreBusy && sig.split('|')[2] === footSig.split('|')[2]) { footSig = sig; }
+      footSig = sig; if (!f) { f = el('div', 'ui-dfoot'); deck.appendChild(f); }
+      if (!more && n <= deckMax()) { f.hidden = true; return; } f.hidden = false;
+      var pct = tn ? Math.max(4, Math.min(100, Math.round(n / tn * 100))) : 100;
+      f.innerHTML = '<span class="ui-dcount">' + esc(tr('deck.shown').replace('{a}', n).replace('{n}', tn || n)) + '</span><span class="ui-dbar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>'
+        + (more ? '<button type="button" class="ui-dmore' + (moreBusy ? ' is-busy' : '') + '"' + (moreBusy ? ' aria-busy="true"' : '') + '><span>' + esc(tr('deck.more')) + '</span>' + svg('chevd') + '</button>' : '<span class="ui-dend">' + esc(tr('deck.end').replace('{n}', tn || n)) + '</span>');
+      var b = f.querySelector('.ui-dmore'); if (b) b.addEventListener('click', loadMore);
+    }
+    function mergeList() {                               // collapse the page's own list (kept alive for the site's logic) and let the deck take over
+      if (merged || D.merge === false) return; var mk = document.querySelector((I.list || {}).section || '.dba-market'); if (!mk) return;
+      merged = true; mk.setAttribute('data-ui-merged', ''); hero.classList.add('ui-merged'); document.documentElement.setAttribute('data-ui-merged', '');
+      Array.prototype.forEach.call(document.querySelectorAll('.ui-dots a[href="#' + mk.id + '"]'), function (a) { var li = a.closest('li'); if (li) li.setAttribute('data-ui-removed', ''); });
+      if (window.MutationObserver) { listMO = new MutationObserver(function () { clearTimeout(moT); moT = setTimeout(function () { if (deckReady()) buildDeck(); }, 140); }); listMO.observe(mk, { childList: true, subtree: true }); }
+      if (window.ResizeObserver) new ResizeObserver(function () { growFit(); }).observe(deck);
+      document.addEventListener('click', function (e) {          // every link to the old list (header, footer, hero buttons) now lands on the hero list
+        var l = e.target.closest && e.target.closest('a[href$="#' + mk.id + '"]'); if (!l || deck.contains(l) || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault(); toList();
+      });
+    }
+    function growFit() {                                 // the hero is as tall as its list (one screen until "Load more")
+      var grow = merged && visible > deckMax() && deck.querySelector('.ui-dgrid') && deck.querySelector('.ui-dgrid').children.length > deckMax();
+      hero.classList.toggle('ui-grow', !!grow);
+      if (grow) { var pb = parseFloat(getComputedStyle(hero).getPropertyValue('--ui-pb')) || 24; hero.style.minHeight = Math.ceil(deck.offsetTop + deck.scrollHeight + pb) + 'px'; } else hero.style.removeProperty('min-height');
+    }
+    function deckEmpty(g) {                              // the real list found nothing: say so in the deck, with a way back
+      var mk = document.querySelector((I.list || {}).section || '.dba-market'); if (!merged || !mk || !mk.querySelector('.dba-empty')) return false;
+      g.innerHTML = ''; var e = el('div', 'ui-dempty', '<b>' + esc(tr('deck.empty')) + '</b>'), cl = mk.querySelector('.dba-empty button, .dba-filters button[type="reset"], .dba-toolbar button'), rb = null;
+      Array.prototype.forEach.call(mk.querySelectorAll('button'), function (x) { if (!rb && /clear|reset/i.test(x.textContent)) rb = x; });
+      if (rb) { var cb2 = el('button', 'ui-dclear', esc(tr('deck.clear'))); cb2.type = 'button'; cb2.addEventListener('click', function () { rb.click(); }); e.appendChild(cb2); }
+      g.appendChild(e); g.setAttribute('data-r', '1'); return true;
+    }
     function buildDeck() {                              // (re)reads the page's cards and appends the ones the deck does not show yet; returns how many it shows
-      var rows = readCards(deckMax(), D.more === undefined ? '.dba-property' : D.more, D.listFirst !== false); if (!rows.length) return 0;      // the Properties list's own cards first (they carry bedrooms, size and payment plan), the hero's featured cards fill the rest
-      var g = deck.querySelector('.ui-dgrid'), i, same = true;
-      if (g) { for (i = 0; i < g.children.length && same; i++) if (!rows[i] || rows[i].key !== g.children[i].getAttribute('data-k')) same = false; if (!same) g.innerHTML = ''; }          // a richer card appeared for an earlier slot while the page was still rendering: draw the deck again
+      var rows, g, i, same = true;
+      if (merged) {
+        g = deck.querySelector('.ui-dgrid');
+        if (!syncPages()) { if (g && deckEmpty(g)) { deckFoot(); return 0; } return g ? g.children.length : 0; }
+        rows = allRows().slice(0, visible);
+      } else rows = readCards(deckMax(), D.more === undefined ? '.dba-property' : D.more, D.listFirst !== false);      // the Properties list's own cards first (they carry bedrooms, size and payment plan), the hero's featured cards fill the rest
+      if (!rows.length) return 0;
+      g = deck.querySelector('.ui-dgrid');
+      if (g) { var em = g.querySelector('.ui-dempty'); if (em) { g.innerHTML = ''; } for (i = 0; i < g.children.length && same; i++) if (!rows[i] || rows[i].key !== g.children[i].getAttribute('data-k')) same = false; if (!same) g.innerHTML = ''; }          // a richer card appeared for an earlier slot while the page was still rendering: draw the deck again
       if (!g) { deck.innerHTML = ''; deckHead(); g = el('div', 'ui-dgrid'); deck.appendChild(g); }
       function add(r, i) {
         var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd">' + svg('ok') + esc(tr('direct')) + '</i>' : '') + '</span>'
           + '<span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>'
           + '<span class="ui-dwd"><span class="ui-dmeta"><span class="ui-dloc">' + svg('pin') + '<span>' + esc(r.area) + '</span></span><span class="ui-dprj">' + esc(r.project) + '</span></span><strong class="ui-dname">' + esc(r.name) + '</strong><span class="ui-dprice">' + esc(r.price) + '</span>'
           + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan">' + esc(r.plan) + '</span>' : '') + '</span>');
-        b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-k', r.key); b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); b.addEventListener('click', function () { openCard(r); }); g.appendChild(b);
+        b.type = 'button'; b.style.setProperty('--i', merged ? i % 9 : i); b.setAttribute('data-k', r.key); b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); b.addEventListener('click', function (e) { e.stopPropagation(); setTimeout(function () { if (merged) openRow(r); else openCard(r); }, 0); }); g.appendChild(b);      // opened after the click finished: the site closes its dialog on an outside click that is still bubbling
       }
       for (i = g.children.length; i < rows.length; i++) add(rows[i], i);
-      g.setAttribute('data-r', Math.min(3, Math.ceil(g.children.length / (wideMQ.matches ? 3 : 2)))); deckSearch();
+      g.setAttribute('data-r', Math.min(3, Math.ceil(g.children.length / (wideMQ.matches ? 3 : 2)))); deckSearch(); if (merged) { deckFoot(); growFit(); }
       return g.children.length;
     }
     function fillDeck() {                               // the live page renders its list in steps: keep looking for ~16 s until the deck is full
-      if (!deckReady() || deckIv) return; var n = buildDeck(), tries = 0;
+      if (!deckReady() || deckIv) return; mergeList(); var n = buildDeck(), tries = 0;
       deckIv = setInterval(function () {
         n = buildDeck(); tries++;
         if (tries > 40 || n >= deckMax()) { clearInterval(deckIv); deckIv = 0; }
