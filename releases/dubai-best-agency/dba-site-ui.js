@@ -2061,13 +2061,13 @@
       while (pick3.length < 3 && rest.length) pick3.push(rest.shift());
       return pick3;
     }
-    function matches(goal, bi) {
-      var rows = readCards(60, '.dba-property'), b = bi ? budgetOf(bi) : { min: 0, max: 0 }, out = [], exact = true;
+    function matches(goal, bi, loc) {
+      var rows = inArea(readCards(60, '.dba-property'), loc), b = bi ? budgetOf(bi) : { min: 0, max: 0 }, out = [], exact = true;
       function ok(r, relax) { var p = num(r.price); return stageOf(r) === goal && (relax || !bi || ((!b.min || p >= b.min) && (!b.max || p <= b.max))); }
       out = rows.filter(function (r) { return ok(r); });
       if (!out.length) { out = rows.filter(function (r) { return ok(r, true); }); exact = false; }
       out.sort(function (a, c) { return (c.direct ? 1 : 0) - (a.direct ? 1 : 0) || (goal === 'pool' ? num(a.price) - num(c.price) : 0); });
-      return { rows: shortlist(out), exact: exact, all: out.length, dir: out.filter(function (r) { return r.direct; }).length };
+      return { rows: shortlist(out), exact: exact, all: out.length, dir: out.filter(function (r) { return r.direct; }).length, none: loc ? 'rep.noarea' : '' };
     }
     function applyFilters(goal, bi) {                   // "See all matches": fill the page's real filters (type / off-plan chip / max price), then scroll to the list
       var f, b = bi ? budgetOf(bi) : null, sel, i, best = null;
@@ -2122,19 +2122,29 @@
 
     /* ---- inline flow: one interactive sentence + a live shortlist ("report") under the highlighted card ---- */
     function short(n) { return n >= 1e6 ? +(n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'K' : String(n); }
+    /* Location blank (config intro.location: { on: true|false, areas: [..] | function }). OFF = no blank, no filtering, and the site's own <label class="dba-hero-area"> is hidden too (html[data-ui-location="off"]). */
+    function locOn() { var L = I.location; return !(L === false || (L && L.on === false)); }
+    function areaOf(r) { return String(r.area || '').split(',')[0].replace(/\s+/g, ' ').trim(); }
+    function inArea(rows, loc) { if (!loc) return rows; var q = String(loc).toLowerCase(); return rows.filter(function (r) { return (r.area + ' ' + r.project).toLowerCase().indexOf(q) >= 0; }); }
+    function locAreas() {
+      var L = I.location || {}, a = typeof L.areas === 'function' ? L.areas() : L.areas, seen = {}, out = [];
+      if (!a || !a.length) { a = readCards(80, '.dba-property').map(areaOf); }
+      a.forEach(function (x) { var v = typeof x === 'string' ? x : (x && (x.v || x.value)); if (v && !seen[v.toLowerCase()]) { seen[v.toLowerCase()] = 1; out.push(v); } });
+      return out.sort(function (x, y) { return x.localeCompare(y); }).slice(0, 80);
+    }
     function bedsOf(r) { var t = r.facts.join(' '); if (/studio/i.test(t)) return 0; var m = /(\d+)\s*beds?\b/i.exec(t); return m ? +m[1] : null; }
     function matchBuy(st) {
-      var rows = readCards(60, '.dba-property'), p = st.price ? +st.price : 0, out = rows.filter(function (r) {
+      var rows = inArea(readCards(60, '.dba-property'), st.loc), p = st.price ? +st.price : 0, out = rows.filter(function (r) {
         var s = stageOf(r), t = (r.name + ' ' + r.project);
         if (st.type === 'Partnership') { if (s !== 'part') return false; } else if (st.type && !new RegExp(st.type === 'Apartment' ? 'apartment|studio' : st.type, 'i').test(t)) return false;
         if (st.beds !== '' && st.beds != null && bedsOf(r) !== +st.beds) return false;
         return !p || num(r.price) <= p;
       });
       out.sort(function (a, c) { return (c.direct ? 1 : 0) - (a.direct ? 1 : 0) || num(a.price) - num(c.price); });
-      return { rows: shortlist(out), exact: true, all: out.length, dir: out.filter(function (r) { return r.direct; }).length };
+      return { rows: shortlist(out), exact: true, all: out.length, dir: out.filter(function (r) { return r.direct; }).length, none: st.loc ? 'rep.noarea' : '' };
     }
     function applyReal(o) {                            // the sentence -> the page's real filters (purpose, type, bedrooms, max price), then the list
-      var go = function () { var f; [['type', 'Property type'], ['beds', 'Bedrooms'], ['price', 'Max. price']].forEach(function (x) { if (o[x[0]] == null) return; f = realField(x[1]); if (f) setVal(f, o[x[0]]); }); jump((I.search || {}).section || '#properties'); if (G && deckOn && !miniOn) setTimeout(toMini, 900); };
+      var go = function () { var f; [['type', 'Property type'], ['beds', 'Bedrooms'], ['price', 'Max. price'], ['loc', 'Location or project']].forEach(function (x) { if (o[x[0]] == null) return; f = realField(x[1]); if (f) setVal(f, o[x[0]]); }); jump((I.search || {}).section || '#properties'); if (G && deckOn && !miniOn) setTimeout(toMini, 900); };
       if (o.purpose) { var bs = document.querySelectorAll('.dba-market button'), i, re = new RegExp('^' + o.purpose + '$', 'i'); for (i = 0; i < bs.length; i++) if (re.test(bs[i].textContent.trim()) && !bs[i].disabled) { if (bs[i].getAttribute('aria-pressed') !== 'true') bs[i].click(); setTimeout(go, 600); return; } }
       go();
     }
@@ -2145,7 +2155,8 @@
     function reportBox(m, key, see, note) {
       var box = el('div', 'ui-rep'), best = null, i;
       for (i = 0; i < m.rows.length; i++) if (m.rows[i].direct) { best = m.rows[i]; break; } if (!best) best = m.rows[0];
-      box.appendChild(el('p', 'ui-rh', m.rows.length ? '<b>' + esc(!m.exact ? tr('rep.near') : (m.dir ? tr('rep.h') : tr('rep.h0')).replace('{n}', m.all).replace('{d}', m.dir)) + '</b>' + (best ? '<span>' + esc(tr('rep.best').replace('{name}', best.project || best.name).replace('{price}', best.price) + (best.plan ? ' \u00b7 ' + best.plan : '')) + '</span>' : '') : '<b>' + esc(tr('rep.none')) + '</b>'));
+      var hl = !m.rows.length ? tr(m.none || 'rep.none') : !m.exact ? tr('rep.near') : (m.dir ? tr('rep.h') : tr('rep.h0')).replace('{n}', m.all).replace('{d}', m.dir), bt = m.rows.length && best ? tr('rep.best').replace('{name}', best.project || best.name).replace('{price}', best.price) + (best.plan ? ' \u00b7 ' + best.plan : '') : '';
+      if (hl || bt) box.appendChild(el('p', 'ui-rh', '<b>' + esc(hl) + '</b>' + (bt && tr('rep.best') ? '<span>' + esc(bt) + '</span>' : '')));      // empty copy = no line at all (the final copy has no headline and no "top pick" line)
       if (m.rows.length) { var l = el('div', 'ui-ires'); m.rows.forEach(function (r) { l.appendChild(resCard(r, key)); }); box.appendChild(l); }
       var row = el('div', 'ui-iact'), all = el('button', 'ui-il is-main ui-iall', svg('search') + '<span>' + esc(tr('inv.all')) + (m.all > 3 ? ' (' + m.all + ')' : '') + '</span>'); all.type = 'button';
       all.addEventListener('click', function () { track('cta_clicked', { cta: 'see_all', where: key }); see(); }); row.appendChild(all);
@@ -2155,6 +2166,7 @@
     function flowPanel(key) {
       var F = (I.flows || {})[key] || { kind: 'acts' }, wrap = el('div', 'ui-fl'), out = el('div', 'ui-fo'), sen = el('p', 'ui-sen'), st = F.kind === 'invest' ? { goal: 'plan', bud: '0' } : {}, touched = false;
       function opts(name) {
+        if (name === 'loc') return [{ v: '', t: tr('o.loc') }].concat(locAreas().map(function (a) { return { v: a, t: a }; }));
         if (F.kind === 'invest') return name === 'goal' ? GOALS.map(function (g) { return { v: g, t: tr('inv.' + g) }; }) : [0, 1, 2, 3].map(function (n) { return { v: String(n), t: tr('inv.b' + n) }; });
         var f = (F.slots || {})[name] && realField(F.slots[name]), o = []; if (!f || !f.options) return [{ v: '', t: tr('o.' + name) }];
         Array.prototype.forEach.call(f.options, function (op, i) { o.push({ v: op.value, t: i === 0 ? tr('o.' + name) : name === 'price' ? 'AED ' + short(num(op.value)) : op.textContent.trim() }); }); return o;
@@ -2164,24 +2176,31 @@
         o.forEach(function (x) { var op = el('option'); op.value = x.v; op.textContent = x.t; sl.appendChild(op); }); if (st[name] != null) sl.value = st[name]; else st[name] = sl.value;
         sl.addEventListener('change', function () { st[name] = sl.value; touched = true; flowEl.classList.add('is-touched'); track('qualifier_answered', { q: name, a: sl.value }); render(); }); lb.appendChild(sl); lb.appendChild(el('i', '', svg('chev'))); return lb;
       }
-      tr('flow.' + key).split(/(\{\w+\})/).forEach(function (p) { var m = /^\{(\w+)\}$/.exec(p); if (m) sen.appendChild(slot(m[1])); else if (p) sen.appendChild(document.createTextNode(p)); });
+      tr('flow.' + key).split(/(\{\w+\})/).forEach(function (p) {
+        var m = /^\{(\w+)\}$/.exec(p);
+        if (m && m[1] === 'loc') {                                    // optional trailing blank: " · Location [Any area]"; nothing at all when the config switches it off or there are no areas
+          if (!locOn() || locAreas().length < 2) return;
+          var w = el('span', 'ui-lw'); w.appendChild(document.createTextNode(' \u00b7 ' + tr('loc.l') + ' ')); w.appendChild(slot('loc')); sen.appendChild(w); return;
+        }
+        if (m) sen.appendChild(slot(m[1])); else if (p) sen.appendChild(document.createTextNode(p));
+      });
       function render() {
         out.innerHTML = '';
         if (F.kind === 'invest' && V) {
-          var bi = +st.bud, m = matches(st.goal, bi || 0); if (touched) intentSet({ i: V.role, g: st.goal, b: bi || 0 });
-          out.appendChild(reportBox(m, 'invest', function () { intentSet({ i: V.role, g: st.goal, b: bi || 0 }); applyFilters(st.goal, bi || 0); if (G && deckOn && !miniOn) setTimeout(toMini, 900); }, true));
+          var bi = +st.bud, m = matches(st.goal, bi || 0, st.loc); if (touched) intentSet({ i: V.role, g: st.goal, b: bi || 0 });
+          out.appendChild(reportBox(m, 'invest', function () { intentSet({ i: V.role, g: st.goal, b: bi || 0 }); applyFilters(st.goal, bi || 0); if (st.loc) { var lf = realField('Location or project'); if (lf) setVal(lf, st.loc); } if (G && deckOn && !miniOn) setTimeout(toMini, 900); }, true));
         } else if (F.kind === 'buy') {
-          out.appendChild(reportBox(matchBuy(st), 'buy', function () { applyReal({ purpose: 'Buy', type: st.type, beds: st.beds, price: st.price }); }));
+          out.appendChild(reportBox(matchBuy(st), 'buy', function () { applyReal({ purpose: 'Buy', type: st.type, beds: st.beds, price: st.price, loc: st.loc || '' }); }));
         } else if (F.kind === 'rent') {
           var row = el('div', 'ui-iact'), go = el('button', 'ui-il is-main', svg('search') + '<span>' + esc(tr('rent.go')) + '</span>'); go.type = 'button';
-          go.addEventListener('click', function () { track('cta_clicked', { cta: 'rent', where: 'rent' }); applyReal({ purpose: 'Rent', beds: st.beds, price: st.price }); }); row.appendChild(go); out.appendChild(row);
+          go.addEventListener('click', function () { track('cta_clicked', { cta: 'rent', where: 'rent' }); applyReal({ purpose: 'Rent', beds: st.beds, price: st.price, loc: st.loc || '' }); }); row.appendChild(go); out.appendChild(row);
         } else {
           var acts = el('div', 'ui-fa-l'); ((I.actions || {})[key] || []).forEach(function (a) {
             var x = el('a', 'ui-fa' + (a.primary ? ' is-primary' : ''), '<i>' + svg(a.icon || 'arrow') + '</i><span>' + esc(tr((a.ns || key) + '.' + a.key + '.t')) + '</span><b>' + svg('arrow') + '</b>'); x.href = a.href; x.addEventListener('click', function (e) { svcClick(a, e); }); acts.appendChild(x);
           }); out.appendChild(acts);
         }
       }
-      wrap.appendChild(sen); wrap.appendChild(out); render(); return wrap;
+      if (sen.firstChild) wrap.appendChild(sen); wrap.appendChild(out); render(); return wrap;
     }
     var lastSel = null;
     function selectRole(key, keep) {
@@ -2206,6 +2225,7 @@
       ch.addEventListener('click', function () { intentSet(null); track('intent_changed', {}); jump('#home'); setTimeout(function () { if (miniOn) fromMini(); }, 700); });
       acts.appendChild(ch); ibar.appendChild(acts); if (at && at.classList && at.classList.contains('dba-section-title')) at.appendChild(ibar); else if (at && at.after) at.after(ibar); else mk.insertBefore(ibar, mk.firstChild);      // inside the section title row: the market grid fits one screen, an extra row would not
     }
+    document.documentElement.setAttribute('data-ui-location', locOn() ? 'on' : 'off');
     var lback = null;
     function listBack() {                              // a plain "Back" before the filter chips: one click returns to the top where the choices are (with the last role still selected when the cards are on)
       if (I.listBack === false) return;

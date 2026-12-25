@@ -1551,3 +1551,9 @@ html:root .dba-home .ui-flow .ui-sw select { appearance: none; -webkit-appearanc
 .dba-home .ui-flow .ui-sen .dba-hero-area > .ui-sw { display: inline-flex; margin: 0; min-inline-size: 0; font: inherit; }
 .dba-home .ui-flow .ui-sen .dba-hero-area select { min-block-size: 0; max-inline-size: min(15em, 100%); font: inherit; font-weight: 700; padding-block: .1em .12em; padding-inline: .7em 2.5em; }
 @media (max-width: 920px) { .dba-home .ui-flow .ui-sen .dba-hero-area { display: inline-flex; width: auto; margin-block-start: 0; } .dba-home .ui-flow .ui-sen .dba-hero-area select { min-block-size: 0; max-inline-size: min(11em, 100%); } }
+
+/* 35. R60: native Location blank ("· Location [Any area]" at the end of the sentences, site-ui.js intro.location) and its off switch.
+   html[data-ui-location="off"] (set from intro.location.on === false) also hides the site's own hero-area field, so one config line removes Location everywhere. */
+.dba-home .ui-flow .ui-sen .ui-lw { display: inline; white-space: nowrap; }   /* "· Location [select]" wraps as one unit */
+.dba-home .ui-flow .ui-sen .ui-lw .ui-sw select { max-inline-size: min(15em, 100%); text-overflow: ellipsis; }
+html[data-ui-location="off"] .dba-home .dba-hero-area, html[data-ui-location="off"] .dba-home .dba-hero-area-results { display: none !important; }
