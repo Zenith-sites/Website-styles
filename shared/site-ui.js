@@ -1840,6 +1840,7 @@
       });
       if (useG) { Array.prototype.forEach.call(roles.querySelectorAll('.ui-gc'), function (c) { c.style.setProperty('--n', c.children.length); }); Array.prototype.forEach.call(mini.querySelectorAll('.ui-mgc'), function (c) { c.parentNode.style.setProperty('--n', c.children.length); }); }
       mini.setAttribute('aria-label', tr('group.nav'));
+      var oh = mini.querySelector('.ui-mhint'); if (oh) oh.remove(); if (I.miniHint !== false && tr('mini.hint') !== 'mini.hint' && tr('mini.hint')) { var mh = el('div', 'ui-mhint'); mh.setAttribute('aria-hidden', 'true'); mh.textContent = tr('mini.hint'); mini.appendChild(mh); }      // the speech bubble under the bar (shown on the first folds only)
       if (inl()) { roles.classList.add('is-inline'); roles.appendChild(flowEl); flowEl.hidden = true; if (sel) selectRole(sel, true); } else roles.classList.remove('is-inline');
       xbtn.innerHTML = svg('back') + '<span>' + esc(tr('back')) + '</span>'; deck.setAttribute('aria-label', tr('buy.featured')); if (deck.firstChild) deckHead();
       if (role) renderPanel();
@@ -1874,14 +1875,21 @@
       }
       return anims;
     }
+    var arriveT = 0, arriveN = 0;
+    function arrive() {                                // the cards just landed in the bar: gold ring pulse on each group + shimmer on the chips + (first MAX times) a short speech bubble, so nobody wonders where the cards went
+      if (I.miniHint === false || !miniOn) return;
+      var max = (I.miniHint && I.miniHint.times != null) ? I.miniHint.times : 2, bubble = mini.querySelector('.ui-mhint'), showB = !!bubble && arriveN++ < max;
+      clearTimeout(arriveT); mini.classList.remove('ui-arrive', 'ui-arrive-b'); void mini.offsetWidth; mini.classList.add('ui-arrive'); if (showB) mini.classList.add('ui-arrive-b');
+      arriveT = setTimeout(function () { mini.classList.remove('ui-arrive', 'ui-arrive-b'); }, showB ? 5200 : 3000);
+    }
     function toMini() {                                // click on the empty space around the cards: the cards fly up beside the title, the listings come back clear
       if (miniOn || role || !G || !deckOn || !dockUp) return; if (sel) selectRole(null); miniOn = true; clearTimeout(miniTimer); placeTop();
       hero.classList.remove('ui-veil-on'); hero.classList.add('ui-leaving');
-      if (reduce.matches || !flyCards(true)) { hero.classList.remove('ui-leaving', 'ui-ov'); hero.classList.add('ui-mini-on'); return; }
-      miniTimer = setTimeout(function () { hero.classList.add('ui-mini-on'); miniTimer = setTimeout(function () { hero.classList.remove('ui-ov', 'ui-leaving'); roles.querySelectorAll('.ui-rcard').forEach(function (c) { c.getAnimations().forEach(function (an) { if (an.__ui) an.cancel(); }); }); }, 460); }, 240);
+      if (reduce.matches || !flyCards(true)) { hero.classList.remove('ui-leaving', 'ui-ov'); hero.classList.add('ui-mini-on'); arrive(); return; }
+      miniTimer = setTimeout(function () { hero.classList.add('ui-mini-on'); miniTimer = setTimeout(function () { hero.classList.remove('ui-ov', 'ui-leaving'); arrive(); roles.querySelectorAll('.ui-rcard').forEach(function (c) { c.getAnimations().forEach(function (an) { if (an.__ui) an.cancel(); }); }); }, 460); }, 240);
     }
     function fromMini() {                              // a click on a group name in the mini bar brings the big cards back
-      if (!miniOn || role) return; miniOn = false; clearTimeout(miniTimer);
+      if (!miniOn || role) return; miniOn = false; clearTimeout(miniTimer); clearTimeout(arriveT); mini.classList.remove('ui-arrive', 'ui-arrive-b');
       hero.classList.remove('ui-mini-on', 'ui-leaving'); hero.classList.add('ui-ov', 'ui-veil-on'); if (!reduce.matches) flyCards(false);
     }
     veil.addEventListener('click', toMini); roles.addEventListener('click', function (e) { if (e.target === roles && inl()) toMini(); });      // phones: the roles box scrolls, so its empty area folds the cards too
