@@ -1577,3 +1577,6 @@ html[data-ui-location="off"] .dba-home .dba-hero-area, html[data-ui-location="of
 @media (max-width: 700px) { .dba-home .ui-flow .ui-sen.is-wrap { grid-template-columns: minmax(0, 1fr); font-size: 15.5px; line-height: 1.4; } }
 .dba-home .ui-flow .ui-fl { grid-template-columns: minmax(0, 1fr); }
 .dba-home .ui-flow .ui-fl > .ui-sen { min-inline-size: 0; inline-size: 100%; max-inline-size: 100%; }
+
+/* 37. R62: "I am offering as <b>Developer</b>" sentence for the offer roles; the role name reads as the answer (bold, gold). */
+.dba-home .ui-flow .ui-sen .ui-role { font-weight: 800; color: var(--gl-accent-text); }

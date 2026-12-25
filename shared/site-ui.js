@@ -2180,6 +2180,7 @@
       function flush() { if (!cur.firstChild) return; if (sen.lastChild) { var d = el('i', 'ui-dot'); d.textContent = '\u00b7'; d.setAttribute('aria-hidden', 'true'); sen.appendChild(d); } sen.appendChild(cur); cur = el('span', 'ui-seg'); }
       tr('flow.' + key).split(/(\{\w+\})/).forEach(function (p) {
         var m = /^\{(\w+)\}$/.exec(p);
+        if (m && m[1] === 'role') { cur.appendChild(document.createTextNode('')); var rb = el('b', 'ui-role'); rb.textContent = trs(key); cur.appendChild(rb); return; }      // {role}: the chosen card's short name (Developer / Agency / Seller)
         if (m && m[1] === 'loc') {                                    // optional last unit "Location [Any area]": nothing at all when the config switches it off or there are no areas
           if (!locOn() || locAreas().length < 2) return;
           flush(); cur.classList.add('ui-lw'); cur.appendChild(document.createTextNode(tr('loc.l'))); cur.appendChild(slot('loc')); flush(); return;
