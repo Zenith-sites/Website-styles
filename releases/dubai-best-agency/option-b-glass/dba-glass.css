@@ -2048,3 +2048,31 @@ html.ui-mf-lock { overflow: hidden; }
 .dba-home .ui-fo .ui-rsl { display: none; }
 .dba-home .ui-rsn, .dba-home .ui-rsx strong { unicode-bidi: plaintext; }
 .dba-home [dir="rtl"] .ui-rsn, .dba-home [dir="rtl"] .ui-rsx strong { text-align: right; }
+
+/* ---- 52. R82: calmer type scale (price 1.5 -> 1.25 of the card unit), bottom row of every card on one grid:
+   avatar = gold tick = 1.5em circles, text centred on them, row tall enough for the Map pill (the pill no longer touches the divider);
+   footer: the "Browse properties" link is removed. ---- */
+.dba-home .dba-footer a[href*="#properties"] { display: none; }
+@media (min-width: 921px) {
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dprice { font-size: 1.25em; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr { min-block-size: 2.6em; padding-top: .3em; margin-top: .05em; box-sizing: border-box; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr .ui-dcp { align-items: center; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dprice { font-size: 1.45em; }
+}
+.dba-home .ui-deck:not([data-card="tile"]) .ui-dcr .ui-dcp b { line-height: 1; padding-block: .1em; }
+.dba-home .ui-deck[data-view]:not([data-card="tile"]) .ui-dcr .ui-av { inline-size: calc(1.5em / .62); block-size: calc(1.5em / .62); }
+.dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr .ui-av { inline-size: calc(1.5em / .62); block-size: calc(1.5em / .62); }
+.dba-home .ui-deck:not([data-card="tile"]) .ui-dcr .ui-dchk { inline-size: 1.5em; block-size: 1.5em; }
+.dba-home .ui-pin.is-card { height: 2.1em; }
+.dba-home .ui-pin.is-card.icon { width: 2.1em; height: 2.1em; }
+@media (max-width: 920px) { .dba-home .ui-pin.is-card.icon { width: 30px; height: 30px; } }
+/* the funnel's cards */
+.dba-home .ui-rsx strong, .dba-home .ui-fo .ui-rsx strong { font-size: 1.25em; }
+.dba-home .ui-rs .ui-dcr { min-block-size: 2.4em; padding-top: .3em; box-sizing: border-box; }
+.dba-home .ui-rs .ui-dcp b { line-height: 1; padding-block: .1em; }
+.dba-home .ui-rs .ui-dcr .ui-av { inline-size: calc(1.5em / .62); block-size: calc(1.5em / .62); }
+.dba-home .ui-rs .ui-dcr .ui-dchk { inline-size: 1.5em; block-size: 1.5em; }
+
+/* R82 bug: after many rows were loaded the hero is taller than the screen, and the role cards + funnel (centred between top and bottom of the HERO) opened in the middle of the loaded page, not of the screen.
+   The block is now as tall as the screen (hero top = page top when the intro opens), so it centres in the viewport whatever the hero's height. */
+.dba-home .ui-intro.has-deck .ui-roles { bottom: auto; height: calc(100svh - var(--ui-pt, 30svh) - var(--ui-pb)); }

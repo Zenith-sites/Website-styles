@@ -552,6 +552,7 @@
         if (rec.btn.classList.contains('is-card')) {          // bottom corner (inline-end) of the card, centred on the credit line when there is one
           var ir2 = item.getBoundingClientRect(), pt = rec.btn.firstChild, txt2 = pinText(), small = ir2.width < 360 || window.innerWidth <= 920, rtl2 = getComputedStyle(item).direction === 'rtl';
           if (pt.textContent !== txt2) pt.textContent = txt2; rec.btn.classList.toggle('icon', small);
+          var du = parseFloat(getComputedStyle(item.querySelector('.ui-dwd') || item).fontSize) || 12.5; if (window.innerWidth > 920 || item.closest('.ui-deck[data-view="list"]')) rec.btn.style.fontSize = Math.max(10.5, Math.min(15.5, du * .92)).toFixed(2) + 'px'; else rec.btn.style.fontSize = '';          // the pill follows the card's type unit
           var bw = rec.btn.offsetWidth || 28, bh = rec.btn.offsetHeight || 26, cr2 = item.querySelector('.ui-dcr .ui-dcp-ag'), crr = cr2 && cr2.getBoundingClientRect(), ins = 10, ty;
           ty = crr && crr.height && window.innerWidth > 920 ? crr.top + crr.height / 2 - bh / 2 : ir2.bottom - ins - bh; ty = Math.min(ty, ir2.bottom - 6 - bh);
           rec.btn.style.left = ((rtl2 ? ir2.left + ins : ir2.right - ins - bw) - lr.left) + 'px'; rec.btn.style.top = (ty - lr.top) + 'px';
