@@ -1810,6 +1810,7 @@
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/>',
       sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.2.6 3.5 2.5 3.5 5.6"/>',
+      gridv: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>', listv: '<rect x="4" y="4" width="16" height="6" rx="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.8"/>',
       chevd: '<path d="m6 9 6 6 6-6"/>', bed: '<path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 15h18M7 9V6h4v3"/>', wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13V8H6.5A2.5 2.5 0 0 1 4 7.5z"/><path d="M16 13.5h.1"/>', home2: '<path d="M3 20h18M5 20V9l7-5 7 5v11M10 20v-5h4v5"/>', sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
       chart: '<path d="M4 4v16h16"/><path d="m7.5 15 3.5-4 3 3 5-6.5"/><path d="M16 7.5h3.5V11"/>', chat: '<path d="M20.5 12a8 8 0 0 1-11.6 7.1L4 20.3l1.3-4.5A8 8 0 1 1 20.5 12Z"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', chev: '<path d="m6 9 6 6 6-6"/>', pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>', door: '<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>', doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'
     };
@@ -1967,6 +1968,7 @@
     function intentSet(v) { try { if (v) localStorage.setItem(IK, JSON.stringify(v)); else localStorage.removeItem(IK); } catch (e) { } if (v) document.documentElement.setAttribute('data-intent', v.i); else document.documentElement.removeAttribute('data-intent'); headerCta(); showBar(); }
     function num(t) { var m = /([\d][\d,]*(?:\.\d+)?)/.exec(String(t).replace(/\s/g, '')); return m ? parseFloat(m[1].replace(/,/g, '')) : 0; }
     function isDirect(by) { return !!(V && V.direct && by && by.toLowerCase().indexOf(String(V.direct).toLowerCase()) >= 0); }
+    function attr(card, re) { var sp = card.querySelectorAll('.dba-attribution > span'), i, l, b; for (i = 0; i < sp.length; i++) { l = sp[i].firstElementChild; if (l && re.test(l.textContent)) { b = sp[i].querySelector('strong'); return b ? b.textContent.replace(/\s+/g, ' ').trim() : ''; } } return ''; }
     function readCards(max, more, first, only) {                     // the page's own listing cards (photo, stage, price, project, area); `showcase.card` may be a getter (the site swaps buy / rent featured sets); `more` = a second selector appended after it (de-duplicated)
       var C = I.showcase || {}, sels = [only || C.card || '.dba-property'], rows = [], seen = {}, s, cards, i, c, im, r, k;
       if (more) { if (first) sels.unshift(more); else sels.push(more); }
@@ -1975,7 +1977,7 @@
         cards = document.querySelectorAll(sels[s]);
         for (i = 0; i < cards.length && rows.length < max; i++) {
           c = cards[i]; im = c.querySelector(C.photo || 'img'); if (!im || !(im.currentSrc || im.getAttribute('src'))) continue;
-          r = { card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage), plan: tx(c, C.plan || '.dba-payment:not(.dba-compact-plan)'), by: tx(c, C.by || '.dba-attribution strong, .dba-publisher'), facts: [], rank: (function () { var e = c.querySelector(C.rank || '.dba-importance'); return e ? e.outerHTML : ''; })() }; r.direct = isDirect(r.by);          // rank = the importance pill (4 coloured 3-step bars) the card shows on its photo
+          r = { card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage), plan: tx(c, C.plan || '.dba-payment:not(.dba-compact-plan)'), by: tx(c, C.by || '.dba-attribution strong, .dba-publisher'), facts: [], dev: (function () { var e = c.querySelector(C.dev || '.dba-publisher'); if (!e) return ''; e = e.cloneNode(true); Array.prototype.forEach.call(e.querySelectorAll('.sr-only'), function (x) { x.remove(); }); return e.textContent.replace(/\s+/g, ' ').replace(/^\s*developer\s+/i, '').trim(); })(), lby: attr(c, /listed by/i), cby: attr(c, /created by/i), rank: (function () { var e = c.querySelector(C.rank || '.dba-importance'); return e ? e.outerHTML : ''; })() }; r.direct = isDirect(r.by);          // rank = the importance pill (4 coloured 3-step bars) the card shows on its photo
           Array.prototype.forEach.call(c.querySelectorAll(C.facts || '.dba-facts > span'), function (f) { var t = f.textContent.replace(/\s+/g, ' ').trim(); if (t) r.facts.push(t); });
           if (/on request/i.test(r.project)) r.project = '';          // the site's placeholder "Project on request" says nothing: the listing name takes its place
           k = r.price + '|' + r.name; r.key = k; if (seen[k]) continue; seen[k] = 1; rows.push(r);
@@ -2022,7 +2024,8 @@
     function toolsBuild() {
       if (!merged) return; var f = deck.querySelector('.ui-dsearch'); if (!f || f.classList.contains('is-wait')) return;
       if (!toolsEl) {
-        toolsEl = el('div', 'ui-dtb'); toolsEl.innerHTML = '<div class="ui-dst" role="group"></div><div class="ui-dac" aria-live="polite"></div><div class="ui-dtr"><span class="ui-dcnt"></span><label class="ui-dsort"><span class="sr-only"></span><select></select></label><button type="button" class="ui-dmap">' + svg('globe') + '<span></span></button></div>';
+        toolsEl = el('div', 'ui-dtb'); toolsEl.innerHTML = '<div class="ui-dst" role="group"></div><div class="ui-dac" aria-live="polite"></div><div class="ui-dtr"><span class="ui-dcnt"></span><label class="ui-dsort"><span class="sr-only"></span><select></select></label><button type="button" class="ui-dmap">' + svg('globe') + '<span></span></button><div class="ui-dvw" role="group"><button type="button" data-v="grid">' + svg('gridv') + '</button><button type="button" data-v="list">' + svg('listv') + '</button></div></div>';
+        toolsEl.querySelector('.ui-dvw').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b) setView(b.getAttribute('data-v')); });
         toolsEl.querySelector('.ui-dmap').addEventListener('click', function () { var b = document.querySelector('.ui-mapbtn'); if (b) b.click(); });
         toolsEl.querySelector('.ui-dsort select').addEventListener('change', function (e) { var r = sortEl(); if (r) setVal(r, e.target.value); toolsSoon(); });
         toolsEl.querySelector('.ui-dac').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-all')) { clearAll(); return; } var fl = allFields()[+b.getAttribute('data-i')]; if (fl) { setVal(fl.el, ''); var sf = deck.querySelector('.ui-dsearch'); if (sf) syncSearch(sf); toolsSoon(); } });
@@ -2040,6 +2043,7 @@
       toolsEl.querySelector('.ui-dcnt').textContent = n ? tr('tb.count').replace('{n}', n) : '';
       var sr = sortEl(), ss = toolsEl.querySelector('.ui-dsort select'), lab = toolsEl.querySelector('.ui-dsort .sr-only');
       if (sr && ss) { var sg = Array.prototype.map.call(sr.options, function (o) { return o.value + o.textContent; }).join('|'); if (ss.getAttribute('data-sig') !== sg) { ss.setAttribute('data-sig', sg); ss.innerHTML = Array.prototype.map.call(sr.options, function (o) { var t = tr('sort.' + o.value); return '<option value="' + esc(o.value) + '">' + esc(t !== 'sort.' + o.value ? t : o.textContent) + '</option>'; }).join(''); } ss.value = sr.value; lab.textContent = tr('f.sort'); } else toolsEl.querySelector('.ui-dsort').hidden = true;
+      Array.prototype.forEach.call(toolsEl.querySelectorAll('.ui-dvw button'), function (b) { var v = b.getAttribute('data-v'); b.setAttribute('aria-pressed', String(v === viewMode)); b.setAttribute('aria-label', tr('vw.' + v)); b.title = tr('vw.' + v); });
       var mb = toolsEl.querySelector('.ui-dmap'); mb.querySelector('span').textContent = tr('tb.map'); mb.hidden = !document.querySelector('.ui-mapbtn');
       var f = deck.querySelector('.ui-dsearch'), badge = f && f.querySelector('.ui-imc'); if (badge) { var k = ac.filter(function (x) { return x.rank; }).length; badge.hidden = !k; badge.textContent = k || ''; }
     }
@@ -2082,8 +2086,24 @@
     var merged = false, pageRows = [], visible = 0, lastTotal = null, moreBusy = false, listMO = null, moT = 0, footSig = '';
     function pageNo() { var c = document.querySelector('.dba-pages-bottom [aria-current="page"], .dba-pages [aria-current="page"]'), n = c ? parseInt(c.textContent, 10) : 1; return n > 0 ? n : 1; }
     function pagerBtn(re) { var bs = document.querySelectorAll((I.list || {}).pager || '.dba-pages button'), i, t; for (i = 0; i < bs.length; i++) { t = bs[i].getAttribute('aria-label') || bs[i].textContent; if (re.test(t) && !bs[i].disabled) return bs[i]; } return null; }
+    var viewMode = (function () { try { return localStorage.getItem('ui-view') === 'list' ? 'list' : 'grid'; } catch (e) { return 'grid'; } })();
+    function listOn() { return merged && viewMode === 'list'; }          // the "list" view: one wide card per row (all information has room), chosen with the grid / list switch in the tools row
+    function initials(t) { var w = String(t || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean); return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase(); }
+    function hue(t) { var h = 0, i; t = String(t || ''); for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360; return h; }
+    function person(role, small, name) { return '<span class="ui-dcp ui-dcp-' + role + '" title="' + esc(small + ': ' + name) + '"><i class="ui-av" style="--h:' + hue(name) + '" aria-hidden="true">' + esc(initials(name)) + '</i><span><small>' + esc(small) + '</small><b>' + esc(name) + '</b></span></span>'; }
+    function credits(r) {                                // developer + whoever listed it; real person (Created by) when there is one, else the firm
+      var out = '', off = r.cby && /official/i.test(r.cby), who = r.cby && !off ? r.cby : (r.lby || r.by || '');
+      if (r.dev) out += person('dev', tr('cr.dev'), r.dev);
+      if (who) out += person('ag', r.cby && !off && r.lby ? tr('cr.lby').replace('{f}', r.lby) : (off ? r.cby : tr('cr.lby').replace('{f}', '').trim()), who);
+      return out ? '<span class="ui-dcr">' + out + '</span>' : '';
+    }
+    function setView(v) {
+      if (v === viewMode) return; viewMode = v; try { localStorage.setItem('ui-view', v); } catch (e) { }
+      deck.setAttribute('data-view', v); visible = Math.max(visible || 0, firstN()); track('view_changed', { view: v });
+      toolsSync(); fetchUntil(); growFit(); window.scrollTo({ top: Math.min(window.pageYOffset, Math.max(0, (deck.getBoundingClientRect().top + window.pageYOffset) - 90)), behavior: 'auto' });
+    }
     function tileOn() { return merged && D.card === 'tile' && wideMQ.matches; }      // >= 921px: photo-on-top tiles (config intro.deck.card: 'row' = the older horizontal cards)
-    function firstN() { return tileOn() ? (D.tileFirst || 6) : deckMax(); }
+    function firstN() { return listOn() ? (wideMQ.matches ? (D.rowFirst || 6) : (D.rowFirstSmall || 4)) : tileOn() ? (D.tileFirst || 6) : deckMax(); }
     function totalN() { return parseInt(String(total() || '0').replace(/,/g, ''), 10) || 0; }
     function readPage() { return readCards(60, null, false, (I.list || {}).item || '.dba-property'); }
     function allRows() { var seen = {}, out = []; pageRows.forEach(function (pg, pi) { if (pg) pg.forEach(function (r) { if (seen[r.key]) return; seen[r.key] = 1; r.page = pi + 1; out.push(r); }); }); return out; }
@@ -2110,7 +2130,7 @@
     }
     function loadMore() {
       if (moreBusy) return; var g = deck.querySelector('.ui-dgrid'); if (!g) return;
-      visible += wideMQ.matches ? 9 : 6; track('load_more', { shown: visible }); fetchUntil();
+      visible += listOn() ? (wideMQ.matches ? 6 : 4) : (wideMQ.matches ? 9 : 6); track('load_more', { shown: visible }); fetchUntil();
     }
     function openRow(r) {                                // a card of an earlier page: bring that page back in the real list, then open it there
       var cur = readPage().filter(function (x) { return x.key === r.key; })[0]; if (cur) { openCard(cur); return; }
@@ -2154,7 +2174,7 @@
     }
     function growFit() {                                 // one screen (3x3, hero = 100svh) until "more" is loaded; taller only when the cards would otherwise lose information
       var gg = deck.querySelector('.ui-dgrid'), n = gg ? gg.children.length : 0, wide = wideMQ.matches;
-      deck.setAttribute('data-card', tileOn() ? 'tile' : 'row');
+      deck.setAttribute('data-card', tileOn() ? 'tile' : 'row'); deck.setAttribute('data-view', listOn() ? 'list' : 'grid');
       var pr = hero.__uiPb || (hero.__uiPb = document.createElement('i')); pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:0;height:var(--ui-pb,24px)'; if (!pr.parentNode) hero.appendChild(pr);
       var pb = pr.offsetHeight || 24, grow = false, rowH = 0;
       if (merged && gg) {
@@ -2163,7 +2183,7 @@
         if (dac && dst && dac.offsetHeight > 0 && dac.offsetTop > dst.offsetTop + dst.offsetHeight / 2) extra = dac.offsetHeight + (parseFloat(getComputedStyle(toolsEl).rowGap) || 0);      // the active-filter chips sit on a line of their own (narrow screens): that line must not make the cards smaller
         var avail = window.innerHeight - deck.offsetTop - gg.offsetTop - pb + extra, fitRow = Math.floor((avail - 2 * gap) / 3);
         var short = minRow > 0 && fitRow < minRow;           // a short screen: rows keep their minimum height (nothing is cut or hidden), the page scrolls a little instead
-        grow = tileOn() || n > deckMax() || short || extra > 0; rowH = Math.max(minRow, fitRow);
+        grow = tileOn() || listOn() || n > deckMax() || short || extra > 0; rowH = listOn() ? (D.rowH || (wide ? 136 : 158)) : Math.max(minRow, fitRow);
       }
       hero.classList.toggle('ui-grow', !!grow);
       if (grow) {
@@ -2194,7 +2214,7 @@
         var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd">' + svg('ok') + esc(tr('direct')) + '</i>' : (r.by ? '<i class="ui-dd ui-dpub" title="' + esc(r.by) + '">' + esc(r.by) + '</i>' : '')) + (r.rank || '') + '</span>'
           + '<span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>'
           + '<span class="ui-dwd"><span class="ui-dmeta"><span class="ui-dloc">' + svg('pin') + '<span>' + esc(r.area) + '</span></span><span class="ui-dprj">' + esc(r.project) + '</span></span><strong class="ui-dname">' + esc(r.name) + '</strong><span class="ui-dprice">' + esc(r.price) + '</span>'
-          + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '">' + esc(r.plan) + '</span>' : '') + (r.by && !r.direct ? '<span class="ui-dby">' + esc(r.by) + '</span>' : '') + '</span>');
+          + '<span class="ui-dchips">' + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '">' + esc(r.plan) + '</span>' : '') + '</span>' + (r.by && !r.direct ? '<span class="ui-dby">' + esc(r.by) + '</span>' : '') + credits(r) + '</span>');
         b.type = 'button'; b.style.setProperty('--i', merged ? i % 9 : i); b.setAttribute('data-k', r.key); b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); b.addEventListener('click', function (e) { e.stopPropagation(); setTimeout(function () { if (merged) openRow(r); else openCard(r); }, 0); }); g.appendChild(b);      // opened after the click finished: the site closes its dialog on an outside click that is still bubbling
       }
       for (i = g.children.length; i < rows.length; i++) add(rows[i], i);

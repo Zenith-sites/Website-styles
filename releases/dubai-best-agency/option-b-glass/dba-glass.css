@@ -1850,3 +1850,71 @@ html.ui-mf-lock { overflow: hidden; }
   .dba-home .zen-nav nav .ui-hlang:hover { background: var(--gl-drop-bg, var(--gl-fill)); box-shadow: inset 0 0 0 1px var(--gl-text); }
   .dba-home .zen-nav nav .ui-hlang:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
 }
+
+/* ---- 47. R76: grid / list view switch + developer and agent on the card. The switch (two icon buttons) sits in the tools row after "Map"; the choice is remembered (localStorage "ui-view").
+   List view = one wide card per row: photo | location, name, chips | price + the two credits (developer, and the person / firm who listed it). Grid view keeps the 3x3 one-screen composition. ---- */
+.dba-home .ui-dcr { display: none; }
+.dba-home .ui-dchips { display: contents; }
+.dba-home .ui-dvw { display: inline-flex; padding: calc(3px * var(--uu)); gap: 2px; border-radius: 99px; background: var(--ui-i-bg); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.dba-home .ui-dvw button { inline-size: calc(36px * var(--uu)); block-size: calc(32px * var(--uu)); display: grid; place-items: center; padding: 0; border: 0; border-radius: 99px; background: transparent; color: var(--ui-i-muted); cursor: pointer; transition: background-color .2s, color .2s; }
+.dba-home .ui-dvw button svg { inline-size: calc(18px * var(--uu)); block-size: calc(18px * var(--uu)); }
+.dba-home .ui-dvw button:hover { color: var(--gl-text); background: var(--gl-fill); }
+.dba-home .ui-dvw button[aria-pressed="true"] { background: var(--gl-accent); color: #1a1205; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6); }
+.dba-home .ui-dvw button:focus-visible { outline: 2px solid var(--gl-text); outline-offset: 2px; }
+.dba-home .ui-av { flex: none; inline-size: 30px; block-size: 30px; display: grid; place-items: center; border-radius: 50%; font: 800 11px/1 var(--dba-font-sans); font-style: normal; letter-spacing: .02em; color: #fff; background: linear-gradient(145deg, hsl(var(--h, 210) 55% 46%), hsl(calc(var(--h, 210) + 40) 55% 32%)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
+.dba-home .ui-dcp { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
+.dba-home .ui-dcp > span { display: grid; min-inline-size: 0; gap: 2px; }
+.dba-home .ui-dcp small { font: 600 10.5px/1.1 var(--dba-font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--ui-i-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dba-home .ui-dcp b { font: 700 13px/1.2 var(--dba-font-sans); color: var(--gl-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+
+@media (min-width: 921px) {
+  .dba-home .ui-deck[data-view="list"] .ui-dgrid { grid-template-columns: minmax(0, 1fr); }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dph { flex: 0 0 clamp(190px, 22%, 290px); }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dpub { display: none; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dwd {
+    display: grid; flex-flow: unset; grid-template-columns: minmax(0, 1fr) minmax(230px, 330px); grid-template-areas: "meta price" "name credits" "chips credits";
+    grid-template-rows: auto auto auto; align-content: center; align-items: center; column-gap: clamp(18px, 2.4vw, 36px); row-gap: calc(7px * var(--uu)); padding: calc(10px * var(--uu)) calc(20px * var(--uu));
+  }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dmeta { grid-area: meta; flex: none; font-size: calc(12.5px * var(--uu)); }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dprj { max-width: 60%; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dname { grid-area: name; flex: none; font-size: calc(clamp(15px, 1.2vw, 18px) * var(--uu)); }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dprice { grid-area: price; flex: none; justify-self: start; font-size: calc(clamp(20px, 1.7vw, 26px) * var(--uu)); padding-inline-start: 22px; border-inline-start: 1px solid var(--gl-line); line-height: 1.1; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dchips { grid-area: chips; display: flex; flex-wrap: wrap; align-items: center; gap: calc(7px * var(--uu)); min-width: 0; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dfacts { display: contents; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dfacts > span, .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dplan { order: 0; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dplan { flex: 0 1 auto; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dcr { grid-area: credits; display: grid; gap: calc(8px * var(--uu)); align-content: center; padding-inline-start: 22px; border-inline-start: 1px solid var(--gl-line); min-inline-size: 0; }
+}
+@media (min-width: 921px) and (max-width: 1180px) {
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dwd { grid-template-columns: minmax(0, 1fr) minmax(190px, 240px); column-gap: 16px; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dprice { font-size: 20px; padding-inline-start: 16px; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dcr { padding-inline-start: 16px; }
+}
+/* phones + portrait tablets: list view = photo left, details right, credits on one line under the chips */
+@media (max-width: 920px) {
+  .dba-home .ui-deck[data-view="list"] .ui-dgrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .dba-home .ui-deck[data-view="list"] .ui-dc { display: flex; align-items: stretch; max-height: none; background-color: var(--ui-i-solid); color: var(--gl-text); }
+  .dba-home .ui-deck[data-view="list"] .ui-dph { position: relative; inset: auto; flex: 0 0 36%; min-width: 0; }
+  .dba-home .ui-deck[data-view="list"] .ui-dph::after, .dba-home .ui-deck[data-view="list"] .ui-dtx, .dba-home .ui-deck[data-view="list"] .ui-dpub { display: none; }
+  .dba-home .ui-deck[data-view="list"] .ui-dph img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .dba-home .ui-deck[data-view="list"] .ui-dwd { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 12px; }
+  .dba-home .ui-deck[data-view="list"] .ui-dwd > * { min-width: 0; }
+  .dba-home .ui-deck[data-view="list"] .ui-dprice { order: 1; font: 800 18px/1.1 var(--dba-font-sans); color: var(--gl-accent-text); }
+  .dba-home .ui-deck[data-view="list"] .ui-dname { order: 2; font: 700 13px/1.2 var(--dba-font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dba-home .ui-deck[data-view="list"] .ui-dmeta { order: 3; display: flex; align-items: center; gap: 5px; font: 500 11.5px/1.2 var(--dba-font-sans); color: var(--ui-i-muted); }
+  .dba-home .ui-deck[data-view="list"] .ui-dloc { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .dba-home .ui-deck[data-view="list"] .ui-dloc svg { flex: none; inline-size: 28px; block-size: 28px; opacity: 0; margin-block: -3px; }          /* the map pin sits on this slot */
+  .dba-home .ui-deck[data-view="list"] .ui-dloc span, .dba-home .ui-deck[data-view="list"] .ui-dprj { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dba-home .ui-deck[data-view="list"] .ui-dchips { order: 4; display: flex; flex-wrap: wrap; gap: 5px; }
+  .dba-home .ui-deck[data-view="list"] .ui-dfacts { display: contents; }
+  .dba-home .ui-deck[data-view="list"] .ui-dfacts > span, .dba-home .ui-deck[data-view="list"] .ui-dplan { padding: 3px 8px; border-radius: 8px; font: 600 11px/1.2 var(--dba-font-sans); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+  .dba-home .ui-deck[data-view="list"] .ui-dplan { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dba-home .ui-deck[data-view="list"] .ui-dby { display: none; }
+  .dba-home .ui-deck[data-view="list"] .ui-dcr { order: 5; display: flex; gap: 10px; margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--gl-line); }
+  .dba-home .ui-deck[data-view="list"] .ui-dcp { flex: 1 1 0; gap: 6px; }
+  .dba-home .ui-deck[data-view="list"] .ui-av { inline-size: 22px; block-size: 22px; font-size: 9px; }
+  .dba-home .ui-deck[data-view="list"] .ui-dcp small { display: none; }
+  .dba-home .ui-deck[data-view="list"] .ui-dcp b { font-size: 11px; }
+  .dba-home .zen-hero.ui-grow .ui-deck[data-view="list"] .ui-dgrid { grid-auto-rows: var(--ui-row-h, 140px); }
+}
+@media (max-width: 700px) { .dba-home .ui-dtr { flex-wrap: wrap; } .dba-home .ui-dvw { margin-inline-start: auto; } }
