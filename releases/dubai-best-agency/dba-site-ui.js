@@ -2314,7 +2314,7 @@
       var a = [tr('bar.invest')]; if (it.g) a.push(tr('inv.' + it.g)); if (it.b) a.push(tr('inv.b' + it.b)); return a.join(' \u00b7 ');
     }
     function leadLinks(where) {
-      var w = el('div', 'ui-ilinks'); [['advisor', 'chat', true], ['brochure', 'doc', false]].forEach(function (x) {
+      var w = el('div', 'ui-ilinks'); [['advisor', 'door', true], ['brochure', 'doc', false]].forEach(function (x) {
         var u = LD[x[0]]; if (!u) return; var a = el('a', 'ui-il' + (x[2] ? ' is-main' : ''), svg(x[1]) + '<span>' + esc(tr('inv.' + x[0])) + '</span>'); a.href = u; if (/^https?:/i.test(u)) { a.target = '_blank'; a.rel = 'noopener'; }
         a.addEventListener('click', function () { track('cta_clicked', { cta: x[0], where: where }); }); w.appendChild(a);
       }); return w.children.length ? w : null;
@@ -2494,8 +2494,8 @@
       ac.insertBefore(lback, ch);
     }
     (function () { var n = 0, iv = setInterval(function () { var mk = document.querySelector((I.list || {}).section || '.dba-market'); if (mk) { clearInterval(iv); listBack(); var q = 0; new MutationObserver(function () { if (q) return; q = requestAnimationFrame(function () { q = 0; listBack(); }); }).observe(mk, { childList: true, subtree: true }); } else if (++n > 60) clearInterval(iv); }, 300); })();
-    function headerCta() {                             // a returning investor sees "Talk to an advisor" in the header instead of the portal button (members keep the portal link in the menu/footer)
-      var a = document.querySelector((V && V.headerCta) || '.zen-nav .zen-portal'), it = intentGet(); if (!a || !V || !LD.advisor) return;
+    function headerCta() {                             // (off with invest.headerSwap:false) a returning investor sees the advisor link in the header instead of the portal button (members keep the portal link in the menu/footer)
+      var a = document.querySelector((V && V.headerCta) || '.zen-nav .zen-portal'), it = intentGet(); if (!a || !V || !LD.advisor || V.headerSwap === false) return;          // headerSwap:false = the header keeps its own portal button
       var tn = null, n; for (n = a.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { tn = n; break; } if (!tn) return;
       if (!a.__ui) a.__ui = { t: tn.nodeValue, h: a.getAttribute('href'), tg: a.getAttribute('target') };
       if (it) { tn.nodeValue = tr('cta.advisor') + ' '; a.setAttribute('href', LD.advisor); if (/^https?:/i.test(LD.advisor)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); } a.setAttribute('data-intent-cta', '1'); }
