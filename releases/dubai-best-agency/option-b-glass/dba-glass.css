@@ -1918,3 +1918,61 @@ html.ui-mf-lock { overflow: hidden; }
   .dba-home .zen-hero.ui-grow .ui-deck[data-view="list"] .ui-dgrid { grid-auto-rows: var(--ui-row-h, 140px); }
 }
 @media (max-width: 700px) { .dba-home .ui-dtr { flex-wrap: wrap; } .dba-home .ui-dvw { margin-inline-start: auto; } }
+
+/* ---- 48. R77: card design "B" (grid view, >= 921px): the developer is a small pill on the photo, the listing agent / firm is the last line of the details.
+   ONE type unit per card (--ui-cu = card height / 12, narrowed by the card width): every size inside the card (price, name, place, chips, credits, gaps, avatars) is a multiple of it,
+   so the proportions are identical on every screen (before: each text followed its own clamp(svh / vw) and the price grew faster than the rest). Price 1.5 : name 1 : place .88 : chips .84. ---- */
+.dba-home .ui-ddv { display: none; }
+.dba-home .ui-dchk { display: none; }
+@media (min-width: 921px) {
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dc { container-type: inline-size; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) :is(.ui-dph, .ui-dwd) { font-size: clamp(12px, min(var(--ui-cu, 12.5px), 4.2cqw), 17px); }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dwd { gap: .2em .45em; padding: .5em 1.1em; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dprice { font: 800 1.5em/1.1 var(--dba-font-sans); letter-spacing: -.01em; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dname { font: 700 1em/1.2 var(--dba-font-sans); }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dmeta { gap: .4em; font-size: .88em; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dloc { gap: .3em; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dloc svg { inline-size: 24px; block-size: 1.45em; margin-block: -.35em; margin-inline-end: 0; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dfacts { font-size: 1em; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dfacts > span, .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dplan { padding: .22em .65em; font-size: .84em; gap: .4em; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dfacts > .f-bed::before, .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dfacts > .f-area::before { inline-size: 1.1em; block-size: 1.1em; }
+  /* the agent line */
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr { display: flex; order: 9; flex: 0 0 100%; align-items: center; margin-top: .1em; padding-top: .3em; border-top: 1px solid var(--gl-line); min-inline-size: 0; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr .ui-dcp-dev { display: none; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr .ui-dcp { gap: .5em; flex: 0 1 auto; max-inline-size: 100%; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr .ui-dcp small { display: none; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr .ui-dcp b { font: 700 .84em/1.2 var(--dba-font-sans); }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr .ui-av { inline-size: 1.65em; block-size: 1.65em; font-size: .62em; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr .ui-dchk { display: inline-grid; place-items: center; flex: none; inline-size: 1.5em; block-size: 1.5em; border-radius: 50%; background: var(--gl-accent); color: #1a1205; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr .ui-dchk svg { inline-size: .95em; block-size: .95em; }
+  /* the developer pill on the photo (replaces the old "Zenith Direct" / listed-by label; the direct tick moved to the agent line) */
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dph .ui-dd { display: none; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-ddv { position: absolute; z-index: 3; inset-block-end: .55em; inset-inline-start: .55em; max-inline-size: calc(100% - 1.1em); display: inline-flex; align-items: center; gap: .45em; padding: .28em .8em .28em .28em; border-radius: 99px; background: rgb(8 12 26 / .78); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); color: #fff; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-ddv b { font: 700 .86em/1.2 var(--dba-font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-ddv .ui-av { inline-size: 1.7em; block-size: 1.7em; font-size: .6em; border-radius: 6px; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dph { font-size: clamp(12px, min(var(--ui-cu, 12.5px), 4.2cqw), 17px); }
+}
+@container (max-width: 345px) {
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dph { flex-basis: 31%; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) :is(.ui-dph, .ui-dwd) { font-size: clamp(11px, min(var(--ui-cu, 12.5px), 3.9cqw), 17px); }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dwd { padding-inline: .8em; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dph em { top: 7px; inset-inline-start: 7px; max-width: calc(100% - 14px); padding: 3px 7px; font-size: 10px; }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dplan { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+/* list view: the same idea, its own unit (a little larger: the row is wide) */
+@media (min-width: 921px) {
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dwd { font-size: clamp(11px, calc(var(--ui-cu, 11px) * 1.2), 17px); }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dprice { font-size: 1.7em; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dname { font-size: 1.15em; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dmeta { font-size: .9em; }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dfacts > span, .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dplan { font-size: .85em; }
+  .dba-home .ui-deck[data-view="list"] .ui-dcp b { font-size: .95em; }
+  .dba-home .ui-deck[data-view="list"] .ui-dcp small { font-size: .72em; }
+}
+/* phones + portrait tablets (grid view): the text on the photo cards follows one 12.5px unit too: price 1.2 : name 1 : area .92 */
+@media (max-width: 920px) {
+  .dba-home .ui-deck[data-view="grid"] .ui-dtx { font-size: 12.5px; }
+  .dba-home .ui-deck[data-view="grid"] .ui-dtx strong { font-size: 1.2em; }
+  .dba-home .ui-deck[data-view="grid"] .ui-dnm { font-size: 1em; }
+  .dba-home .ui-deck[data-view="grid"] .ui-dar { font-size: .92em; }
+}
