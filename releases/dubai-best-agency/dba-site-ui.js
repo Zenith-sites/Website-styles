@@ -249,7 +249,21 @@
     update();
   }
 
-  var raf = 0;
+  var raf = 0, propsFlag = false;
+  /* merged page: the list is part of the hero, the real "#properties" section is collapsed. A click on a "#properties" link (header, tab bar, footer) scrolls the hero so the search strip sits just under the header with the list below it (and never auto-loads more because of that jump). */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var mk = document.documentElement.hasAttribute('data-ui-merged'), st = mk && document.querySelector('.ui-dsearch');
+    if (a.closest('.ui-tabbar')) return;                                          // the phone tab bar does this itself (go())
+    if (!a.hash) return;
+    if (a.hash !== '#properties') { propsFlag = false; return; }
+    if (!st || !(a.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') || location.protocol === 'file:')) return;
+    e.preventDefault(); propsFlag = true; window.__uiNoAuto = Date.now() + 1800;
+    var y = Math.max(0, Math.round(st.getBoundingClientRect().top + window.pageYOffset - headerBottom() - 16));
+    window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    setTimeout(schedule, 60); setTimeout(schedule, 700);
+  }, true);
+  window.addEventListener('scroll', function () { if (propsFlag && window.pageYOffset < 4) { propsFlag = false; } }, { passive: true });
   function schedule() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; update(); }); }
   function update() {
     if (!secs.length) return;
@@ -267,9 +281,11 @@
       var on = a.getAttribute('href') === '#' + act.id;
       if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
+    var mg = document.documentElement.hasAttribute('data-ui-merged') && !!document.querySelector('.ui-dsearch'), po = mg && (window.pageYOffset > 40 || propsFlag);      // merged page: the list lives in the hero, so "Properties" = the search + list part of it
     links.forEach(function (a) {
       var id = a.hash && a.hash.length > 1 && decodeURIComponent(a.hash.slice(1)), t = id && document.getElementById(id);
       var on = !!t && act.contains(t);
+      if (mg && id === 'properties') on = po; else if (mg && on && id === 'home') on = !po;
       if (on) { a.setAttribute('aria-current', 'location'); a.setAttribute('data-active', 'true'); }
       else { if (a.getAttribute('aria-current') === 'location') a.removeAttribute('aria-current'); a.removeAttribute('data-active'); }
     });
@@ -1401,15 +1417,16 @@
         { transform: 'translateX(' + to + 'px) scale(1,1)' }
       ], { duration: 620 });
     }
+    function propsRef(id) { var st = id === 'properties' && document.documentElement.hasAttribute('data-ui-merged') && document.querySelector('.ui-dsearch'); return st || document.getElementById(id); }
     function go(id) {
       var l0 = links.filter(function (l) { return l.id === id; })[0]; if (l0) { forced = l0; forcedUntil = Date.now() + 1100; spy(); }
-      var el = id === 'home' ? null : document.getElementById(id), reduce = reduced();
-      var top = el ? el.getBoundingClientRect().top + window.pageYOffset - hdrH() : 0;
+      var el = id === 'home' ? null : propsRef(id), reduce = reduced(), pad = el && el.classList.contains('ui-dsearch') ? 16 : 0;      // merged page: "Properties" = the search strip of the hero
+      var top = el ? el.getBoundingClientRect().top + window.pageYOffset - hdrH() - pad : 0; if (pad) window.__uiNoAuto = Date.now() + 1800;
       window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
     }
     function spy() {
       ticking = false; var y = hdrH() + window.innerHeight * .25, cur = links[0], was = curLink;
-      links.forEach(function (l) { var e = l.id === 'home' ? document.documentElement : document.getElementById(l.id); if (l.id === 'home') { if (window.pageYOffset < window.innerHeight * .5) cur = l; return; } if (e && e.getBoundingClientRect().top <= y) cur = l; });
+      links.forEach(function (l) { var e = l.id === 'home' ? document.documentElement : propsRef(l.id); if (l.id === 'home') { if (window.pageYOffset < window.innerHeight * .5 && !(propsRef('properties') !== document.getElementById('properties') && window.pageYOffset > 40)) cur = l; return; } if (e && e.getBoundingClientRect().top <= y + (e.classList && e.classList.contains('ui-dsearch') ? hdrH() : 0)) cur = l; });
       if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4) cur = links[links.length - 1];
       if (forced && Date.now() < forcedUntil) cur = forced; else forced = null;
       links.forEach(function (l) { var on = l === cur; l.a.classList.toggle('on', on); if (on) l.a.setAttribute('aria-current', 'true'); else l.a.removeAttribute('aria-current'); });
@@ -2110,6 +2127,7 @@
       if (D.auto === false) return;
       function check() {
         footRaf = 0; if (moreBusy || f.hidden || !f.querySelector('.ui-dmore') || window.scrollY < 40) return;
+        if (window.__uiNoAuto && Date.now() < window.__uiNoAuto) return;          // just jumped here from a nav link: the list is not asked for more
         if (f.getBoundingClientRect().top < window.innerHeight + 60) loadMore();
       }
       window.addEventListener('scroll', function () { if (!footRaf) footRaf = requestAnimationFrame(check); }, { passive: true });

@@ -1819,3 +1819,10 @@ html.ui-mf-lock { overflow: hidden; }
 .dba-home .ui-dph .ui-dpub { max-inline-size: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; background: rgb(8 18 30 / .62); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); padding-inline: 8px; }
 @media (min-width: 921px) { .dba-home .ui-dph > .dba-importance { padding: 5px 6px; gap: 3px; } .dba-home .ui-dph .ui-dpub { font-size: 10px; } }
 @media (max-width: 920px) { .dba-home .ui-dph > .dba-importance { inset-block-start: 6px; translate: none; inset-inline-end: 6px; padding: 4px 5px; gap: 2px; scale: .82; transform-origin: top right; } .dba-home [dir="rtl"] .ui-dph > .dba-importance { transform-origin: top left; } .dba-home .ui-dph .ui-dpub { display: none; } }
+
+/* ---- 44. R73: no seam under the hero, and the footer gets air. After the intro the hero's calm backdrop (navy at night, light grey by day) was
+   drawn inside the hero box only, so it ended on a hard line at the hero's foot and the footer sat on the page's own (warm / greenish) gradient;
+   now the calm layer is fixed to the viewport, behind everything, so the whole page (list, foot, footer) shares one colour. The footer pill
+   was flush with the bottom edge of the page: it now has a gap below it. ---- */
+.dba-home .zen-hero > .ui-calm-bg { position: fixed; z-index: -1; }
+.dba-home .dba-footer { padding-block-end: clamp(18px, 3.2svh, 36px); }
