@@ -2109,6 +2109,23 @@
     function person(role, small, name) { var dr = / is-direct/.test(role); role = role.replace(' is-direct', ''); return '<span class="ui-dcp ui-dcp-' + role + '" title="' + esc(small + ': ' + name) + '"><i class="ui-av" style="--h:' + hue(name) + '" aria-hidden="true">' + esc(initials(name)) + '</i><span><small>' + esc(small) + '</small><b>' + esc(name) + '</b></span>' + (dr ? '<i class="ui-dchk" title="' + esc(tr('direct')) + '">' + svg('ok') + '</i>' : '') + '</span>'; }
     function shortDev(n) { var t = String(n || '').replace(/[,.]?\s*\b(L\.?L\.?C\.?|FZ-?LLC|FZE|FZCO|PJSC|P\.J\.S\.C|Ltd\.?|Limited)\s*$/i, '').replace(/\s+(Real Estate(\s+Development)?|Developments?)\s*$/i, '').trim(); return t || String(n || ''); }
     function devPill(r) { return r.dev ? '<span class="ui-ddv" title="' + esc(tr('cr.dev') + ': ' + r.dev) + '"><i class="ui-av" style="--h:' + hue(r.dev) + '" aria-hidden="true">' + esc(initials(shortDev(r.dev))) + '</i><b>' + esc(shortDev(r.dev)) + '</b></span>' : ''; }
+    function chipsHTML(r) {                              // bed / size / plan chips: the same markup as the deck card (the CSS icons key on f-bed / f-area)
+      return '<span class="ui-dchips">' + ((r.facts || []).length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '" title="' + esc(r.plan) + '">' + esc(r.plan) + '</span>' : '') + '</span>';
+    }
+    function enrich(r) {                                 // the hero's featured cards carry less than the Properties list's cards (bedrooms, size, developer, agent): borrow the missing parts from the same listing (same price + name) when the deck has loaded it
+      if (!merged || (r.dev && r.facts && r.facts.length && r.plan)) return r;
+      var all = allRows(), i, o = null; for (i = 0; i < all.length; i++) if (all[i] !== r && all[i].price === r.price && all[i].name === r.name) { o = all[i]; break; }
+      if (!o) return r;
+      ['facts', 'dev', 'lby', 'cby', 'plan', 'by'].forEach(function (k) { var v = r[k]; if ((!v || !v.length) && o[k] && o[k].length) r[k] = o[k]; });
+      return r;
+    }
+    function resHTML(r) {                                // (enriched, see above) the funnel's sample cards carry the same information as the deck cards: place + project, name, price, chips, plan, developer (pill on the photo) and the agent line
+      r = enrich(r);
+      return '<span class="ui-rsp"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em title="' + esc(r.stage) + '">' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd" title="' + esc(tr('direct')) + '">' + svg('ok') + esc(tr('direct')) + '</i>' : '') + devPill(r) + '</span>'
+        + '<span class="ui-rsx"><strong>' + esc(r.price) + '</strong><span class="ui-rsn">' + esc(r.project ? r.name || r.project : r.name) + '</span>'
+        + '<span class="ui-rsm"><span class="ui-rsl2">' + svg('pin') + '<span>' + esc(r.area) + '</span></span>' + (r.project && r.name ? '<span class="ui-rsj">' + esc(r.project) + '</span>' : '') + '</span>'
+        + chipsHTML(r) + credits(r) + '</span>';
+    }
     function credits(r) {                                // developer + whoever listed it; real person (Created by) when there is one, else the firm
       var out = '', off = r.cby && /official/i.test(r.cby), who = r.cby && !off ? r.cby : (r.lby || r.by || '');
       if (r.dev) out += person('dev', tr('cr.dev'), r.dev);
@@ -2420,7 +2437,7 @@
         wrap.setAttribute('data-step', 'res'); wrap.innerHTML = '<p class="ui-iq1"><b>' + esc(tr('inv.res')) + '</b> ' + esc(summary(it)) + '</p>';
         var l = el('div', 'ui-ires');
         m.rows.forEach(function (r) {
-          var rb = el('button', 'ui-rs', '<span class="ui-rsp"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd">' + svg('ok') + esc(tr('direct')) + '</i>' : '') + '</span><span class="ui-rsx"><strong>' + esc(r.price) + '</strong><span class="ui-rsn">' + esc(r.project || r.name) + '</span><span class="ui-rsa">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span>' + (r.plan ? '<span class="ui-rsl">' + esc(r.plan) + '</span>' : '') + '</span>');
+          var rb = el('button', 'ui-rs', resHTML(r));
           rb.type = 'button'; rb.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); rb.addEventListener('click', function () { track('listing_opened', { from: 'invest', stage: stageOf(r) }); openCard(r); }); l.appendChild(rb);
         });
         if (!m.rows.length) l.appendChild(el('p', 'ui-wait', esc(tr('inv.near'))));
@@ -2469,7 +2486,7 @@
       go();
     }
     function resCard(r, from) {
-      var rb = el('button', 'ui-rs', '<span class="ui-rsp"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd">' + svg('ok') + esc(tr('direct')) + '</i>' : '') + '</span><span class="ui-rsx"><strong>' + esc(r.price) + '</strong><span class="ui-rsn">' + esc(r.project || r.name) + '</span><span class="ui-rsa">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span>' + (r.plan ? '<span class="ui-rsl">' + esc(r.plan) + '</span>' : '') + '</span>');
+      var rb = el('button', 'ui-rs', resHTML(r));
       rb.type = 'button'; rb.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); rb.addEventListener('click', function () { track('listing_opened', { from: from, stage: stageOf(r) }); openCard(r); }); return rb;
     }
     function reportBox(m, key, see, note) {

@@ -2011,3 +2011,40 @@ html.ui-mf-lock { overflow: hidden; }
 @media (max-width: 920px) {          /* phone/tablet grid cards: the pin sits on the photo's dark gradient in every theme */
   .dba-home .ui-deck[data-view="grid"] .ui-pin.is-card:not([aria-pressed="true"]) { color: #fff !important; text-shadow: 0 1px 4px rgb(0 0 0 / .5); }
 }
+
+/* ---- 51. R81: the funnel's sample cards (.ui-rs: "Investment goal / Budget / Location" step and the other flows) carry the SAME information as the deck cards:
+   price, name, place + project, bed / size / plan chips, developer pill on the photo, agent line. One type unit per card (cqw of the card), same ratios as the deck: price 1.5 : name 1 : place .88 : chips .84. ---- */
+.dba-home .ui-rs { container-type: inline-size; }
+.dba-home .ui-rsx { font-size: clamp(11px, 4cqw, 15px); gap: .22em; align-content: center; padding: .6em .9em .65em; }
+.dba-home .ui-rsx strong { font: 800 1.5em/1.1 var(--dba-font-sans); letter-spacing: -.01em; }
+.dba-home .ui-rsn { font: 700 1em/1.2 var(--dba-font-sans); }
+.dba-home .ui-rsm { display: flex; align-items: center; gap: .4em; min-width: 0; font: 500 .88em/1.25 var(--dba-font-sans); color: var(--ui-i-muted); }
+.dba-home .ui-rsl2 { display: inline-flex; align-items: center; gap: .35em; min-width: 0; flex: 0 1 auto; }
+.dba-home .ui-rsl2 svg { flex: none; inline-size: 1em; block-size: 1em; opacity: .7; }
+.dba-home .ui-rsl2 > span, .dba-home .ui-rsj { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.dba-home .ui-rsj { flex: 0 1 auto; font-weight: 700; color: var(--gl-text); }
+.dba-home .ui-rsj::before { content: "\00B7"; margin-inline-end: .4em; font-weight: 400; color: var(--ui-i-muted); }
+.dba-home .ui-rs .ui-dchips { display: flex; flex-wrap: wrap; gap: .3em .35em; min-width: 0; }
+.dba-home .ui-rs .ui-dfacts { display: contents; }
+.dba-home .ui-rs .ui-dfacts > span, .dba-home .ui-rs .ui-dplan { display: inline-flex; align-items: center; gap: .4em; max-inline-size: 100%; padding: .22em .65em; border-radius: 99px; font: 600 .84em/1.2 var(--dba-font-sans); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+.dba-home .ui-rs .ui-dplan.is-roi { background: color-mix(in srgb, var(--gl-accent) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gl-accent) 55%, transparent); }
+.dba-home .ui-rs .ui-dfacts > .f-bed::before, .dba-home .ui-rs .ui-dfacts > .f-area::before { content: ""; flex: none; inline-size: 1.1em; block-size: 1.1em; background: var(--gl-accent-text); -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.dba-home .ui-rs .ui-dfacts > .f-bed { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 15h18M7 9V6h4v3'/%3E%3C/svg%3E"); }
+.dba-home .ui-rs .ui-dfacts > .f-area { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6'/%3E%3C/svg%3E"); }
+.dba-home .ui-rs .ui-dcr { display: flex; align-items: center; min-inline-size: 0; margin-top: .1em; padding-top: .3em; border-top: 1px solid var(--gl-line); }
+.dba-home .ui-rs .ui-dcr .ui-dcp-dev, .dba-home .ui-rs .ui-dcp small { display: none; }
+.dba-home .ui-rs .ui-dcp { gap: .5em; max-inline-size: 100%; }
+.dba-home .ui-rs .ui-dcp b { font: 700 .84em/1.2 var(--dba-font-sans); }
+.dba-home .ui-rs .ui-dcr .ui-av { inline-size: 1.65em; block-size: 1.65em; font-size: .62em; }
+.dba-home .ui-rs .ui-dcr .ui-dchk { display: inline-grid; place-items: center; flex: none; inline-size: 1.5em; block-size: 1.5em; border-radius: 50%; background: var(--gl-accent); color: #1a1205; }
+.dba-home .ui-rs .ui-dcr .ui-dchk svg { inline-size: .95em; block-size: .95em; }
+.dba-home .ui-rs .ui-rsp:has(.ui-ddv) .ui-dd { display: none; }
+.dba-home .ui-rs .ui-ddv { position: absolute; z-index: 3; inset-block-end: .5em; inset-inline-start: .5em; max-inline-size: calc(100% - 1em); display: inline-flex; align-items: center; gap: .45em; padding: .28em .8em .28em .28em; border-radius: 99px; background: rgb(8 12 26 / .7); color: #fff; font-size: clamp(11px, 4cqw, 15px); }
+.dba-home .ui-rs .ui-ddv b { font: 700 .86em/1.2 var(--dba-font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+.dba-home .ui-rs .ui-ddv .ui-av { inline-size: 1.7em; block-size: 1.7em; font-size: .6em; border-radius: 6px; }
+.dba-home .ui-rsp em { max-inline-size: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dba-home .ui-fo .ui-rsx strong, .dba-home .ui-rsx strong { font: 800 1.5em/1.1 var(--dba-font-sans); }
+.dba-home .ui-rs .ui-dfacts { font-size: 1em; }
+.dba-home .ui-fo .ui-rsl { display: none; }
+.dba-home .ui-rsn, .dba-home .ui-rsx strong { unicode-bidi: plaintext; }
+.dba-home [dir="rtl"] .ui-rsn, .dba-home [dir="rtl"] .ui-rsx strong { text-align: right; }
