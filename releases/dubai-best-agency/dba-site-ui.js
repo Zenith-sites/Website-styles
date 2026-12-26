@@ -2287,6 +2287,23 @@
       }, 400);
     }
     function showDock() { if (dockUp) return; dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked', 'ui-ov', 'ui-veil-on'); if (!role) box.setAttribute('data-s', 'pick'); }
+    /* While the role-cards overlay is open the page must not scroll (it is a one-screen view over a blurred deck): lock the page and switch the section glide off, but only when the whole overlay fits the screen (on very short screens the funnel's last buttons would become unreachable). Phones keep their natural scroll. */
+    var lockOn = false, lockT = 0;
+    function lockSync() {
+      var on = false;
+      if (window.innerWidth >= 701 && (window.pageYOffset || 0) < 4 && hero.classList.contains('ui-ov') && !hero.classList.contains('ui-mini-on') && !hero.classList.contains('ui-leaving')) {
+        var bottom = 0, nodes = hero.querySelectorAll('.ui-roles > *, .ui-roles .ui-flow, .ui-roles .ui-fo, .ui-roles .ui-fl, .ui-roles .ui-panel, .ui-roles .ui-iact, .ui-roles .ui-risk');
+        Array.prototype.forEach.call(nodes, function (n) { if (n.offsetParent) bottom = Math.max(bottom, n.getBoundingClientRect().bottom); });
+        on = bottom <= window.innerHeight + 2;
+      }
+      if (on === lockOn) return; lockOn = on;
+      var h = document.documentElement; h.classList.toggle('ui-scroll-lock', on);
+      if (on) h.setAttribute('data-glide', 'off'); else if (h.getAttribute('data-glide') === 'off') h.removeAttribute('data-glide');
+    }
+    function lockSoon() { clearTimeout(lockT); lockT = setTimeout(lockSync, 120); }
+    if (window.MutationObserver) { new MutationObserver(lockSoon).observe(hero, { attributes: true, attributeFilter: ['class', 'data-ro'], subtree: false }); var lr = hero.querySelector('.ui-roles'); if (lr) new MutationObserver(lockSoon).observe(lr, { childList: true, subtree: true }); }
+    window.addEventListener('resize', lockSoon);
+    window.addEventListener('scroll', lockSoon, { passive: true });          // the overlay can open while the page is scrolled down (off screen): never lock then; lock when the visitor is back at the top
     function armDock() { clearTimeout(dockTimer); if (dockUp) return; dockTimer = setTimeout(showDock, reduce.matches ? 0 : (D.dockDelay != null ? D.dockDelay : 5000)); }
     document.addEventListener('keydown', function (e) { if (e.key === 'Tab' && !dockUp && box.getAttribute('data-s') === 'deck') showDock(); });
     function closeRole() {

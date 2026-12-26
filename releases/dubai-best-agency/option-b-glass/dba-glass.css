@@ -2076,3 +2076,7 @@ html.ui-mf-lock { overflow: hidden; }
 /* R82 bug: after many rows were loaded the hero is taller than the screen, and the role cards + funnel (centred between top and bottom of the HERO) opened in the middle of the loaded page, not of the screen.
    The block is now as tall as the screen (hero top = page top when the intro opens), so it centres in the viewport whatever the hero's height. */
 .dba-home .ui-intro.has-deck .ui-roles { bottom: auto; height: calc(100svh - var(--ui-pt, 30svh) - var(--ui-pb)); }
+
+/* ---- 53. R83: no page scroll while the role-cards overlay is open (class set by site-ui.js when the overlay fits the screen; the scrollbar space stays reserved so nothing jumps) ---- */
+html.ui-scroll-lock { overflow: hidden; scrollbar-gutter: stable; overscroll-behavior: none; }
+html.ui-scroll-lock body { overflow: hidden; }

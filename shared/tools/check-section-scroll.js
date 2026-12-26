@@ -43,6 +43,21 @@ async function notchesUntilEnd(p, dir, interval, limit = 90) {
   return { ok: false, why: 'limit reached', notches: limit, trail };
 }
 
+/* The hero opens a one-screen role-cards overlay a few seconds after load (site-ui.js). While it is open (>= 701px, when it fits the screen) the page is locked: no wheel / key scrolling and no glide.
+   Check that, then fold the overlay (click the veil) so the scroll checks below run on the normal page. Sites without that overlay skip this. */
+async function settleIntro(p, vp, add) {
+  const open = await p.waitForFunction(() => document.querySelector('.zen-hero.ui-ov'), null, { timeout: 9000 }).then(() => true, () => false);
+  if (!open) return;
+  await sleep(1000);
+  if (vp.width >= 701) {
+    const locked = await p.evaluate(() => document.documentElement.classList.contains('ui-scroll-lock'));
+    await p.mouse.wheel(0, 300); await sleep(900); await p.keyboard.press('PageDown'); await sleep(900);
+    const y = await pos(p);
+    add('role overlay open: page does not scroll', locked ? y === 0 : true, locked ? 'locked, scrollY=' + y : 'overlay taller than the screen: lock skipped by design');
+  }
+  await p.evaluate(() => { const v = document.querySelector('.ui-veil'); if (v) v.click(); }); await sleep(2400);
+}
+
 async function run(browser, name, vp, opts = {}) {
   const ctx = await browser.newContext({ viewport: vp, reducedMotion: opts.reduce ? 'reduce' : 'no-preference', hasTouch: vp.width < 600, isMobile: vp.width < 600 });
   const p = await ctx.newPage();
@@ -53,6 +68,7 @@ async function run(browser, name, vp, opts = {}) {
   const add = (label, ok, detail) => out.checks.push({ label, ok, detail });
 
   if (opts.reduce) {
+    await settleIntro(p, vp, add);
     await p.mouse.wheel(0, 100); await sleep(500);
     const y = await pos(p);
     add('reduced-motion: native 100px step (no glide)', y > 0 && y <= 140, 'scrollY=' + y);
@@ -70,6 +86,7 @@ async function run(browser, name, vp, opts = {}) {
     add('every section fits one screen (<= ' + vp.height + 'px)', bad.length === 0, hs.map(([n, h]) => n + ':' + h).join(' '));
   }
 
+  await settleIntro(p, vp, add);          // after the fit check (that one measures the page as it loads; the docked deck is taller at some sizes, see CHANGES)
   const down = await notchesUntilEnd(p, 1, 1100);
   add('settled notches reach the BOTTOM', down.ok, `${down.notches} notches; ${down.why || ''} trail=${down.trail.join(',')}`);
   const up = await notchesUntilEnd(p, -1, 1100);
