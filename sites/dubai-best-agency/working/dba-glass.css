@@ -1834,3 +1834,19 @@ html.ui-mf-lock { overflow: hidden; }
   .dba-home .ui-dac button { flex: none; white-space: nowrap; }
   .dba-home .ui-dac .ui-dclr { position: sticky; inset-inline-end: 0; background: var(--ui-i-solid, rgb(14 22 40 / .9)); border-radius: 99px; }
 }
+
+/* ---- 46. R75: header on tablets / desktop = logo | Join us | language | Enter portal | theme. "Home" is gone (the logo goes to the top) and so is "Properties" (the list IS the first screen);
+   the language switch moved from the hero's corner chip into the header. Phones keep their menu panel (language row inside it) and tab bar. ---- */
+.dba-home .ui-hlang { display: none; }
+@media (min-width: 701px) {
+  .dba-home .zen-nav nav a[href$="#properties"] { display: none; }
+  .dba-home .ui-langchip { display: none !important; }
+  .dba-home .zen-nav nav .ui-hlang {
+    display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; margin-inline-start: 4px; border: 0; border-radius: 99px; cursor: pointer; white-space: nowrap;
+    font: 600 13px/1 var(--dba-font-sans); color: var(--gl-text); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line);
+    transition: background-color .2s, box-shadow .2s;
+  }
+  .dba-home .zen-nav nav .ui-hlang svg { width: 17px; height: 17px; color: var(--gl-accent-text); }
+  .dba-home .zen-nav nav .ui-hlang:hover { background: var(--gl-drop-bg, var(--gl-fill)); box-shadow: inset 0 0 0 1px var(--gl-text); }
+  .dba-home .zen-nav nav .ui-hlang:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
+}

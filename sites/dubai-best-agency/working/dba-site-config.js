@@ -12,7 +12,7 @@ window.SITE_UI = {
   /* round 32: the site is moving to a new domain (b2b4c.com) and will no longer be called "Dubai Best Agency". WORKING NAME = the domain's name; change `to` when the real brand name is decided.
      This replaces the old name everywhere it is shown (header, splash, dialogs, page title) without touching the source. Remove the key once the source itself is renamed. */
   rename: { from: 'Dubai Best Agency', to: 'B2B4C' },
-  homeLink: { nav: '.zen-nav nav', label: 'Home', href: '#home' },   /* desktop header: a Home link that scrolls back to the hero (phones: the tab bar already has Home) */
+  /* round 75: the header "Home" link is gone (the logo is the way back to the top; phones keep Home in the tab bar). To bring it back: homeLink: { nav: '.zen-nav nav', label: 'Home', href: '#home' }, */
   menu: { mq: '(max-width:700px)', header: '.zen-nav', nav: '.zen-nav nav' },   /* phones: header = brand + menu button, the links go into a panel */
   view: { mq: '(max-width:700px)', section: '.dba-market', host: '.dba-toolbar .dba-sort' },   /* phones: Grid / List switch for the property list */
   tabbar: { mq: '(max-width:700px)', header: '.zen-nav', items: [{ label: 'Home', href: '#home', icon: 'home' }, { label: 'Properties', href: '#properties', icon: 'grid' }, { label: 'Join', href: '/join', icon: 'users' }, { label: 'Portal', href: '/workspace', icon: 'door' }] },   /* phones: floating bottom tab bar (jumps to these section ids) */

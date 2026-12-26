@@ -255,6 +255,9 @@
     var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var mk = document.documentElement.hasAttribute('data-ui-merged'), st = mk && document.querySelector('.ui-dsearch');
     if (a.closest('.ui-tabbar')) return;                                          // the phone tab bar does this itself (go())
+    if (!a.hash && a.pathname === '/' && !a.search && a.closest('header') && (a.host === location.host ? location.pathname === '/' : true)) {      // the logo: back to the top of THIS page (no reload; on the real site only when already on the home page)
+      e.preventDefault(); propsFlag = false; window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); setTimeout(schedule, 60); return;
+    }
     if (!a.hash) return;
     if (a.hash !== '#properties') { propsFlag = false; return; }
     if (!st || !(a.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') || location.protocol === 'file:')) return;
@@ -1855,6 +1858,8 @@
     if (V && V.trust && deckOn) { trust.setAttribute('aria-label', 'Zenith'); hero.appendChild(trust); }
     box.setAttribute('data-s', 'wait'); tabs.hidden = true; panel.hidden = true;
     var mnav = document.querySelector(((cfg.menu || {}).nav) || '.zen-nav nav'), mlang = null;       // phones: the language switch lives in the menu panel (the corner chip is hidden there)
+    var hlang = null;                                   // tablets / desktop: the language switch sits in the header (before the portal button); the corner chip in the hero is hidden by CSS then
+    if (mnav && cfg.langHeader !== false) { hlang = el('button', 'ui-hlang'); hlang.type = 'button'; var hp = mnav.querySelector('.zen-portal'); if (hp) mnav.insertBefore(hlang, hp); else mnav.appendChild(hlang); hlang.addEventListener('click', function () { openLang(false); }); }
     if (mnav) { mlang = el('button', 'ui-menu-lang'); mlang.type = 'button'; mnav.appendChild(mlang); mlang.addEventListener('click', function () { var sc = document.querySelector('.ui-menu-scrim'); if (sc) sc.click(); openLang(false); }); }
 
     function inl() { return !!(I.inline && G && deckOn); }
@@ -1867,6 +1872,7 @@
       hero.setAttribute('lang', cur); hero.setAttribute('dir', rtl ? 'rtl' : 'ltr'); document.documentElement.setAttribute('data-ui-lang', cur);
       h1.innerHTML = tr('title'); lead.textContent = tr('lead');
       chip.innerHTML = svg('globe') + '<span>' + esc(L.name || cur) + '</span>'; chip.setAttribute('aria-label', tr('language'));
+      if (hlang) { hlang.innerHTML = svg('globe') + '<span>' + esc(L.name || cur) + '</span>'; hlang.setAttribute('aria-label', tr('language') + ': ' + (L.name || cur)); hlang.setAttribute('aria-haspopup', 'dialog'); }
       if (mlang) { mlang.innerHTML = '<span>' + esc(I.menuLabel || 'Language') + '</span><b>' + svg('globe') + esc(L.name || cur) + '</b>'; mlang.setAttribute('aria-label', (I.menuLabel || 'Language') + ': ' + (L.name || cur)); }
       deckReady(); var useG = !!(G && deckOn), gbox = {}, gmini = {};
       roles.innerHTML = ''; mini.innerHTML = ''; tabs.innerHTML = ''; tabs.appendChild(ind);
@@ -1906,7 +1912,7 @@
       if (G && deckOn) placeMini(cb, hr, gap);
     }
     function placeMini(cb, hr, gap) {                    // the mini bar sits opposite the title with the title's own height; if the title and the language chip leave too little room it moves under the title instead
-      var cr = chip.getBoundingClientRect(), rtl = hero.getAttribute('dir') === 'rtl', cs = getComputedStyle(hero), px = parseFloat(cs.paddingLeft) || 0, side;
+      var cr = chip.offsetWidth ? chip.getBoundingClientRect() : { width: 0, left: 1e5, right: -1e5 }, rtl = hero.getAttribute('dir') === 'rtl', cs = getComputedStyle(hero), px = parseFloat(cs.paddingLeft) || 0, side;
       hero.classList.remove('ui-mini-low'); hero.style.setProperty('--ui-mt', Math.round(cb.top - hr.top) + 'px'); hero.style.setProperty('--ui-mh', Math.round(cb.height) + 'px'); hero.style.setProperty('--ui-cw', Math.round(cr.width) + 'px');
       var need = mini.offsetWidth, room = rtl ? (cb.left - cr.right) : (cr.left - cb.right);
       if (!(need > 0) || room < need + 24 || cb.height < 92 * Math.max(1, parseFloat(hero.style.getPropertyValue('--ui-u')) || 1)) { hero.classList.add('ui-mini-low'); var mt2 = cb.bottom - hr.top + gap * .5; hero.style.setProperty('--ui-mt2', Math.round(mt2) + 'px'); hero.style.setProperty('--ui-pt2', Math.round(mt2 + mini.offsetHeight + gap * .8) + 'px'); }
