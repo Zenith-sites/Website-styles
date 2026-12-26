@@ -2153,14 +2153,16 @@
       var pb = pr.offsetHeight || 24, grow = false, rowH = 0;
       if (merged && gg) {
         var gap = parseFloat(getComputedStyle(gg).rowGap) || 12, minRow = tileOn() ? 0 : (wide ? (D.minRow || (window.innerWidth < 1250 ? 150 : 132)) : (D.minRowSmall || 124));
-        var avail = window.innerHeight - deck.offsetTop - gg.offsetTop - pb, fitRow = Math.floor((avail - 2 * gap) / 3);
+        var dac = toolsEl && toolsEl.querySelector('.ui-dac'), dst = toolsEl && toolsEl.querySelector('.ui-dst'), extra = 0;
+        if (dac && dst && dac.offsetHeight > 0 && dac.offsetTop > dst.offsetTop + dst.offsetHeight / 2) extra = dac.offsetHeight + (parseFloat(getComputedStyle(toolsEl).rowGap) || 0);      // the active-filter chips sit on a line of their own (narrow screens): that line must not make the cards smaller
+        var avail = window.innerHeight - deck.offsetTop - gg.offsetTop - pb + extra, fitRow = Math.floor((avail - 2 * gap) / 3);
         var short = minRow > 0 && fitRow < minRow;           // a short screen: rows keep their minimum height (nothing is cut or hidden), the page scrolls a little instead
-        grow = tileOn() || n > deckMax() || short; rowH = Math.max(minRow, fitRow);
+        grow = tileOn() || n > deckMax() || short || extra > 0; rowH = Math.max(minRow, fitRow);
       }
       hero.classList.toggle('ui-grow', !!grow);
       if (grow) {
         if (rowH) hero.style.setProperty('--ui-row-h', rowH + 'px');
-        hero.style.minHeight = Math.ceil(deck.offsetTop + gg.offsetTop + gg.offsetHeight + pb) + 'px';          // (not deck.scrollHeight: the map's overlay layers live in the deck too)
+        hero.style.minHeight = Math.max(wide ? window.innerHeight : 0, Math.ceil(deck.offsetTop + gg.offsetTop + gg.offsetHeight + pb)) + 'px';          // (not deck.scrollHeight: the map's overlay layers live in the deck too)
       } else hero.style.removeProperty('min-height');
       if (window.SITE_UI_PLACE) window.SITE_UI_PLACE();
     }
