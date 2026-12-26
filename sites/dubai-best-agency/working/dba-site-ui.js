@@ -1914,7 +1914,7 @@
     }
     function placeMini(cb, hr, gap) {                    // the mini bar sits opposite the title with the title's own height; if the title and the language chip leave too little room it moves under the title instead
       var cr = chip.offsetWidth ? chip.getBoundingClientRect() : { width: 0, left: 1e5, right: -1e5 }, rtl = hero.getAttribute('dir') === 'rtl', cs = getComputedStyle(hero), px = parseFloat(cs.paddingLeft) || 0, side;
-      hero.classList.remove('ui-mini-low'); hero.style.setProperty('--ui-mt', Math.round(cb.top - hr.top) + 'px'); hero.style.setProperty('--ui-mh', Math.round(cb.height) + 'px'); hero.style.setProperty('--ui-cw', Math.round(cr.width) + 'px');
+      hero.classList.remove('ui-mini-low'); hero.style.setProperty('--ui-mt', Math.round(cb.top - hr.top) + 'px'); hero.style.setProperty('--ui-mh', Math.round(cb.height) + 'px'); hero.style.setProperty('--ui-cw', Math.round(cr.width) + 'px'); if (cr.width) hero.style.removeProperty('--ui-cg'); else hero.style.setProperty('--ui-cg', '0px');          // no language chip (it lives in the header now): the bar ends exactly on the content's right edge, like the search strip and the cards
       var need = mini.offsetWidth, room = rtl ? (cb.left - cr.right) : (cr.left - cb.right);
       if (!(need > 0) || room < need + 24 || cb.height < 92 * Math.max(1, parseFloat(hero.style.getPropertyValue('--ui-u')) || 1)) { hero.classList.add('ui-mini-low'); var mt2 = cb.bottom - hr.top + gap * .5; hero.style.setProperty('--ui-mt2', Math.round(mt2) + 'px'); hero.style.setProperty('--ui-pt2', Math.round(mt2 + mini.offsetHeight + gap * .8) + 'px'); }
     }
