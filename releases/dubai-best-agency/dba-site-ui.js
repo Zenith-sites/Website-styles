@@ -98,6 +98,9 @@
     'transition:translate .4s cubic-bezier(.2,.9,.2,1),scale .25s cubic-bezier(.2,.9,.2,1),opacity .3s,background-color .2s,box-shadow .2s}',
     '.ui-pin::before{content:"";position:absolute;inset:-9px}',
     '.ui-pin svg{width:13px;height:13px;fill:none!important;stroke:currentColor!important;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+    '.ui-pin.is-card{width:auto;height:26px;padding:0 10px;gap:6px;border-radius:99px;grid-auto-flow:column;place-items:center;font:700 11.5px/1 system-ui,sans-serif;white-space:nowrap}',
+    '.ui-pin.is-card svg{width:15px;height:15px;stroke-width:2}',
+    '.ui-pin.is-card.icon{width:28px;padding:0}.ui-pin.is-card.icon .ui-pt{display:none}',
     '.ui-pin.lift{translate:0 -4px}',
     '.ui-pin:hover,.ui-pin:focus-visible{scale:1.12;box-shadow:0 10px 22px rgba(5,20,30,.4)}',
     '.ui-pin:focus-visible{outline:2px solid var(--ui-pin-bg,#0a7d74);outline-offset:3px}',
@@ -546,7 +549,15 @@
         rec.loc = loc; rec.btn.hidden = false; used.push(rec);
         var ic = item.querySelector(ICONSEL) || item.querySelector(AREA) || item, r = ic.getBoundingClientRect();
         if (!r.width && !r.height) { var ir = item.getBoundingClientRect(); r = { left: ir.right - 26, top: ir.bottom - 34, width: 0, height: 0 }; }          // the card shows no place line (phones): the pin sits in the photo's top corner
+        if (rec.btn.classList.contains('is-card')) {          // bottom corner (inline-end) of the card, centred on the credit line when there is one
+          var ir2 = item.getBoundingClientRect(), pt = rec.btn.firstChild, txt2 = pinText(), small = ir2.width < 360 || window.innerWidth <= 920, rtl2 = getComputedStyle(item).direction === 'rtl';
+          if (pt.textContent !== txt2) pt.textContent = txt2; rec.btn.classList.toggle('icon', small);
+          var bw = rec.btn.offsetWidth || 28, bh = rec.btn.offsetHeight || 26, cr2 = item.querySelector('.ui-dcr .ui-dcp-ag'), crr = cr2 && cr2.getBoundingClientRect(), ins = 10, ty;
+          ty = crr && crr.height && window.innerWidth > 920 ? crr.top + crr.height / 2 - bh / 2 : ir2.bottom - ins - bh; ty = Math.min(ty, ir2.bottom - 6 - bh);
+          rec.btn.style.left = ((rtl2 ? ir2.left + ins : ir2.right - ins - bw) - lr.left) + 'px'; rec.btn.style.top = (ty - lr.top) + 'px';
+        } else {
         rec.btn.style.left = (r.left + r.width / 2 - lr.left - PIN / 2) + 'px'; rec.btn.style.top = (r.top + r.height / 2 - lr.top - PIN / 2 + (!r.width ? PIN / 2 : 0)) + 'px';
+        }
         rec.btn.setAttribute('aria-label', (L.open || 'Show {name} on map').replace('{name}', titleOf(item)));
         rec.btn.style.visibility = faded.indexOf(item) > -1 ? 'hidden' : '';
         rec.btn.setAttribute('aria-pressed', (opened && item === sel) ? 'true' : 'false');
@@ -573,9 +584,11 @@
       var h = btn.offsetHeight || 36;
       btn.style.left = (ar.right + 12 - pr.left) + 'px'; btn.style.top = (ar.top + ar.height / 2 - h / 2 - pr.top) + 'px';
     }
+    function cardPin(item) { return !!(item.classList && item.classList.contains('ui-dc')); }          // the deck's cards: the pin is a small "Map" pill in the card's bottom corner (icon only on small cards)
+    function pinText() { var t = window.SITE_UI_TR && window.SITE_UI_TR('tb.map'); return t && t !== 'tb.map' ? t : (L.all || 'Map'); }
     function makePin(item) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'ui-pin'; b.setAttribute('data-ui-pin', ''); b.innerHTML = ICON;
+      b.type = 'button'; b.className = 'ui-pin'; b.setAttribute('data-ui-pin', ''); b.innerHTML = cardPin(item) ? '<span class="ui-pt"></span>' + ICONMAP : ICON; if (cardPin(item)) b.classList.add('is-card');
       var rec = { item: item, btn: b, loc: null };
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggle(rec); });
       b.addEventListener('pointerenter', function () { item.setAttribute('data-ui-hover', ''); b.classList.add('lift'); });
@@ -1808,6 +1821,7 @@
       building: '<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M14 9h5a1 1 0 0 1 1 1v11"/><path d="M8 8h2M8 12h2M8 16h2M17 13h0M17 17h0"/><path d="M3 21h18"/>',
       key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8-8M16 7l3 3M14 9l2 2"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+      mapf: '<path d="M14.1 5.55a2 2 0 0 0 1.8 0l3.66-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.27a2 2 0 0 1-1.79 0l-4.21-2.1a2 2 0 0 0-1.79 0l-3.66 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9l4.55-2.28a2 2 0 0 1 1.79 0z"/><path d="M15 5.76v15M9 3.24v15"/>',
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/>',
       sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.2.6 3.5 2.5 3.5 5.6"/>',
       gridv: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>', listv: '<rect x="4" y="4" width="16" height="6" rx="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.8"/>',
@@ -1819,6 +1833,7 @@
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function trs(k) { var s = tr(k + '.s'); return s === k + '.s' ? tr(k + '.t') : s; }          // short label (tabs); falls back to the card title
     function tr(k) { var d = T[cur]; return d && d[k] != null ? d[k] : ((T.en || {})[k] != null ? T.en[k] : k); }
+    window.SITE_UI_TR = tr;
     function langOf(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === c) return LANGS[i]; return null; }
     function toList() {                                // the list lives in the hero now (merged): close any role panel, fold the cards into the bar, show the top of the hero
       if (role) closeRole(); if (sel) selectRole(null); if (G && deckOn && dockUp && !miniOn) toMini();
@@ -2025,7 +2040,7 @@
     function toolsBuild() {
       if (!merged) return; var f = deck.querySelector('.ui-dsearch'); if (!f || f.classList.contains('is-wait')) return;
       if (!toolsEl) {
-        toolsEl = el('div', 'ui-dtb'); toolsEl.innerHTML = '<div class="ui-dst" role="group"></div><div class="ui-dac" aria-live="polite"></div><div class="ui-dtr"><span class="ui-dcnt"></span><label class="ui-dsort"><span class="sr-only"></span><select></select></label><button type="button" class="ui-dmap">' + svg('globe') + '<span></span></button><div class="ui-dvw" role="group"><button type="button" data-v="grid">' + svg('gridv') + '</button><button type="button" data-v="list">' + svg('listv') + '</button></div></div>';
+        toolsEl = el('div', 'ui-dtb'); toolsEl.innerHTML = '<div class="ui-dst" role="group"></div><div class="ui-dac" aria-live="polite"></div><div class="ui-dtr"><span class="ui-dcnt"></span><label class="ui-dsort"><span class="sr-only"></span><select></select></label><button type="button" class="ui-dmap">' + svg('mapf') + '<span></span></button><div class="ui-dvw" role="group"><button type="button" data-v="grid">' + svg('gridv') + '</button><button type="button" data-v="list">' + svg('listv') + '</button></div></div>';
         toolsEl.querySelector('.ui-dvw').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b) setView(b.getAttribute('data-v')); });
         toolsEl.querySelector('.ui-dmap').addEventListener('click', function () { var b = document.querySelector('.ui-mapbtn'); if (b) b.click(); });
         toolsEl.querySelector('.ui-dsort select').addEventListener('change', function (e) { var r = sortEl(); if (r) setVal(r, e.target.value); toolsSoon(); });
@@ -2236,7 +2251,7 @@
       if (g) { var em = g.querySelector('.ui-dempty'); if (em) { g.innerHTML = ''; } for (i = 0; i < g.children.length && same; i++) if (!rows[i] || rows[i].key !== g.children[i].getAttribute('data-k')) same = false; if (!same) g.innerHTML = ''; }          // a richer card appeared for an earlier slot while the page was still rendering: draw the deck again
       if (!g) { deck.innerHTML = ''; deckHead(); g = el('div', 'ui-dgrid'); deck.appendChild(g); }
       function add(r, i) {
-        var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em title="' + esc(r.stage) + '">' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd">' + svg('ok') + esc(tr('direct')) + '</i>' : (r.by ? '<i class="ui-dd ui-dpub" title="' + esc(r.by) + '">' + esc(r.by) + '</i>' : '')) + (r.rank || '') + devPill(r) + '</span>'
+        var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em title="' + esc(r.stage) + '">' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd" title="' + esc(tr('direct')) + '">' + svg('ok') + esc(tr('direct')) + '</i>' : (r.by ? '<i class="ui-dd ui-dpub" title="' + esc(r.by) + '">' + esc(r.by) + '</i>' : '')) + (r.rank || '') + devPill(r) + '</span>'
           + '<span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>'
           + '<span class="ui-dwd"><span class="ui-dmeta"><span class="ui-dloc">' + svg('pin') + '<span>' + esc(r.area) + '</span></span><span class="ui-dprj">' + esc(r.project) + '</span></span><strong class="ui-dname">' + esc(r.name) + '</strong><span class="ui-dprice">' + esc(r.price) + '</span>'
           + '<span class="ui-dchips">' + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '" title="' + esc(r.plan) + '">' + esc(r.plan) + '</span>' : '') + '</span>' + (r.by && !r.direct ? '<span class="ui-dby">' + esc(r.by) + '</span>' : '') + credits(r) + '</span>');

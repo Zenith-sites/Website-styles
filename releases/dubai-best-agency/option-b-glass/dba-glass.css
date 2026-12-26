@@ -1976,3 +1976,29 @@ html.ui-mf-lock { overflow: hidden; }
   .dba-home .ui-deck[data-view="grid"] .ui-dnm { font-size: 1em; }
   .dba-home .ui-deck[data-view="grid"] .ui-dar { font-size: .92em; }
 }
+
+/* ---- 49. R79: the map pin is a small "Map" pill in the card's bottom corner (inline-end), folded-map icon; text only on wide cards (>= 360px), icon only on small ones.
+   The place line gets a small quiet pin glyph at text size (before: an invisible 24px slot under the big teal pin, which did not match the text). ---- */
+.dba-home .ui-pin.is-card { background: #1d1b55; border: 1px solid rgb(255 255 255 / .32); box-shadow: 0 6px 16px rgb(5 8 30 / .4); }
+.dba-home .ui-pin.is-card { font-size: clamp(10.5px, calc(var(--ui-cu, 12.5px) * .92), 15px); height: 2.3em; padding: 0 .9em; gap: .5em; font-weight: 700; }
+.dba-home .ui-pin.is-card svg { inline-size: 1.3em; block-size: 1.3em; }
+.dba-home .ui-pin.is-card.icon { width: 2.5em; height: 2.5em; padding: 0; }
+@media (max-width: 920px) { .dba-home .ui-pin.is-card.icon { width: 30px; height: 30px; } .dba-home .ui-pin.is-card.icon svg { inline-size: 16px; block-size: 16px; } }
+.dba-home .ui-pin.is-card:hover { background: #2a2877; }
+.dba-home .ui-pin.is-card[aria-pressed="true"] { background: var(--ui-pin-on, #ffb43a); }
+.dba-home .ui-deck[data-view][data-card] .ui-dloc svg { inline-size: 1em; block-size: 1em; margin: 0; opacity: .7; color: var(--ui-i-muted); }
+.dba-home .ui-deck[data-view][data-card] .ui-dloc { gap: .35em; }
+@media (min-width: 921px) {
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr { margin-inline-end: 5.6em; }
+}
+@container (max-width: 359px) {
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dcr { margin-inline-end: 3.1em; }
+}
+@media (max-width: 920px) {
+  .dba-home .ui-deck[data-view="grid"] .ui-dar { padding-inline-end: 34px; }
+  .dba-home .ui-deck[data-view="list"] .ui-dcr { padding-inline-end: 38px; }
+}
+@media (max-width: 920px) {          /* phones: the "Zenith Direct" label used to lie under the text lines; it is now a small gold tick above the map pin (full label stays in the tooltip / list view) */
+  .dba-home .ui-deck[data-view="grid"] .ui-dph .ui-dd:not(.ui-dpub) { font-size: 0; gap: 0; inset: auto; bottom: 48px; inset-inline-end: 16px; inset-inline-start: auto; top: auto; z-index: 2; inline-size: 18px; block-size: 18px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--gl-accent); color: #1a1205; }
+  .dba-home .ui-deck[data-view="grid"] .ui-dph .ui-dd:not(.ui-dpub) svg { inline-size: 11px; block-size: 11px; }
+}
