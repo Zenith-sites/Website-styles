@@ -526,7 +526,7 @@
         if (!rec) { rec = makePin(item); pins.push(rec); layer.appendChild(rec.btn); }
         rec.loc = loc; rec.btn.hidden = false; used.push(rec);
         var ic = item.querySelector(ICONSEL) || item.querySelector(AREA) || item, r = ic.getBoundingClientRect();
-        if (!r.width && !r.height) { var ir = item.getBoundingClientRect(); r = { left: ir.right - 26, top: ir.top + 8, width: 0, height: 0 }; r.left += 0; }          // the card shows no place line (phones): the pin sits in the photo's top corner
+        if (!r.width && !r.height) { var ir = item.getBoundingClientRect(); r = { left: ir.right - 26, top: ir.bottom - 34, width: 0, height: 0 }; }          // the card shows no place line (phones): the pin sits in the photo's top corner
         rec.btn.style.left = (r.left + r.width / 2 - lr.left - PIN / 2) + 'px'; rec.btn.style.top = (r.top + r.height / 2 - lr.top - PIN / 2 + (!r.width ? PIN / 2 : 0)) + 'px';
         rec.btn.setAttribute('aria-label', (L.open || 'Show {name} on map').replace('{name}', titleOf(item)));
         rec.btn.style.visibility = faded.indexOf(item) > -1 ? 'hidden' : '';
@@ -1952,7 +1952,7 @@
         cards = document.querySelectorAll(sels[s]);
         for (i = 0; i < cards.length && rows.length < max; i++) {
           c = cards[i]; im = c.querySelector(C.photo || 'img'); if (!im || !(im.currentSrc || im.getAttribute('src'))) continue;
-          r = { card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage), plan: tx(c, C.plan || '.dba-payment:not(.dba-compact-plan)'), by: tx(c, C.by || '.dba-attribution strong, .dba-publisher'), facts: [] }; r.direct = isDirect(r.by);
+          r = { card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage), plan: tx(c, C.plan || '.dba-payment:not(.dba-compact-plan)'), by: tx(c, C.by || '.dba-attribution strong, .dba-publisher'), facts: [], rank: (function () { var e = c.querySelector(C.rank || '.dba-importance'); return e ? e.outerHTML : ''; })() }; r.direct = isDirect(r.by);          // rank = the importance pill (4 coloured 3-step bars) the card shows on its photo
           Array.prototype.forEach.call(c.querySelectorAll(C.facts || '.dba-facts > span'), function (f) { var t = f.textContent.replace(/\s+/g, ' ').trim(); if (t) r.facts.push(t); });
           if (/on request/i.test(r.project)) r.project = '';          // the site's placeholder "Project on request" says nothing: the listing name takes its place
           k = r.price + '|' + r.name; r.key = k; if (seen[k]) continue; seen[k] = 1; rows.push(r);
@@ -2165,7 +2165,7 @@
       if (g) { var em = g.querySelector('.ui-dempty'); if (em) { g.innerHTML = ''; } for (i = 0; i < g.children.length && same; i++) if (!rows[i] || rows[i].key !== g.children[i].getAttribute('data-k')) same = false; if (!same) g.innerHTML = ''; }          // a richer card appeared for an earlier slot while the page was still rendering: draw the deck again
       if (!g) { deck.innerHTML = ''; deckHead(); g = el('div', 'ui-dgrid'); deck.appendChild(g); }
       function add(r, i) {
-        var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd">' + svg('ok') + esc(tr('direct')) + '</i>' : '') + '</span>'
+        var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em>' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd">' + svg('ok') + esc(tr('direct')) + '</i>' : (r.by ? '<i class="ui-dd ui-dpub" title="' + esc(r.by) + '">' + esc(r.by) + '</i>' : '')) + (r.rank || '') + '</span>'
           + '<span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>'
           + '<span class="ui-dwd"><span class="ui-dmeta"><span class="ui-dloc">' + svg('pin') + '<span>' + esc(r.area) + '</span></span><span class="ui-dprj">' + esc(r.project) + '</span></span><strong class="ui-dname">' + esc(r.name) + '</strong><span class="ui-dprice">' + esc(r.price) + '</span>'
           + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '">' + esc(r.plan) + '</span>' : '') + (r.by && !r.direct ? '<span class="ui-dby">' + esc(r.by) + '</span>' : '') + '</span>');
