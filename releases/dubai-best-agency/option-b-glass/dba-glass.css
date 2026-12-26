@@ -2002,3 +2002,12 @@ html.ui-mf-lock { overflow: hidden; }
   .dba-home .ui-deck[data-view="grid"] .ui-dph .ui-dd:not(.ui-dpub) { font-size: 0; gap: 0; inset: auto; bottom: 48px; inset-inline-end: 16px; inset-inline-start: auto; top: auto; z-index: 2; inline-size: 18px; block-size: 18px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--gl-accent); color: #1a1205; }
   .dba-home .ui-deck[data-view="grid"] .ui-dph .ui-dd:not(.ui-dpub) svg { inline-size: 11px; block-size: 11px; }
 }
+
+/* ---- 50. R80: card map pin = icon without a fill: white on dark surfaces, black on light ones (was a dark indigo pill) ---- */
+.dba-home .ui-pin.is-card { background: transparent; box-shadow: none; color: var(--gl-text) !important; border: 1px solid color-mix(in srgb, currentColor 32%, transparent); backdrop-filter: none; }
+.dba-home .ui-pin.is-card:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.dba-home .ui-pin.is-card[aria-pressed="true"] { background: var(--ui-pin-on, #ffb43a); color: #1a1203 !important; border-color: transparent; }
+.dba-home .ui-dmap svg { color: currentColor; }
+@media (max-width: 920px) {          /* phone/tablet grid cards: the pin sits on the photo's dark gradient in every theme */
+  .dba-home .ui-deck[data-view="grid"] .ui-pin.is-card:not([aria-pressed="true"]) { color: #fff !important; text-shadow: 0 1px 4px rgb(0 0 0 / .5); }
+}
