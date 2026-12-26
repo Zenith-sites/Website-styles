@@ -170,6 +170,7 @@ window.SITE_UI = {
   gallery: { photo: '.dba-photo', controls: '.dba-gallery-controls' },   /* photo gallery arrows: transition between photos + segmented position bar */
   map: {
     container: '.dba-cards', item: '.dba-property', photo: '.dba-photo', name: '.dba-list-name', project: '.dba-project', area: '.dba-area',
+    deck: { container: '.ui-dgrid', item: '.ui-dc', name: '.ui-dname', project: '.ui-dprj', area: '.ui-dloc span', icon: '.ui-dloc svg' },     /* round 70: the hero cards are the list now, the map works on them exactly as it did on the Properties cards */
     button: { anchor: '.dba-chips', before: '.dba-sort' },     /* "Map" button (all projects) right of the filter chips */
     /* key = the project name shown on the card; value = [latitude, longitude, short place label] */
     locations: {

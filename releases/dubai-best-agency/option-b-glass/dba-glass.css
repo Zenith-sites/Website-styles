@@ -1325,8 +1325,6 @@ html.gl-lite[data-theme="light"] .dba-home .ui-veil { background: rgba(255, 255,
   .dba-home .ui-dloc span, .dba-home .ui-dprj, .dba-home .ui-dname, .dba-home .ui-dprice, .dba-home .ui-dfacts > span, .dba-home .ui-dplan { unicode-bidi: plaintext; }
   .dba-home [dir="rtl"] .ui-dname, .dba-home [dir="rtl"] .ui-dprice, .dba-home [dir="rtl"] .ui-dplan { text-align: right; }
 }
-@media (min-width: 921px) and (max-height: 820px) { .dba-home .ui-dplan { display: none; } }
-@media (min-width: 921px) and (max-height: 700px) { .dba-home .ui-dfacts { display: none; } }
 @media (min-width: 921px) and (max-width: 1180px) { .dba-home .ui-dsearch .ui-if { padding-inline: calc(10px * var(--uu)); } .dba-home .ui-dsearch .ui-igo { padding: 0 calc(14px * var(--uu)); } .dba-home .ui-dsearch .ui-igo svg { display: none; } .dba-home .ui-dwd { padding-inline: calc(10px * var(--uu)); } }
 @media (min-width: 921px) { .dba-home .ui-dwd { display: flex; } }
 @media (max-width: 920px) { .dba-home .ui-dwd { display: none; } }
@@ -1777,8 +1775,38 @@ html.ui-mf-lock { overflow: hidden; }
   .dba-home .ui-mf { background: linear-gradient(var(--ui-i-solid), var(--ui-i-solid)), #0b1222; }
   :root[data-theme="light"] .dba-home .ui-mf { background: linear-gradient(var(--ui-i-solid), var(--ui-i-solid)), #fff; }
 }
-@media (max-width: 920px) { .dba-home .zen-hero.ui-grow .ui-dgrid { --ui-row-h: 158px; grid-auto-rows: var(--ui-row-h); } }
+@media (max-width: 920px) { .dba-home .zen-hero.ui-grow .ui-dgrid { grid-auto-rows: var(--ui-row-h, 124px); } }
 /* 41c: the live site's night theme paints every select/input with its own solid fill (higher specificity); the strip fields must stay transparent in the glass bar */
 .dba-home .ui-dsearch .ui-if :is(input, select) { background-color: transparent !important; box-shadow: none !important; }
 @media (max-width: 920px) { .dba-home .ui-dsearch .ui-if input { background-color: var(--gl-fill) !important; box-shadow: inset 0 0 0 1px var(--gl-line) !important; } }
 @media (min-width: 921px) { .dba-home .ui-dsearch { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, .95fr) minmax(0, 1.15fr) minmax(0, .85fr) auto auto; } }
+
+/* ---- 42. R70: back to the one-screen composition: 3x3 cards in the first screen (hero = 100svh), more cards load when the visitor scrolls to the end of the list.
+   Card = the same horizontal card as before, NEW inner layout: gold price first, name, place / project, fact chips (bed, area, with icons) + payment-plan / ROI chip on ONE row.
+   Nothing is hidden on short screens any more: type sizes follow the screen height (svh) instead. ---- */
+.dba-home .zen-hero > .ui-dfoot { position: absolute; z-index: 3; inset-inline: var(--ui-px); top: calc(100% + 10px); }
+.dba-home .zen-hero.ui-hasfoot { margin-bottom: calc(64px * var(--uu)); }
+.dba-home .zen-hero.ui-grow > .ui-dfoot { top: calc(100% + 10px); }
+@media (min-width: 921px) {
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dph { flex: 0 0 35%; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dwd { display: flex; flex-flow: row wrap; align-content: center; align-items: center; justify-content: flex-start; gap: calc(clamp(2px, .5svh, 5px) * var(--uu)) calc(6px * var(--uu)); padding: calc(clamp(4px, 1svh, 10px) * var(--uu)) calc(clamp(10px, 1vw, 16px) * var(--uu)); overflow: hidden; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dwd > * { min-width: 0; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dprice { order: 1; flex: 0 0 100%; font: 800 calc(clamp(15px, min(2.5svh, 1.6vw), 23px) * var(--uu))/1.1 var(--dba-font-sans); letter-spacing: -.01em; white-space: nowrap; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dname { order: 2; flex: 0 0 100%; font: 700 calc(clamp(12px, 1.6svh, 15px) * var(--uu))/1.2 var(--dba-font-sans); }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dmeta { order: 3; flex: 0 0 100%; justify-content: flex-start; gap: calc(5px * var(--uu)); font-size: calc(clamp(11px, 1.5svh, 13px) * var(--uu)); }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dloc { flex: 0 1 auto; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dprj { max-width: 55%; font-weight: 600; color: var(--ui-i-muted); }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dprj:not(:empty)::before { content: "\00B7"; margin-inline-end: calc(5px * var(--uu)); font-weight: 400; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dfacts { display: contents; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dfacts > span { order: 4; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dfacts > span, .dba-home .ui-deck:not([data-card="tile"]) .ui-dplan { display: inline-flex; align-items: center; gap: calc(5px * var(--uu)); max-width: 100%; padding: calc(clamp(2px, .45svh, 4px) * var(--uu)) calc(8px * var(--uu)); border-radius: 99px; background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); font: 600 calc(clamp(10.5px, 1.4svh, 12px) * var(--uu))/1.2 var(--dba-font-sans); color: var(--gl-text); white-space: nowrap; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dplan { order: 5; align-self: auto; flex: 0 1 auto; white-space: normal; border-radius: calc(10px * var(--uu)); line-height: 1.15; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dplan.is-roi { background: color-mix(in srgb, var(--gl-accent) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gl-accent) 55%, transparent); color: var(--gl-accent-text); }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dfacts > .f-bed::before, .dba-home .ui-deck:not([data-card="tile"]) .ui-dfacts > .f-area::before { content: ""; flex: none; inline-size: calc(12px * var(--uu)); block-size: calc(12px * var(--uu)); background: var(--gl-accent-text); -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dfacts > .f-bed { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 15h18M7 9V6h4v3'/%3E%3C/svg%3E"); }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dfacts > .f-area { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6'/%3E%3C/svg%3E"); }
+  .dba-home .ui-deck:not([data-card="tile"]) .ui-dby { display: none; }
+}
+/* the map pin sits on the card's place icon and replaces it: keep a pin-sized slot so the text is never covered */
+.dba-home .ui-dloc svg { inline-size: calc(24px * var(--uu)); block-size: calc(24px * var(--uu)); margin-inline-end: calc(-2px * var(--uu)); opacity: 0; }
+@media (max-width: 700px) { .dba-home .ui-dloc svg { inline-size: 28px; block-size: 28px; } }
