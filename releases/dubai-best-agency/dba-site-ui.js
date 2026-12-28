@@ -2002,6 +2002,27 @@
       }
       return rows;
     }
+    /* a suggestion in the role overlay / funnel: open that property's real dialog and fold the overlay first, so the page behind the dialog is the clear listing page, not the frosted overlay.
+       The funnel's rows are read from the site's featured cards; on the live site the button of such a card only filters the list to its project (no dialog), so the same listing is looked up in the real list (same listing id, or same price + name) and opened there.
+       If it is not loaded yet: use the card's own button (it filters the list) and open the match as soon as the list shows it. */
+    function openRes(r) {
+      var op = (I.showcase || {}).open || '.dba-open-photo', li = (I.list || {}).item || '.dba-property', i, tgt = null, o;
+      function same(y) { return (r.listingId && y.listingId === r.listingId) || (y.price === r.price && y.name === r.name); }
+      if (hero.classList.contains('ui-ov') && !miniOn) toMini();
+      var pg = readPage(); for (i = 0; i < pg.length && !tgt; i++) if (same(pg[i])) tgt = pg[i];
+      if (tgt) { openCard(tgt); return; }
+      if (merged) { var all = allRows(); for (i = 0; i < all.length; i++) if (same(all[i])) { openRow(all[i]); return; } }
+      o = r.card && r.card.querySelector(op);
+      if (!o) { openCard(r); return; }
+      if (r.card.matches && r.card.matches(li)) { o.click(); return; }
+      o.click();                                                                 // featured card: filters the list to its project
+      var tries = 0, iv = setInterval(function () {
+        var now = readPage(), k, m = null; tries++;
+        for (k = 0; k < now.length && !m; k++) if (same(now[k])) m = now[k];
+        if (!m && now.length === 1 && tries > 3) m = now[0];
+        if (m) { clearInterval(iv); openCard(m); } else if (tries > 16) clearInterval(iv);
+      }, 250);
+    }
     function openCard(r) { var o = r.card.querySelector((I.showcase || {}).open || '.dba-open-photo'); if (o) o.click(); else jump('#properties'); }
     function deckHead() {
       var n = total(), h = el('div', 'ui-dhd', n ? '<i></i><b>' + esc(n) + '</b> <span>' + esc(tr('buy.live')) + '</span>' : '<span>' + esc(tr('buy.featured')) + '</span>'), a = el('a', 'ui-dall', '<span>' + esc(tr('deck.all')) + '</span>' + svg('arrow'));
@@ -2456,7 +2477,7 @@
         var l = el('div', 'ui-ires');
         m.rows.forEach(function (r) {
           var rb = el('button', 'ui-rs', resHTML(r));
-          rb.type = 'button'; rb.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); rb.addEventListener('click', function () { track('listing_opened', { from: 'invest', stage: stageOf(r) }); openCard(r); }); l.appendChild(rb);
+          rb.type = 'button'; rb.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); rb.addEventListener('click', function () { track('listing_opened', { from: 'invest', stage: stageOf(r) }); openRes(r); }); l.appendChild(rb);
         });
         if (!m.rows.length) l.appendChild(el('p', 'ui-wait', esc(tr('inv.near'))));
         wrap.appendChild(l);
@@ -2505,7 +2526,7 @@
     }
     function resCard(r, from) {
       var rb = el('button', 'ui-rs', resHTML(r));
-      rb.type = 'button'; rb.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); rb.addEventListener('click', function () { track('listing_opened', { from: from, stage: stageOf(r) }); openCard(r); }); return rb;
+      rb.type = 'button'; rb.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); rb.addEventListener('click', function () { track('listing_opened', { from: from, stage: stageOf(r) }); openRes(r); }); return rb;
     }
     function reportBox(m, key, see, note) {
       var box = el('div', 'ui-rep'), best = null, i;
