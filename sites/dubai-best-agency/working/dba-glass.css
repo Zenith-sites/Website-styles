@@ -2090,3 +2090,7 @@ html.ui-scroll-lock body { overflow: hidden; }
 @media (max-width: 920px) { .dba-home .ui-ph { min-height: 96px; padding: 14px 18px; } .dba-home .ui-ph i { width: 32px; height: 32px; } }
 /* the site's own Location field joins every sentence; the investor sentence has no location blank */
 .dba-home .ui-flow[data-k="investor"] .dba-hero-area, .dba-home .ui-flow[data-k="investor"] .ui-sen .dba-hero-area { display: none !important; }
+
+/* ---- 55. R87: "Clear all" next to the active-filter chips: a little more visible than a bare underlined word ---- */
+.dba-home .ui-dac .ui-dclr { color: var(--gl-text); font-weight: 600; opacity: .85; }
+.dba-home .ui-dac .ui-dclr:hover { opacity: 1; }
