@@ -2429,7 +2429,7 @@
     }
 
     /* ---- investor path: two short questions -> where to start (listings already on the page), remembered for the rest of the visit ---- */
-    var GOALS = ['roi', 'plan', 'rent', 'pool', 'part'];            // what the investor is after (order = the order in the select)
+    var GOALS = ['roi', 'plan', 'rent', 'part'];            // what the investor is after (order = the order in the select)
     function stageOf(r) { var t = r.stage || ''; return /pool/i.test(t) ? 'pool' : /partner/i.test(t) ? 'part' : /off-?plan/i.test(t) ? 'plan' : 'other'; }
     function budgetOf(i) { var b = (V.budgets || [])[i - 1] || {}; return { min: b.min || 0, max: b.max || 0 }; }
     function shortlist(out) {                           // three different projects first (the same building twice says little), then fill up with the remaining units
@@ -2441,7 +2441,7 @@
     function numIn(re, r) { var m = re.exec(r.facts.join(' ') + ' ' + (r.plan || '') + ' ' + (r.card ? r.card.textContent : '') + ' ' + (r.cardFull ? r.cardFull.textContent : '')); return m ? parseFloat(String(m[1]).replace(/,/g, '')) || 0 : 0; }
     function roiOf(r) { return numIn(/ROI[^\d]{0,14}([\d.,]+)\s*%/i, r); }                      // "Projected ROI 51.38%"
     function yieldOf(r) { return numIn(/yield[^\d]{0,14}([\d.,]+)\s*%/i, r); }                    // "Rental yield 7.2%" (none of the listings publishes one yet)
-    function hasPlan(r) { var t = r.facts.join(' ') + ' ' + (r.plan || ''); return stageOf(r) === 'plan' && /\d+\s*%|post-?handover|instal/i.test(t) && !/full payment/i.test(t); }
+    function hasPlan(r) { var t = r.facts.join(' ') + ' ' + (r.plan || ''); return (stageOf(r) === 'plan' && /\d+\s*%|post-?handover|instal/i.test(t) && !/full payment/i.test(t)) || /mortgage|financ|\bloan/i.test(t); }      // developer payment plan, or any card that mentions financing / a loan / a mortgage
     function matches(goal, max, loc) {                  // goal '' = any; max = the most the visitor wants to pay (0 = any budget)
       var rows = inArea(readCards(60, '.dba-property'), loc).map(enrich), out = [], exact = true;
       function fits(r) { return !max || num(r.price) <= max; }
