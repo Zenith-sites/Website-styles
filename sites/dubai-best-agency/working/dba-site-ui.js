@@ -2135,9 +2135,10 @@
       return '<span class="ui-dchips">' + ((r.facts || []).length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '" title="' + esc(r.plan) + '">' + esc(r.plan) + '</span>' : '') + '</span>';
     }
     function enrich(r) {                                 // the hero's featured cards carry less than the Properties list's cards (bedrooms, size, developer, agent): borrow the missing parts from the same listing (same price + name) when the deck has loaded it
-      if (!merged || (r.dev && r.facts && r.facts.length && r.plan)) return r;
-      var all = allRows(), i, o = null; for (i = 0; i < all.length; i++) if (all[i] !== r && all[i].price === r.price && all[i].name === r.name) { o = all[i]; break; }
+      if (r.dev && r.facts && r.facts.length && r.plan) return r;
+      var all = (merged ? allRows() : []).concat(readPage()), i, o = null; for (i = 0; i < all.length; i++) if (all[i] !== r && all[i].price === r.price && all[i].name === r.name) { o = all[i]; break; }
       if (!o) return r;
+      if (!r.cardFull && o.card) r.cardFull = o.card;                               // the fuller card of the same listing (ROI / yield / payment text)
       ['facts', 'dev', 'lby', 'cby', 'plan', 'by'].forEach(function (k) { var v = r[k]; if ((!v || !v.length) && o[k] && o[k].length) r[k] = o[k]; });
       return r;
     }
@@ -2428,7 +2429,7 @@
     }
 
     /* ---- investor path: two short questions -> where to start (listings already on the page), remembered for the rest of the visit ---- */
-    var GOALS = ['plan', 'pool', 'part'];
+    var GOALS = ['roi', 'plan', 'rent', 'pool', 'part'];            // what the investor is after (order = the order in the select)
     function stageOf(r) { var t = r.stage || ''; return /pool/i.test(t) ? 'pool' : /partner/i.test(t) ? 'part' : /off-?plan/i.test(t) ? 'plan' : 'other'; }
     function budgetOf(i) { var b = (V.budgets || [])[i - 1] || {}; return { min: b.min || 0, max: b.max || 0 }; }
     function shortlist(out) {                           // three different projects first (the same building twice says little), then fill up with the remaining units
@@ -2437,23 +2438,36 @@
       while (pick3.length < 3 && rest.length) pick3.push(rest.shift());
       return pick3;
     }
-    function matches(goal, bi, loc) {
-      var rows = inArea(readCards(60, '.dba-property'), loc), b = bi ? budgetOf(bi) : { min: 0, max: 0 }, out = [], exact = true;
-      function ok(r, relax) { var p = num(r.price); return stageOf(r) === goal && (relax || !bi || ((!b.min || p >= b.min) && (!b.max || p <= b.max))); }
-      out = rows.filter(function (r) { return ok(r); });
-      if (!out.length) { out = rows.filter(function (r) { return ok(r, true); }); exact = false; }
-      out.sort(function (a, c) { return (c.direct ? 1 : 0) - (a.direct ? 1 : 0) || (goal === 'pool' ? num(a.price) - num(c.price) : 0); });
-      return { rows: shortlist(out), exact: exact, all: out.length, dir: out.filter(function (r) { return r.direct; }).length, none: loc ? 'rep.noarea' : '' };
+    function numIn(re, r) { var m = re.exec(r.facts.join(' ') + ' ' + (r.plan || '') + ' ' + (r.card ? r.card.textContent : '') + ' ' + (r.cardFull ? r.cardFull.textContent : '')); return m ? parseFloat(String(m[1]).replace(/,/g, '')) || 0 : 0; }
+    function roiOf(r) { return numIn(/ROI[^\d]{0,14}([\d.,]+)\s*%/i, r); }                      // "Projected ROI 51.38%"
+    function yieldOf(r) { return numIn(/yield[^\d]{0,14}([\d.,]+)\s*%/i, r); }                    // "Rental yield 7.2%" (none of the listings publishes one yet)
+    function hasPlan(r) { var t = r.facts.join(' ') + ' ' + (r.plan || ''); return stageOf(r) === 'plan' && /\d+\s*%|post-?handover|instal/i.test(t) && !/full payment/i.test(t); }
+    function matches(goal, max, loc) {                  // goal '' = any; max = the most the visitor wants to pay (0 = any budget)
+      var rows = inArea(readCards(60, '.dba-property'), loc).map(enrich), out = [], exact = true;
+      function fits(r) { return !max || num(r.price) <= max; }
+      function is(r) { return goal === 'roi' ? roiOf(r) > 0 : goal === 'plan' ? hasPlan(r) : goal === 'rent' ? yieldOf(r) > 0 : goal ? stageOf(r) === goal : true; }
+      out = rows.filter(function (r) { return is(r) && fits(r); });
+      if (!out.length && goal !== 'rent') { out = rows.filter(is); exact = false; }
+      out.sort(function (a, c) {
+        var d = goal === 'roi' ? roiOf(c) - roiOf(a) : goal === 'rent' ? yieldOf(c) - yieldOf(a) : 0;
+        return d || (c.direct ? 1 : 0) - (a.direct ? 1 : 0) || (goal === 'roi' || goal === 'rent' ? 0 : num(a.price) - num(c.price));
+      });
+      return { rows: shortlist(out), exact: exact, all: out.length, dir: out.filter(function (r) { return r.direct; }).length, none: goal === 'rent' ? 'inv.rentnone' : loc ? 'rep.noarea' : '' };
     }
-    function applyFilters(goal, bi) {                   // "See all matches": fill the page's real filters (type / off-plan chip / max price), then scroll to the list
-      var f, b = bi ? budgetOf(bi) : null, sel, i, best = null;
-      if (goal === 'part') { f = realField('Property type'); if (f) setVal(f, 'Partnership'); }
-      if (goal === 'plan') { var btns = document.querySelectorAll('.dba-chips button'); for (i = 0; i < btns.length; i++) if (/^off-?plan$/i.test(btns[i].textContent.trim())) { btns[i].click(); break; } }
-      if (b && b.max) { f = realField('Max. price'); if (f && f.options) { for (i = 0; i < f.options.length; i++) { var v = num(f.options[i].value); if (v >= b.max && (best === null || v < best)) best = v; } if (best !== null) setVal(f, String(best)); } }
-      jump((I.search || {}).section || '#properties');
+    function applyFilters(goal, max) {                  // "See all matches": fill the page's real filters (type / off-plan chip / max price), then scroll to the list; max = number (0 = any)
+      var i, btns, chip = false;
+      if (goal === 'rent') { applyReal({ purpose: 'Rent' }); return; }
+      if (goal === 'plan') { btns = document.querySelectorAll('.dba-chips button'); for (i = 0; i < btns.length; i++) if (/^off-?plan$/i.test(btns[i].textContent.trim())) { btns[i].click(); chip = true; break; } }
+      function fields() {                                // after the chip: on the live page a chip click re-renders the filters and would drop a value set before it
+        var f, best = null, k;
+        if (goal === 'part') { f = realField('Property type'); if (f) setVal(f, 'Partnership'); }
+        if (max) { f = realField('Max. price'); if (f && f.options) { for (k = 0; k < f.options.length; k++) { var v = num(f.options[k].value); if (v >= max && (best === null || v < best)) best = v; } if (best !== null) setVal(f, String(best)); } }
+        jump((I.search || {}).section || '#properties');
+      }
+      if (chip) setTimeout(fields, 450); else fields();
     }
     function summary(it) {
-      var a = [tr('bar.invest')]; if (it.g) a.push(tr('inv.' + it.g)); if (it.b) a.push(tr('inv.b' + it.b)); return a.join(' \u00b7 ');
+      var a = [tr('bar.invest')]; if (it.g) a.push(tr('inv.' + it.g)); if (it.b) a.push(it.b >= 1000 ? tr('inv.upto').replace('{n}', short(it.b)) : tr('inv.b' + it.b)); return a.join(' \u00b7 ');
     }
     function leadLinks(where) {
       var w = el('div', 'ui-ilinks'); [['advisor', 'door', true], ['brochure', 'doc', false]].forEach(function (x) {
@@ -2472,7 +2486,7 @@
         }); wrap.appendChild(l);
       }
       function result() {
-        var m = matches(st.g, st.b), it = { i: V.role, g: st.g, b: st.b || 0 }; intentSet(it);
+        var m = matches(st.g, budgetOf(st.b).max), it = { i: V.role, g: st.g, b: st.b || 0 }; intentSet(it);
         wrap.setAttribute('data-step', 'res'); wrap.innerHTML = '<p class="ui-iq1"><b>' + esc(tr('inv.res')) + '</b> ' + esc(summary(it)) + '</p>';
         var l = el('div', 'ui-ires');
         m.rows.forEach(function (r) {
@@ -2483,7 +2497,7 @@
         wrap.appendChild(l);
         if (m.rows.length && !m.exact) wrap.appendChild(el('p', 'ui-inote', esc(tr('inv.near'))));
         var row = el('div', 'ui-iact'), all = el('button', 'ui-il is-main ui-iall', svg('search') + '<span>' + esc(tr('inv.all')) + '</span>'), redo = el('button', 'ui-il ui-iredo', '<span>' + esc(tr('inv.redo')) + '</span>'); all.type = redo.type = 'button';
-        all.addEventListener('click', function () { track('cta_clicked', { cta: 'see_all', where: 'invest' }); applyFilters(st.g, st.b); }); redo.addEventListener('click', function () { intentSet(null); start(); });
+        all.addEventListener('click', function () { track('cta_clicked', { cta: 'see_all', where: 'invest' }); applyFilters(st.g, budgetOf(st.b).max); }); redo.addEventListener('click', function () { intentSet(null); start(); });
         row.appendChild(all); var ll = leadLinks('invest'); if (ll) { while (ll.firstChild) row.appendChild(ll.firstChild); } row.appendChild(redo); wrap.appendChild(row);
         wrap.appendChild(el('p', 'ui-inote ui-risk', esc(tr('inv.note'))));
       }
@@ -2539,11 +2553,24 @@
       var ll = leadLinks(key); if (ll) while (ll.firstChild) row.appendChild(ll.firstChild);
       box.appendChild(row); if (note) box.appendChild(el('p', 'ui-inote ui-risk', esc(tr('inv.note')))); return box;
     }
+    function hintBox(key) {                              // before the visitor has chosen anything: an empty frame the size of the cards (so nothing jumps when the matches appear) + the same action buttons
+      var box = el('div', 'ui-rep is-idle'), l = el('div', 'ui-ires is-ph');
+      l.appendChild(el('p', 'ui-ph', '<i aria-hidden="true">' + svg('chart') + '</i><span>' + esc(tr('inv.hint')) + '</span>')); box.appendChild(l);
+      var row = el('div', 'ui-iact'), all = el('button', 'ui-il is-main ui-iall', svg('search') + '<span>' + esc(tr('inv.all')) + '</span>'); all.type = 'button';
+      all.addEventListener('click', function () { track('cta_clicked', { cta: 'see_all', where: key }); jump((I.search || {}).section || '#properties'); if (G && deckOn && !miniOn) setTimeout(toMini, 900); }); row.appendChild(all);
+      var ll = leadLinks(key); if (ll) while (ll.firstChild) row.appendChild(ll.firstChild);
+      box.appendChild(row); box.appendChild(el('p', 'ui-inote ui-risk', esc(tr('inv.note')))); return box;
+    }
     function flowPanel(key) {
-      var F = (I.flows || {})[key] || { kind: 'acts' }, wrap = el('div', 'ui-fl'), out = el('div', 'ui-fo'), sen = el('p', 'ui-sen'), st = F.kind === 'invest' ? { goal: 'plan', bud: '0' } : {}, touched = false;
+      var F = (I.flows || {})[key] || { kind: 'acts' }, wrap = el('div', 'ui-fl'), out = el('div', 'ui-fo'), sen = el('p', 'ui-sen'), st = F.kind === 'invest' ? { goal: '', bud: '0' } : {}, touched = false;      // investor: nothing is chosen at first, so nothing is suggested until the visitor changes the sentence
+      function budgetOpts() {                                       // "Up to AED x": the steps of the page's own Max. price field (so "See all" lands on the same value), else a short fixed list
+        var f = realField('Max. price'), o = [{ v: '0', t: tr('inv.b0') }], list = [];
+        if (f && f.options) Array.prototype.forEach.call(f.options, function (op) { var n = num(op.value); if (n) list.push(n); }); else list = [500000, 1000000, 2500000, 5000000];
+        list.forEach(function (n) { o.push({ v: String(n), t: tr('inv.upto').replace('{n}', short(n)) }); }); return o;
+      }
       function opts(name) {
         if (name === 'loc') return [{ v: '', t: tr('o.loc') }].concat(locAreas().map(function (a) { return { v: a, t: a }; }));
-        if (F.kind === 'invest') return name === 'goal' ? GOALS.map(function (g) { return { v: g, t: tr('inv.' + g) }; }) : [0, 1, 2, 3].map(function (n) { return { v: String(n), t: tr('inv.b' + n) }; });
+        if (F.kind === 'invest') return name === 'goal' ? [{ v: '', t: tr('inv.g0') }].concat(GOALS.map(function (g) { return { v: g, t: tr('inv.' + g) }; })) : budgetOpts();
         var f = (F.slots || {})[name] && realField(F.slots[name]), o = []; if (!f || !f.options) return [{ v: '', t: tr('o.' + name) }];
         Array.prototype.forEach.call(f.options, function (op, i) { o.push({ v: op.value, t: i === 0 ? tr('o.' + name) : name === 'price' ? 'AED ' + short(num(op.value)) : op.textContent.trim() }); }); return o;
       }
@@ -2558,7 +2585,7 @@
         var m = /^\{(\w+)\}$/.exec(p);
         if (m && m[1] === 'role') { cur.appendChild(document.createTextNode('')); var rb = el('b', 'ui-role'); rb.textContent = trs(key); cur.appendChild(rb); return; }      // {role}: the chosen card's short name (Developer / Agency / Seller)
         if (m && m[1] === 'loc') {                                    // optional last unit "Location [Any area]": nothing at all when the config switches it off or there are no areas
-          if (!locOn() || locAreas().length < 2) return;
+          if (F.kind === 'invest' || !locOn() || locAreas().length < 2) return;      // the investor sentence has no location blank
           flush(); cur.classList.add('ui-lw'); cur.appendChild(document.createTextNode(tr('loc.l'))); cur.appendChild(slot('loc')); flush(); return;
         }
         if (m) { cur.appendChild(slot(m[1])); return; }
@@ -2568,8 +2595,10 @@
       function render() {
         out.innerHTML = '';
         if (F.kind === 'invest' && V) {
-          var bi = +st.bud, m = matches(st.goal, bi || 0, st.loc); if (touched) intentSet({ i: V.role, g: st.goal, b: bi || 0 });
-          out.appendChild(reportBox(m, 'invest', function () { intentSet({ i: V.role, g: st.goal, b: bi || 0 }); applyFilters(st.goal, bi || 0); if (st.loc) { var lf = realField('Location or project'); if (lf) setVal(lf, st.loc); } if (G && deckOn && !miniOn) setTimeout(toMini, 900); }, true));
+          var mx = +st.bud || 0;
+          if (!touched || (!st.goal && !mx)) { out.appendChild(hintBox('invest')); return; }
+          var m = matches(st.goal, mx); intentSet({ i: V.role, g: st.goal, b: mx });
+          out.appendChild(reportBox(m, 'invest', function () { intentSet({ i: V.role, g: st.goal, b: mx }); applyFilters(st.goal, mx); if (G && deckOn && !miniOn && st.goal !== 'rent') setTimeout(toMini, 900); }, true));
         } else if (F.kind === 'buy') {
           out.appendChild(reportBox(matchBuy(st), 'buy', function () { applyReal({ purpose: 'Buy', type: st.type, beds: st.beds, price: st.price, loc: st.loc || '' }); }));
         } else if (F.kind === 'rent') {

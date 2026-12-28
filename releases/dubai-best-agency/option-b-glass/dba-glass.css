@@ -2080,3 +2080,13 @@ html.ui-mf-lock { overflow: hidden; }
 /* ---- 53. R83: no page scroll while the role-cards overlay is open (class set by site-ui.js when the overlay fits the screen; the scrollbar space stays reserved so nothing jumps) ---- */
 html.ui-scroll-lock { overflow: hidden; scrollbar-gutter: stable; overscroll-behavior: none; }
 html.ui-scroll-lock body { overflow: hidden; }
+
+/* ---- 54. R85: the investor sentence starts empty - a frame the size of the three cards (so nothing jumps when the matches appear) instead of suggestions ---- */
+.dba-home .ui-ires.is-ph { grid-template-columns: minmax(0, 1fr); }
+.dba-home .ui-ph { margin: 0; min-height: calc(188px * var(--uu, 1)); display: grid; place-content: center; justify-items: center; gap: 10px; padding: 18px 24px; text-align: center; border-radius: var(--ui-r-card, 18px); color: var(--ui-i-muted); font: 500 calc(15px * var(--uu, 1))/1.45 var(--dba-font-sans); background: color-mix(in srgb, var(--gl-fill) 55%, transparent); box-shadow: inset 0 0 0 1.5px var(--gl-line); outline: 1.5px dashed color-mix(in srgb, var(--gl-line) 90%, transparent); outline-offset: -7px; }
+.dba-home .ui-ph i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--gl-accent-text); background: var(--gl-fill); box-shadow: inset 0 0 0 1px var(--gl-line); }
+.dba-home .ui-ph i svg { width: 20px; height: 20px; }
+.dba-home .ui-ph span { max-width: 36em; }
+@media (max-width: 920px) { .dba-home .ui-ph { min-height: 96px; padding: 14px 18px; } .dba-home .ui-ph i { width: 32px; height: 32px; } }
+/* the site's own Location field joins every sentence; the investor sentence has no location blank */
+.dba-home .ui-flow[data-k="investor"] .dba-hero-area, .dba-home .ui-flow[data-k="investor"] .ui-sen .dba-hero-area { display: none !important; }
