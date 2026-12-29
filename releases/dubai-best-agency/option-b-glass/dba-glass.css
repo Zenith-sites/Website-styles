@@ -2094,3 +2094,12 @@ html.ui-scroll-lock body { overflow: hidden; }
 /* ---- 55. R87: "Clear all" next to the active-filter chips: a little more visible than a bare underlined word ---- */
 .dba-home .ui-dac .ui-dclr { color: var(--gl-text); font-weight: 600; opacity: .85; }
 .dba-home .ui-dac .ui-dclr:hover { opacity: 1; }
+
+/* ---- 56. R88: view "large cards" = 2 rows x 3 (>= 921px). The compact 3 x 3 grid stays; both fit one screen. The card is the same card, taller, with the type unit (--ui-cu) following its height, so there is room to add more information later. ---- */
+@media (min-width: 921px) {
+  .dba-home .ui-deck[data-size="lg"] .ui-dgrid { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .dba-home .ui-deck[data-size="lg"] .ui-dc { max-height: calc(440px * max(1, var(--ui-u, 1))); }
+  .dba-home .ui-deck[data-view="grid"][data-size="lg"]:not([data-card="tile"]) .ui-dph { flex-basis: 36%; }
+  .dba-home .ui-deck[data-view="grid"][data-size="lg"]:not([data-card="tile"]) :is(.ui-dph, .ui-dwd) { font-size: clamp(12.5px, min(calc(var(--ui-cu, 17px) * .76), 3.5cqw), 17px); }          /* the card is as wide as before, only taller: the type grows a little (x1.15), the extra height becomes air */
+}
+@media (max-width: 920px) { .dba-home .ui-dvw [data-v="large"] { display: none; } }

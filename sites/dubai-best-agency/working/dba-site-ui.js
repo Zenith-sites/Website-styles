@@ -1833,7 +1833,8 @@
       mapf: '<path d="M14.1 5.55a2 2 0 0 0 1.8 0l3.66-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.27a2 2 0 0 1-1.79 0l-4.21-2.1a2 2 0 0 0-1.79 0l-3.66 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9l4.55-2.28a2 2 0 0 1 1.79 0z"/><path d="M15 5.76v15M9 3.24v15"/>',
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/>',
       sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.2.6 3.5 2.5 3.5 5.6"/>',
-      gridv: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>', listv: '<rect x="4" y="4" width="16" height="6" rx="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.8"/>',
+      gridv: [3.4, 9.4, 15.4].map(function (x) { return [3.4, 9.4, 15.4].map(function (y) { return '<rect x="' + x + '" y="' + y + '" width="5.2" height="5.2" rx="1.2"/>'; }).join(''); }).join(''),
+      gridl: [3.4, 9.4, 15.4].map(function (x) { return [3.4, 12.9].map(function (y) { return '<rect x="' + x + '" y="' + y + '" width="5.2" height="7.7" rx="1.3"/>'; }).join(''); }).join(''), listv: '<rect x="4" y="4" width="16" height="6" rx="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.8"/>',
       chevd: '<path d="m6 9 6 6 6-6"/>', bed: '<path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 15h18M7 9V6h4v3"/>', wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13V8H6.5A2.5 2.5 0 0 1 4 7.5z"/><path d="M16 13.5h.1"/>', home2: '<path d="M3 20h18M5 20V9l7-5 7 5v11M10 20v-5h4v5"/>', sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
       chart: '<path d="M4 4v16h16"/><path d="m7.5 15 3.5-4 3 3 5-6.5"/><path d="M16 7.5h3.5V11"/>', chat: '<path d="M20.5 12a8 8 0 0 1-11.6 7.1L4 20.3l1.3-4.5A8 8 0 1 1 20.5 12Z"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', chev: '<path d="m6 9 6 6 6-6"/>', pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>', door: '<path d="M14 3h5v18h-5M3 12h11M10 8l4 4-4 4"/>', doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'
     };
@@ -2069,7 +2070,7 @@
     function toolsBuild() {
       if (!merged) return; var f = deck.querySelector('.ui-dsearch'); if (!f || f.classList.contains('is-wait')) return;
       if (!toolsEl) {
-        toolsEl = el('div', 'ui-dtb'); toolsEl.innerHTML = '<div class="ui-dst" role="group"></div><div class="ui-dac" aria-live="polite"></div><div class="ui-dtr"><span class="ui-dcnt"></span><label class="ui-dsort"><span class="sr-only"></span><select></select></label><button type="button" class="ui-dmap">' + svg('mapf') + '<span></span></button><div class="ui-dvw" role="group"><button type="button" data-v="grid">' + svg('gridv') + '</button><button type="button" data-v="list">' + svg('listv') + '</button></div></div>';
+        toolsEl = el('div', 'ui-dtb'); toolsEl.innerHTML = '<div class="ui-dst" role="group"></div><div class="ui-dac" aria-live="polite"></div><div class="ui-dtr"><span class="ui-dcnt"></span><label class="ui-dsort"><span class="sr-only"></span><select></select></label><button type="button" class="ui-dmap">' + svg('mapf') + '<span></span></button><div class="ui-dvw" role="group"><button type="button" data-v="grid">' + svg('gridv') + '</button><button type="button" data-v="large">' + svg('gridl') + '</button><button type="button" data-v="list">' + svg('listv') + '</button></div></div>';
         toolsEl.querySelector('.ui-dvw').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b) setView(b.getAttribute('data-v')); });
         toolsEl.querySelector('.ui-dmap').addEventListener('click', function () { var b = document.querySelector('.ui-mapbtn'); if (b) b.click(); });
         toolsEl.querySelector('.ui-dsort select').addEventListener('change', function (e) { var r = sortEl(); if (r) setVal(r, e.target.value); toolsSoon(); });
@@ -2133,7 +2134,8 @@
     var merged = false, pageRows = [], visible = 0, lastTotal = null, moreBusy = false, listMO = null, moT = 0, footSig = '';
     function pageNo() { var c = document.querySelector('.dba-pages-bottom [aria-current="page"], .dba-pages [aria-current="page"]'), n = c ? parseInt(c.textContent, 10) : 1; return n > 0 ? n : 1; }
     function pagerBtn(re) { var bs = document.querySelectorAll((I.list || {}).pager || '.dba-pages button'), i, t; for (i = 0; i < bs.length; i++) { t = bs[i].getAttribute('aria-label') || bs[i].textContent; if (re.test(t) && !bs[i].disabled) return bs[i]; } return null; }
-    var viewMode = (function () { try { return localStorage.getItem('ui-view') === 'list' ? 'list' : 'grid'; } catch (e) { return 'grid'; } })();
+    var viewMode = (function () { var v = ''; try { v = localStorage.getItem('ui-view'); } catch (e) { } return v === 'list' || v === 'large' || v === 'grid' ? v : (D && (D.view === 'large' || D.view === 'list') ? D.view : 'grid'); })();      // 'grid' = compact 3 x 3, 'large' = 2 rows x 3 (bigger cards, room for more information), 'list' = one wide card per row (config intro.deck.view = the first-visit choice)
+    function largeOn() { return merged && viewMode === 'large' && wideMQ.matches && !(D.card === 'tile'); }          // >= 921px only (below that the compact grid is used and the button is hidden)
     function listOn() { return merged && viewMode === 'list'; }          // the "list" view: one wide card per row (all information has room), chosen with the grid / list switch in the tools row
     function initials(t) { var w = String(t || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean); return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase(); }
     function hue(t) { var h = 0, i; t = String(t || ''); for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360; return h; }
@@ -2166,11 +2168,11 @@
     }
     function setView(v) {
       if (v === viewMode) return; viewMode = v; try { localStorage.setItem('ui-view', v); } catch (e) { }
-      deck.setAttribute('data-view', v); visible = Math.max(visible || 0, firstN()); track('view_changed', { view: v });
+      deck.setAttribute('data-view', v === 'list' ? 'list' : 'grid'); visible = largeOn() ? firstN() : Math.max(visible || 0, firstN()); track('view_changed', { view: v });          // entering the large view starts again at its first screen (6)
       toolsSync(); fetchUntil(); growFit(); window.scrollTo({ top: Math.min(window.pageYOffset, Math.max(0, (deck.getBoundingClientRect().top + window.pageYOffset) - 90)), behavior: 'auto' });
     }
     function tileOn() { return merged && D.card === 'tile' && wideMQ.matches; }      // >= 921px: photo-on-top tiles (config intro.deck.card: 'row' = the older horizontal cards)
-    function firstN() { return listOn() ? (wideMQ.matches ? (D.rowFirst || 6) : (D.rowFirstSmall || 4)) : tileOn() ? (D.tileFirst || 6) : deckMax(); }
+    function firstN() { return listOn() ? (wideMQ.matches ? (D.rowFirst || 6) : (D.rowFirstSmall || 4)) : largeOn() ? (D.largeFirst || 6) : tileOn() ? (D.tileFirst || 6) : deckMax(); }
     function totalN() { return parseInt(String(total() || '0').replace(/,/g, ''), 10) || 0; }
     function readPage() { return readCards(60, null, false, (I.list || {}).item || '.dba-property'); }
     function allRows() { var seen = {}, out = []; pageRows.forEach(function (pg, pi) { if (pg) pg.forEach(function (r) { if (seen[r.key]) return; seen[r.key] = 1; r.page = pi + 1; out.push(r); }); }); return out; }
@@ -2225,7 +2227,7 @@
       if (mapListingPage()) return;
       if (loadedView !== listingView()) { buildDeck(); return; }
       if (moreBusy) return; var g = deck.querySelector('.ui-dgrid'); if (!g) return;
-      visible += listOn() ? (wideMQ.matches ? 6 : 4) : (wideMQ.matches ? 9 : 6); track('load_more', { shown: visible }); fetchUntil();
+      visible += listOn() ? (wideMQ.matches ? 6 : 4) : largeOn() ? 6 : (wideMQ.matches ? 9 : 6); track('load_more', { shown: visible }); fetchUntil();
     }
     function openRow(r) {                                // a card of an earlier page: bring that page back in the real list, then open it there
       if (r.listingView !== listingView()) return;
@@ -2271,16 +2273,16 @@
     }
     function growFit() {                                 // one screen (3x3, hero = 100svh) until "more" is loaded; taller only when the cards would otherwise lose information
       var gg = deck.querySelector('.ui-dgrid'), n = gg ? gg.children.length : 0, wide = wideMQ.matches;
-      deck.setAttribute('data-card', tileOn() ? 'tile' : 'row'); deck.setAttribute('data-view', listOn() ? 'list' : 'grid');
+      deck.setAttribute('data-card', tileOn() ? 'tile' : 'row'); deck.setAttribute('data-view', listOn() ? 'list' : 'grid'); deck.setAttribute('data-size', largeOn() ? 'lg' : 'sm');
       var pr = hero.__uiPb || (hero.__uiPb = document.createElement('i')); pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:0;height:var(--ui-pb,24px)'; if (!pr.parentNode) hero.appendChild(pr);
       var pb = pr.offsetHeight || 24, grow = false, rowH = 0;
       if (merged && gg) {
-        var gap = parseFloat(getComputedStyle(gg).rowGap) || 12, minRow = tileOn() ? 0 : (wide ? (D.minRow || (window.innerWidth < 1250 ? 150 : 132)) : (D.minRowSmall || 124));
+        var lg = largeOn(), rowsN = lg ? 2 : 3, gap = parseFloat(getComputedStyle(gg).rowGap) || 12, minRow = tileOn() ? 0 : lg ? (D.minRowLarge || (window.innerWidth < 1250 ? 170 : 160)) : (wide ? (D.minRow || (window.innerWidth < 1250 ? 150 : 132)) : (D.minRowSmall || 124));
         var dac = toolsEl && toolsEl.querySelector('.ui-dac'), dst = toolsEl && toolsEl.querySelector('.ui-dst'), extra = 0;
         if (dac && dst && dac.offsetHeight > 0 && dac.offsetTop > dst.offsetTop + dst.offsetHeight / 2) extra = dac.offsetHeight + (parseFloat(getComputedStyle(toolsEl).rowGap) || 0);      // the active-filter chips sit on a line of their own (narrow screens): that line must not make the cards smaller
-        var avail = window.innerHeight - deck.offsetTop - gg.offsetTop - pb + extra, fitRow = Math.floor((avail - 2 * gap) / 3);
+        var avail = window.innerHeight - deck.offsetTop - gg.offsetTop - pb + extra, fitRow = Math.floor((avail - (rowsN - 1) * gap) / rowsN);
         var short = minRow > 0 && fitRow < minRow;           // a short screen: rows keep their minimum height (nothing is cut or hidden), the page scrolls a little instead
-        grow = tileOn() || listOn() || n > deckMax() || short || extra > 0; rowH = listOn() ? (D.rowH || (wide ? 136 : 158)) : Math.max(minRow, fitRow);
+        grow = tileOn() || listOn() || n > (lg ? firstN() : deckMax()) || short || extra > 0; rowH = listOn() ? (D.rowH || (wide ? 136 : 158)) : Math.max(minRow, fitRow);
       }
       hero.classList.toggle('ui-grow', !!grow);
       if (merged && rowH) hero.style.setProperty('--ui-cu', (rowH / 12).toFixed(2) + 'px'); else hero.style.removeProperty('--ui-cu');          // one type unit per card height: all sizes in a card are multiples of it, so the proportions never change with the screen
