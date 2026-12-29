@@ -859,7 +859,10 @@
     function focusCard(p) {
       if (!opened || mode !== 'column' || !colInfo) return;
       var card = cardFor(p);
-      if (card) return bringIn(card);
+      if (card) {
+        if (card.__uiShown === undefined) { arrange(cardCol(card)); showCard(card); return; }
+        return bringIn(card);
+      }
       /* the card is on another page of the list. The visitor must see ONE move, not a flip through every page: the list is hidden while
          we look, pages are tried without waiting for animations (a React click re-renders synchronously; if the list has not changed yet we poll
          for a short moment), the page of every project seen on the way is remembered (pageOf), and only the page that holds the card is shown. */
@@ -904,6 +907,11 @@
       if (scrim && scrim.parentNode) scrim.parentNode.removeChild(scrim); scrim = null;
       sel = null; curProj = null; opened = false; busy = false; mode = ''; view = 'one'; colInfo = null; revealing = false;
       if (btn) btn.setAttribute('aria-pressed', 'false');
+      if (document.querySelector('#properties[data-map-listing-page]')) {
+        document.dispatchEvent(new Event('dba:close-map-listing-page'));
+        var deck = document.querySelector('.ui-deck[data-dba-map-page-bridge]');
+        if (deck) deck.dispatchEvent(new Event('dba:render-map-listing-page'));
+      }
       place();
     }
     function closeNow() { cleanup(); }
@@ -2007,7 +2015,7 @@
        If it is not loaded yet: use the card's own button (it filters the list) and open the match as soon as the list shows it. */
     function openRes(r) {
       var op = (I.showcase || {}).open || '.dba-open-photo', li = (I.list || {}).item || '.dba-property', i, tgt = null, o;
-      function same(y) { return (r.listingId && y.listingId === r.listingId) || (y.price === r.price && y.name === r.name); }
+      function same(y) { return r.listingId ? y.listingId === r.listingId : y.price === r.price && y.name === r.name; }
       if (hero.classList.contains('ui-ov') && !miniOn) toMini();
       var pg = readPage(); for (i = 0; i < pg.length && !tgt; i++) if (same(pg[i])) tgt = pg[i];
       if (tgt) { openCard(tgt); return; }
@@ -2019,7 +2027,6 @@
       var tries = 0, iv = setInterval(function () {
         var now = readPage(), k, m = null; tries++;
         for (k = 0; k < now.length && !m; k++) if (same(now[k])) m = now[k];
-        if (!m && now.length === 1 && tries > 3) m = now[0];
         if (m) { clearInterval(iv); openCard(m); } else if (tries > 16) clearInterval(iv);
       }, 250);
     }
@@ -2058,7 +2065,7 @@
       return out;
     }
     function actives() { return allFields().filter(function (f) { return f.el.value !== '' && f.el.value != null; }); }
-    function clearAll() { allFields().forEach(function (f) { if (f.el.value !== '') setVal(f.el, ''); }); var cs = chipEls(); if (cs[0] && cs[0].getAttribute('aria-pressed') !== 'true') cs[0].click(); toolsSoon(); setTimeout(function () { var f = deck.querySelector('.ui-dsearch'); if (f) syncSearch(f); mfFill(); }, 300); }
+    function clearAll() { if (document.dispatchEvent(new CustomEvent('dba:clear-listing-filters', { cancelable: true }))) { allFields().forEach(function (f) { if (f.el.value !== '') setVal(f.el, ''); }); var cs = chipEls(); if (cs[0] && cs[0].getAttribute('aria-pressed') !== 'true') cs[0].click(); } toolsSoon(); setTimeout(function () { var f = deck.querySelector('.ui-dsearch'); if (f) syncSearch(f); mfFill(); }, 300); }
     function toolsBuild() {
       if (!merged) return; var f = deck.querySelector('.ui-dsearch'); if (!f || f.classList.contains('is-wait')) return;
       if (!toolsEl) {
@@ -2077,7 +2084,8 @@
       var cs = chipEls(), st = toolsEl.querySelector('.ui-dst'), sig0 = cs.map(function (c, i) { return i + ':' + c.getAttribute('aria-pressed') + ':' + c.textContent; }).join('|');
       if (st.getAttribute('data-sig') !== sig0) { st.setAttribute('data-sig', sig0); st.innerHTML = cs.map(function (c, i) { var t = tr('st.' + i); return '<button type="button" data-i="' + i + '" aria-pressed="' + (c.getAttribute('aria-pressed') === 'true') + '">' + esc(t !== 'st.' + i ? t : c.textContent.trim()) + '</button>'; }).join(''); }
       var all = allFields(), ac = all.filter(function (f) { return f.el.value !== '' && f.el.value != null; }), n = total(), box = toolsEl.querySelector('.ui-dac'),      // one list: the remove buttons carry the index of their field in it (a second allFields() call builds new objects, indexOf was -1 and the X did nothing)
-        stOn = cs.some(function (c, i) { return i > 0 && c.getAttribute('aria-pressed') === 'true'; }), sig = ac.map(function (f) { return f.label + '=' + optText(f.el); }).join('|') + (stOn ? '|st' : '');
+        market = document.querySelector((I.list || {}).section || '#properties'), active = market && market.getAttribute('data-active-listing-filters'),
+        stOn = active === null ? cs.some(function (c, i) { return i > 0 && c.getAttribute('aria-pressed') === 'true'; }) : active === 'true', sig = ac.map(function (f) { return f.label + '=' + optText(f.el); }).join('|') + (stOn ? '|st' : '');
       if (box.getAttribute('data-sig') !== sig) { box.setAttribute('data-sig', sig); box.innerHTML = ac.map(function (f) { var ix = all.indexOf(f); return '<button type="button" data-i="' + ix + '" aria-label="' + esc(tr('mf.remove').replace('{f}', f.label)) + '"><b>' + esc(f.label) + '</b>' + esc(optText(f.el)) + svg('x') + '</button>'; }).join('') + (ac.length + (stOn ? 1 : 0) ? '<button type="button" class="ui-dclr" data-all="1">' + esc(tr('mf.clear')) + '</button>' : ''); }
       toolsEl.querySelector('.ui-dcnt').textContent = n ? tr('tb.count').replace('{n}', n) : '';
       var sr = sortEl(), ss = toolsEl.querySelector('.ui-dsort select'), lab = toolsEl.querySelector('.ui-dsort .sr-only');
@@ -2137,7 +2145,7 @@
     }
     function enrich(r) {                                 // the hero's featured cards carry less than the Properties list's cards (bedrooms, size, developer, agent): borrow the missing parts from the same listing (same price + name) when the deck has loaded it
       if (r.dev && r.facts && r.facts.length && r.plan) return r;
-      var all = (merged ? allRows() : []).concat(readPage()), i, o = null; for (i = 0; i < all.length; i++) if (all[i] !== r && all[i].price === r.price && all[i].name === r.name) { o = all[i]; break; }
+      var all = (merged ? allRows() : []).concat(readPage()), i, o = null; for (i = 0; i < all.length; i++) if (all[i] !== r && (r.listingId ? all[i].listingId === r.listingId : all[i].price === r.price && all[i].name === r.name)) { o = all[i]; break; }
       if (!o) return r;
       if (!r.cardFull && o.card) r.cardFull = o.card;                               // the fuller card of the same listing (ROI / yield / payment text)
       ['facts', 'dev', 'lby', 'cby', 'plan', 'by'].forEach(function (k) { var v = r[k]; if ((!v || !v.length) && o[k] && o[k].length) r[k] = o[k]; });
@@ -2166,7 +2174,14 @@
     function totalN() { return parseInt(String(total() || '0').replace(/,/g, ''), 10) || 0; }
     function readPage() { return readCards(60, null, false, (I.list || {}).item || '.dba-property'); }
     function allRows() { var seen = {}, out = []; pageRows.forEach(function (pg, pi) { if (pg) pg.forEach(function (r) { if (seen[r.key]) return; seen[r.key] = 1; r.page = pi + 1; out.push(r); }); }); return out; }
-    var loadedView;
+    var loadedView, pagerRevision = 0;
+    function mapListingPage() {
+      return document.querySelector('#properties[data-map-listing-page]');
+    }
+    deck.setAttribute('data-dba-map-page-bridge', '');
+    deck.addEventListener('dba:render-map-listing-page', function () {
+      pagerRevision++; moreBusy = false; footSig = ''; buildDeck();
+    });
     function listingView() {
       var market = document.querySelector((I.list || {}).section || '.dba-market');
       return market && market.getAttribute('data-listing-view');
@@ -2192,9 +2207,9 @@
     }
     function hasNext() { return allRows().length < totalN() || (!totalN() && !!pagerBtn(/next/i)); }
     function goRealPage(n, cb) {                         // clicks the real pager until page n is shown and its cards are rendered
-      var tries = 0, started = false, view = listingView();
+      var tries = 0, started = false, view = listingView(), revision = pagerRevision;
       (function step() {
-        if (view !== listingView()) return;
+        if (view !== listingView() || revision !== pagerRevision || mapListingPage()) return;
         var cur = pageNo(); if (cur === n && readPage().length) { cb(true); return; }
         if (++tries > 60) { cb(false); return; }
         if (!started || tries % 12 === 0) { var b = cur === n ? null : (pagerBtn(new RegExp('^\\s*(page\\s*)?' + n + '\\s*$', 'i')) || (cur < n ? pagerBtn(/next/i) : pagerBtn(/prev/i))); if (b) { b.click(); started = true; } }
@@ -2207,6 +2222,7 @@
       goRealPage(target, function (ok) { if (ok) syncPages(); if (!ok) { moreBusy = false; buildDeck(); return; } fetchUntil(); });
     }
     function loadMore() {
+      if (mapListingPage()) return;
       if (loadedView !== listingView()) { buildDeck(); return; }
       if (moreBusy) return; var g = deck.querySelector('.ui-dgrid'); if (!g) return;
       visible += listOn() ? (wideMQ.matches ? 6 : 4) : (wideMQ.matches ? 9 : 6); track('load_more', { shown: visible }); fetchUntil();
@@ -2218,6 +2234,7 @@
     }
     function deckFoot() {
       var f = hero.querySelector('.ui-dfoot'), g = deck.querySelector('.ui-dgrid'); if (!merged || !g) return;
+      if (mapListingPage()) { if (f) f.hidden = true; hero.classList.remove('ui-hasfoot'); return; }
       var n = g.children.length, tn = totalN(), more = (tn ? n < tn : !!pagerBtn(/next/i)), sig = [n, tn, more, moreBusy].join('|'); if (f && footSig === sig) return;
       if (f && f.contains(document.activeElement) && !moreBusy && sig.split('|')[2] === footSig.split('|')[2]) { footSig = sig; }
       footSig = sig; if (!f) { f = el('div', 'ui-dfoot'); hero.appendChild(f); footWatch(f); }
@@ -2281,8 +2298,12 @@
       g.appendChild(e); g.setAttribute('data-r', '1'); return true;
     }
     function buildDeck() {                              // (re)reads the page's cards and appends the ones the deck does not show yet; returns how many it shows
-      var rows, g, i, same = true;
-      if (merged) {
+      var rows, g, i, same = true, mapPage = merged && mapListingPage();
+      if (mapPage) {
+        rows = readPage();
+        var page = pageNo(), revision = listingView();
+        rows.forEach(function (r) { r.page = page; r.listingView = revision; });
+      } else if (merged) {
         g = deck.querySelector('.ui-dgrid');
         if (!syncPages()) { if (g && deckEmpty(g)) { deckFoot(); return 0; } return g ? g.children.length : 0; }
         rows = allRows().slice(0, visible);
@@ -2296,6 +2317,11 @@
           + '<span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>'
           + '<span class="ui-dwd"><span class="ui-dmeta"><span class="ui-dloc">' + svg('pin') + '<span>' + esc(r.area) + '</span></span><span class="ui-dprj">' + esc(r.project) + '</span></span><strong class="ui-dname">' + esc(r.name) + '</strong><span class="ui-dprice">' + esc(r.price) + '</span>'
           + '<span class="ui-dchips">' + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '" title="' + esc(r.plan) + '">' + esc(r.plan) + '</span>' : '') + '</span>' + (r.by && !r.direct ? '<span class="ui-dby">' + esc(r.by) + '</span>' : '') + credits(r) + '</span>');
+        if (mapPage && r.card && r.card.dataset.lat && r.card.dataset.lng) {
+          ['lat', 'lng', 'place', 'projectId'].forEach(function (key) {
+            if (r.card.dataset[key] != null) b.dataset[key] = r.card.dataset[key];
+          });
+        }
         b.type = 'button'; b.style.setProperty('--i', merged ? i % 9 : i); b.setAttribute('data-k', r.key); if (r.listingId) b.setAttribute('data-listing-id', r.listingId); b.setAttribute('aria-label', (r.name || r.project) + ', ' + r.price); b.addEventListener('click', function (e) { e.stopPropagation(); setTimeout(function () { if (merged) openRow(r); else openCard(r); }, 0); }); g.appendChild(b);      // opened after the click finished: the site closes its dialog on an outside click that is still bubbling
       }
       for (i = g.children.length; i < rows.length; i++) add(rows[i], i);
@@ -2440,12 +2466,14 @@
       return pick3;
     }
     function numIn(re, r) { var m = re.exec(r.facts.join(' ') + ' ' + (r.plan || '') + ' ' + (r.card ? r.card.textContent : '') + ' ' + (r.cardFull ? r.cardFull.textContent : '')); return m ? parseFloat(String(m[1]).replace(/,/g, '')) || 0 : 0; }
-    function roiOf(r) { return numIn(/ROI[^\d]{0,14}([\d.,]+)\s*%/i, r); }                      // "Projected ROI 51.38%"
-    function yieldOf(r) { return numIn(/yield[^\d]{0,14}([\d.,]+)\s*%/i, r); }                    // "Rental yield 7.2%" (none of the listings publishes one yet)
-    function hasPlan(r) { var t = r.facts.join(' ') + ' ' + (r.plan || ''); return (stageOf(r) === 'plan' && /\d+\s*%|post-?handover|instal/i.test(t) && !/full payment/i.test(t)) || /mortgage|financ|\bloan/i.test(t); }      // developer payment plan, or any card that mentions financing / a loan / a mortgage
+    function roiOf(r) { return numIn(/\bROI[^\d+-]{0,14}([+-]?[\d.,]+)\s*%/i, r); }                      // "Projected ROI 51.38%"
+    function yieldOf(r) { return numIn(/\brental\s+yield[^\d+-]{0,14}([+-]?[\d.,]+)\s*%/i, r); }                    // "Rental yield 7.2%" (none of the listings publishes one yet)
+    function hasPlan(r) { var t = r.facts.join(' ') + ' ' + (r.plan || ''); var card = [t, r.name, r.project, r.area, r.dev, r.by, r.lby, r.cby, r.card && r.card.textContent, r.cardFull && r.cardFull.textContent].join(' '); return /\b(?:mortgages?|financ(?:e[ds]?|ing)|loans?)\b/i.test(card) || (!/\b(?:full\s+payment|pay\s+in\s+full)\b/i.test(t) && /\b\d{1,3}(?:\.\d+)?\s*%?\s*\/\s*\d{1,3}(?:\.\d+)?\s*%?(?!\d|\s*\/)|post[ -]?handover|\binstall?ments?\b/i.test(t)); }      // developer payment plan, or any card that mentions financing / a loan / a mortgage
     function matches(goal, max, loc) {                  // goal '' = any; max = the most the visitor wants to pay (0 = any budget)
-      var rows = inArea(readCards(60, '.dba-property'), loc).map(enrich), out = [], exact = true;
-      function fits(r) { return !max || num(r.price) <= max; }
+      var rows = inArea(readCards(60, '.dba-property'), loc).map(enrich).filter(function (r) {
+        return !r.card || !r.card.matches('[data-listing-purpose="Rent"], [data-purpose="Rent"]');
+      }), out = [], exact = true;
+      function fits(r) { return !max || (/\d/.test(r.price) && num(r.price) <= max); }
       function is(r) { return goal === 'roi' ? roiOf(r) > 0 : goal === 'plan' ? hasPlan(r) : goal === 'rent' ? yieldOf(r) > 0 : goal ? stageOf(r) === goal : true; }
       out = rows.filter(function (r) { return is(r) && fits(r); });
       if (!out.length && goal !== 'rent') { out = rows.filter(is); exact = false; }
@@ -2456,6 +2484,9 @@
       return { rows: shortlist(out), exact: exact, all: out.length, dir: out.filter(function (r) { return r.direct; }).length, none: goal === 'rent' ? 'inv.rentnone' : loc ? 'rep.noarea' : '' };
     }
     function applyFilters(goal, max) {                  // "See all matches": fill the page's real filters (type / off-plan chip / max price), then scroll to the list; max = number (0 = any)
+      if (!document.dispatchEvent(new CustomEvent('dba:investment-results', { detail: { goal: goal, max: max }, cancelable: true }))) {
+        jump((I.search || {}).section || '#properties'); return;
+      }
       var i, btns, chip = false;
       if (goal === 'rent') { applyReal({ purpose: 'Rent' }); return; }
       if (goal === 'plan') { btns = document.querySelectorAll('.dba-chips button'); for (i = 0; i < btns.length; i++) if (/^off-?plan$/i.test(btns[i].textContent.trim())) { btns[i].click(); chip = true; break; } }
@@ -2528,7 +2559,9 @@
       var rows = inArea(readCards(60, '.dba-property'), st.loc), p = st.price ? +st.price : 0, out = rows.filter(function (r) {
         var s = stageOf(r), t = (r.name + ' ' + r.project);
         if (st.type === 'Partnership') { if (s !== 'part') return false; } else if (st.type && !new RegExp(st.type === 'Apartment' ? 'apartment|studio' : st.type, 'i').test(t)) return false;
-        if (st.beds !== '' && st.beds != null && bedsOf(r) !== +st.beds) return false;
+        var bedrooms = bedsOf(r);
+        if (st.beds !== '' && st.beds != null &&
+          (st.beds === '4+' ? bedrooms === null || bedrooms < 4 : bedrooms !== +st.beds)) return false;
         return !p || num(r.price) <= p;
       });
       out.sort(function (a, c) { return (c.direct ? 1 : 0) - (a.direct ? 1 : 0) || num(a.price) - num(c.price); });
@@ -2566,7 +2599,10 @@
       var F = (I.flows || {})[key] || { kind: 'acts' }, wrap = el('div', 'ui-fl'), out = el('div', 'ui-fo'), sen = el('p', 'ui-sen'), st = F.kind === 'invest' ? { goal: '', bud: '0' } : {}, touched = false;      // investor: nothing is chosen at first, so nothing is suggested until the visitor changes the sentence
       function budgetOpts() {                                       // "Up to AED x": the steps of the page's own Max. price field (so "See all" lands on the same value), else a short fixed list
         var f = realField('Max. price'), o = [{ v: '0', t: tr('inv.b0') }], list = [];
-        if (f && f.options) Array.prototype.forEach.call(f.options, function (op) { var n = num(op.value); if (n) list.push(n); }); else list = [500000, 1000000, 2500000, 5000000];
+        var market = document.querySelector((I.list || {}).section || '#properties'), budgets = market && market.getAttribute('data-investment-budgets');
+        if (budgets) list = budgets.split(',').map(Number).filter(function (n) { return Number.isFinite(n) && n > 0; });
+        else if (f && f.options) Array.prototype.forEach.call(f.options, function (op) { var n = num(op.value); if (n) list.push(n); });
+        else list = [500000, 1000000, 2500000, 5000000];
         list.forEach(function (n) { o.push({ v: String(n), t: tr('inv.upto').replace('{n}', short(n)) }); }); return o;
       }
       function opts(name) {
