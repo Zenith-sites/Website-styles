@@ -68,3 +68,6 @@ Seen in the portal's "Review developer" form, so `data-developer-criteria` shoul
 `["Quality & amenities",10,10]`, `["Developer record",15,15]`, `["Post-handover services",7,8]`, `["Project & certificate verification",5,7]`, `["True or False",20,20]` (max sums to 60). The dialog draws whatever is sent.
 
 Card prices: no decimals on the card (`priceRound`), Dirham sign instead of "AED" (`dirham`; a stand-in SVG until the official file is dropped into `--ui-dirham`).
+
+### Map panel is sticky (1.19.7)
+No markup or data needed: when the map opens beside a long list (>= 701px) the panel is `position: sticky` under the header, so only the card column scrolls. The header is found with `list.header` from the config (`.zen-nav`), falling back to `header`.

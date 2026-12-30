@@ -625,7 +625,7 @@
     new MutationObserver(function () { watch(); }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', function () {
       if (opened && window.innerWidth !== lastW) closeNow();
-      lastW = window.innerWidth; schedulePlace();
+      lastW = window.innerWidth; if (opened && mode === 'column' && panel) panel.style.top = stickTop() + 'px'; schedulePlace();
     });
     window.addEventListener('load', schedulePlace);
     var revN = 0;
@@ -773,6 +773,10 @@
       if (opened) { if (view === 'all' && !openPin) return closeMap(); view = 'all'; openPin = null; setView('all'); return; }
       openMap(null);
     }
+    function stickTop() {                              // the sticky header's bottom edge (+ a small gap): where the map stays while the list scrolls
+      var hs = cfg.list && cfg.list.header, hd = hs ? document.querySelector(hs) : document.querySelector('header'), pos = hd ? getComputedStyle(hd).position : '';
+      return Math.round((hd && (pos === 'sticky' || pos === 'fixed') ? Math.max(0, hd.getBoundingClientRect().bottom) : 0) + 12);
+    }
     function openMap(rec) {
       var c = box(); if (!c) return;
       var items = itemsOf(c), cs = getComputedStyle(c);
@@ -785,8 +789,9 @@
         layer.appendChild(P); P.classList.remove('sheet');
         var offs = [], acc = 0; tracks.forEach(function (w) { offs.push(acc); acc += w + gap; });
         var x2 = offs[1], mapW = acc - gap - x2;
-        var capH = Math.min(h, Math.max(420, window.innerHeight - 150));        // a long list (more cards loaded): the map is one screen high, not as tall as the list
-        P.style.cssText = 'left:' + x2 + 'px;top:0;width:' + mapW + 'px;height:' + capH + 'px';
+        var stTop = stickTop(), capH = Math.min(h, Math.max(380, window.innerHeight - stTop - 16));        // a long list (more cards loaded): the map is one screen high (below the sticky header), not as tall as the list
+        /* sticky, not absolute: the layer is exactly as tall as the list, so the map follows the page scroll under the header and stops at the end of the list (only the card column moves) */
+        P.style.cssText = 'position:sticky;left:auto;top:' + stTop + 'px;margin:0 auto 0 ' + x2 + 'px;width:' + mapW + 'px;height:' + capH + 'px';
         var gt = c.getBoundingClientRect().top; if (gt < 90 || gt > window.innerHeight - 200) window.scrollBy({ top: gt - 100, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         var cr = c.getBoundingClientRect();
         var col = function (it) { var r = it.getBoundingClientRect(), mid = r.left + r.width / 2 - cr.left, k = 0; offs.forEach(function (o, j) { if (o <= mid) k = j; }); return k; };
