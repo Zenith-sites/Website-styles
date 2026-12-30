@@ -2319,3 +2319,20 @@ dialog.ui-guide.ui-rpop { color: var(--gl-text); --ui-sheet-line: var(--gl-line)
   html .dba-home .ui-dtb .ui-dac { order: 2; min-inline-size: calc(112px * var(--uu)); }
   html .dba-home .ui-dtb .ui-dtr { order: 3; margin-inline-start: auto; flex: none; }
 }
+
+/* ============ 62. CARD TEXT RHYTHM: two groups, three levels (R100) ============
+   Why: title / location / facts / plan line were spaced 6 / 9 / 4 px, so the eye read one clump, and the plan line (dark, bold) competed with the title.
+   A card should read as two groups: identity (title + location, tight) then facts (clearly separated, about 2.5x the tight gap); weight and colour do the hierarchy:
+   title = strong, location + facts = muted, plan sentence = semi-strong but softer than the title. Grid cards only, >= 921px (list view and phones keep their own rhythm).
+   Compact 3x3 has no spare height, so it pays with a tighter ratings->title gap and takes the location up to 12px (was 11.25px). */
+@media (min-width: 921px) {
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"] .ui-dv2 { row-gap: 0; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"] .ui-v2t { margin-block-end: .62em; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"] .ui-v2n { margin-block-end: 0; line-height: 1.25; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"] .ui-v2l { margin-block: .28em 0; font-size: .95em; line-height: 1.3; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"] .ui-dv2 .ui-dchips { margin-block: .8em .3em; row-gap: .45em; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"] .ui-dv2 .ui-dplan:not(.is-roi) { color: color-mix(in srgb, var(--gl-text) 78%, transparent); font-weight: 600; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-v2t { margin-block-end: .6em; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-v2l { margin-block-start: .22em; font-size: 1em; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-dv2 .ui-dchips { margin-block-start: .6em; }
+}

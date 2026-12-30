@@ -80,3 +80,6 @@ No markup/data needed. If the role cards are due (~5 s after load) while the pag
 
 ### Tools row no longer jumps (1.19.10)
 CSS only (`dba-glass.css` block 61): at >= 1100px the active-filter chips sit between the status tabs and the tools group, so selecting Ready / Off-plan / Rent keeps count, sort, Map and view buttons where they are.
+
+### Card text rhythm (1.19.11)
+CSS only (`dba-glass.css` block 62, grid cards >= 921px): title and location form a tight group, facts sit ~2.5x further away, the plan sentence is softer than the title; compact 3x3 location text 11.25 -> 12.5px at 1440x900. No markup or data change.
