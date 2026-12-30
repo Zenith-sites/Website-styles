@@ -1181,6 +1181,10 @@
 - **پاپ‌آپ دولوپر (الهام از فرم Review developer پورتال):** میله‌ها حالا دقیقاً معیارهای پورتال با همان سقف‌ها: Quality & amenities /10، Developer record /15، Post-handover services /8، Project & certificate verification /7، True or False /20 (جمع ۶۰). فقط داده‌ی نمونه‌ی پیش‌نمایش عوض شد؛ کد هر معیار را که در `data-developer-criteria` بیاید رسم می‌کند.
 - **تست:** ۱۹۲۰، ۱۴۴۰، ۱۳۶۶، ۱۱۰۰، ۱۰۲۴: بزرگ/فشرده/سطری، روشن/تیره/فارسی: بدون برش، overflow و تداخل با پین Map.
 
+### ۱۱۶) ایده‌ی معوق (اجرا نشده، شاید بعداً)
+- **پاپ‌آپ ارزیابی دولوپر با دو سرتیتر:** «Community votes» (Quality & amenities، Developer record، Post-handover services؛ جمعاً ۳۳ امتیاز) و «Verified checks» (Project & certificate verification، True or False؛ جمعاً ۲۷). هدف: کاربر بفهمد هر عدد از رأی مردم می‌آد یا از بررسی سیستمی. با CSS/JS کوچک در `ratingPop` شدنی است؛ به نظر کاربر موکول شد.
+- **وضعیت تحویل به Sites (R96):** شاخه‌ی `design/ui-package-v1.19.6` در ریپوی سایت با یادداشت‌های تجمعی ۱٫۱۰٫۰ تا ۱٫۱۹٫۶ و قرارداد داده‌ی رتبه‌ها (`design-package/docs/card-ratings-for-sites.md`) آماده‌ی اعمال است؛ تغییرات بعدی نسخه‌ی جدید می‌شن.
+
 ## چیزهایی که عمداً دست نزدم (و دلیل)
 
 | مورد | چرا نه | پیشنهاد من |
