@@ -2159,6 +2159,10 @@ html.ui-scroll-lock body { overflow: hidden; }
   .dba-home .ui-rw { display: none; font-weight: 700; }
   .dba-home .ui-rt .ui-st { inline-size: 1.15em; block-size: 1.15em; fill: var(--gl-accent); flex: none; }
   .dba-home .ui-rt .ui-rm { font-style: normal; font-weight: 600; color: var(--ui-i-muted); margin-inline-start: -.2em; }
+  .dba-home .ui-rt.is-none { color: var(--ui-i-muted); font-weight: 600; background: transparent; }   /* developer without an evaluation: quiet outline chip, not a zero score */
+  .dba-home .ui-drts:has(.is-none) .ui-rw { display: none !important; }                       /* room for the longer text */
+  .dba-home .ui-rt.is-none .ui-st { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; opacity: .75; }
+  .dba-home .ui-rt.is-none b { font-size: .92em; font-weight: 600; }
   .dba-home .ui-rk { font-style: normal; font-weight: 800; font-size: .86em; padding: .12em .5em; border-radius: 99px; background: var(--gl-accent); color: #1a1205; }
   .dba-home .ui-rn { inline-size: 1.3em; block-size: 1.3em; flex: none; }
   .dba-home .ui-rn circle { fill: none; stroke: currentColor; stroke-opacity: .22; stroke-width: 3; }

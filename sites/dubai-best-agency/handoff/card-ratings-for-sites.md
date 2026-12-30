@@ -56,3 +56,6 @@ rating: {
 ```
 
 Preview-only demo data lives in `working/preview/dba-preview-app.js` and is not shipped.
+
+### Empty state (1.19.1)
+A card whose developer is known but has no `data-developer-score` shows a quiet "No rating yet" chip (click: "not evaluated yet" + the Rate button when `rateUrl` is set). To hide it instead: `intro.deck.rating.empty: 'hide'`.

@@ -2192,7 +2192,12 @@
       return '<span class="ui-rt ui-rt-p" role="button" tabindex="0" data-rt="p" title="' + esc(tr('rt.prop') + ': ' + tierName(n)) + '" aria-label="' + esc(tr('rt.prop') + ': ' + tierName(n)) + '"><span class="ui-rg">' + g + '</span><b class="ui-rw">' + esc(tierName(n)) + '</b></span>';
     }
     function devChip(r) {                                // style: 'rank' (star, 57/60 and the #1 badge: default) | 'score' (star and 57/60) | 'ring' (progress ring and 57)
-      var e = r.ev; if (!e) return '';
+      var e = r.ev;
+      if (!e) {                                          // developer without an evaluation yet: a quiet "No rating yet" chip (config rating.empty: 'hide' removes it)
+        if (!r.dev || RT.empty === 'hide') return '';
+        var tn = tr('rt.dev') + ': ' + tr('rt.none');
+        return '<span class="ui-rt ui-rt-d is-none" role="button" tabindex="0" data-rt="d" title="' + esc(tn) + '" aria-label="' + esc(tn) + '">' + STAR + '<b>' + esc(tr('rt.none')) + '</b></span>';
+      }
       var st = RT.style === 'score' || RT.style === 'ring' ? RT.style : 'rank', t = tr('rt.dev') + ': ' + e.score + '/' + e.max + (e.rank ? ' \u00b7 #' + e.rank : ''), ring = '';
       if (st === 'ring') { var rr = 7.5, cc = 2 * Math.PI * rr; ring = '<svg class="ui-rn" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle class="v" cx="10" cy="10" r="7.5" stroke-dasharray="' + (cc * Math.max(0, Math.min(1, e.score / e.max))).toFixed(1) + ' ' + cc.toFixed(1) + '" transform="rotate(-90 10 10)"/></svg>'; }
       return '<span class="ui-rt ui-rt-d" role="button" tabindex="0" data-rt="d" title="' + esc(t) + '" aria-label="' + esc(t) + '">' + (st === 'ring' ? ring : STAR) + '<b>' + esc(String(e.score)) + '</b>' + (st === 'ring' ? '' : '<i class="ui-rm">/' + esc(String(e.max)) + '</i>') + (st === 'rank' && e.rank ? '<em class="ui-rk">#' + e.rank + '</em>' : '') + '</span>';
@@ -2233,6 +2238,11 @@
         h += '<h3 class="ui-rp-h">' + esc(tierName(r.prop.level)) + '</h3><p class="ui-rp-s">' + esc(r.name) + '</p><div class="ui-rp-cats">';
         r.prop.cats.forEach(function (c) { var g = ''; for (i = 1; i <= 3; i++) g += '<i class="' + (i <= c.v ? 'on' : '') + '">' + FLOWER + '</i>'; h += '<div><span>' + esc(c.n) + '</span><span class="ui-rg">' + g + '</span><em>' + esc(tierName(c.v)) + '</em></div>'; });
         h += '</div>'; var gl = document.querySelector('a.dba-guide-link'); h += '<p class="ui-rp-a">' + (gl ? '<a class="dba-guide-link" href="' + esc(gl.getAttribute('href')) + '">' + esc(tr('rt.how')) + ' \u2197</a>' : '') + '</p>';
+      } else if (kind === 'd' && !r.ev && r.dev) {
+        var ru0 = RT.rateUrl ? String(RT.rateUrl).replace('{key}', encodeURIComponent(r.dev)) : '', gu0 = RT.guideUrl || '';
+        rpop.querySelector('.ui-guide-bar span').textContent = tr('rt.dev');
+        h += '<h3 class="ui-rp-h">' + esc(shortDev(r.dev)) + '</h3><p class="ui-rp-s">' + esc(tr('rt.none')) + '. ' + esc(tr('rt.nonehint')) + '</p>';
+        h += '<p class="ui-rp-a">' + (ru0 ? '<a class="ui-rp-btn" target="_blank" rel="noopener" href="' + esc(ru0) + '">' + esc(tr('rt.rate')) + ' \u2192</a>' : '') + (gu0 ? '<a class="ui-rp-btn is-2" target="_blank" rel="noopener" href="' + esc(gu0) + '">' + esc(tr('rt.hoe')) + ' \u2197</a>' : '') + '</p>';
       } else if (kind === 'd' && r.ev) {
         var e = r.ev, ru = RT.rateUrl ? String(RT.rateUrl).replace('{key}', encodeURIComponent(e.key || r.dev || '')) : '', gu = RT.guideUrl || '';
         rpop.querySelector('.ui-guide-bar span').textContent = tr('rt.dev');
