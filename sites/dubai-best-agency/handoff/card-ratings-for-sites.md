@@ -23,3 +23,36 @@ Please expose per developer: combined score, max (60), rank position (with ties)
 
 ## Not decided yet (client is choosing)
 Which of three card layouts/directions, which icon set, and the scale (5 stars with one decimal vs 3 levels). Do not build UI for this yet; only prepare data and pages.
+
+---
+
+## Final contract (implemented in design package 1.19.0)
+
+The card UI is live in `site-ui.js`. It reads these attributes from each listing card (the `.dba-property` element, same element that carries the importance pill):
+
+| Attribute | Example | Notes |
+|---|---|---|
+| `data-developer-score` | `57` | Required. Without it the developer chip is simply not rendered. |
+| `data-developer-score-max` | `60` | Optional, default `60` (`intro.deck.rating.max`). |
+| `data-developer-rank` | `1` | Optional. Shown as the `#1` badge (large/list cards) and "#1 among developers" in the popup. Ties are fine. |
+| `data-developer-score-filtered` | `true` | Optional. Adds "Filtered score · votes above 80% only" to the popup. |
+| `data-developer-criteria` | `[["True or False",20,20],["Verification",5,7]]` | Optional JSON `[label, value, max]`. Drawn as bars in the popup. |
+| `data-developer-key` | `zenith-venture-real-estate-development` | Optional but needed for the Rate URL (`{key}` placeholder). |
+
+Property rank needs nothing new: it is read from the existing `.dba-importance` rows (4 categories, 1-3 flowers). Summary level = rounded average of the four (`rating.summary: 'avg'`; `'max'` also supported).
+
+Config (`window.SITE_UI.intro.deck`):
+
+```js
+view: 'large',            // first-visit default = 2x3 large cards
+card2: true,              // false = old card layout (price first)
+rating: {
+  style: 'rank',          // 'rank' (star + 57/60 + #1)  |  'score' (star + 57/60)  |  'ring'
+  max: 60,
+  summary: 'avg',
+  guideUrl: '',           // Evaluation guide page (popup-friendly). Empty = link hidden
+  rateUrl: ''             // e.g. 'https://.../developers/{key}/rate'. Empty = button hidden
+}
+```
+
+Preview-only demo data lives in `working/preview/dba-preview-app.js` and is not shipped.

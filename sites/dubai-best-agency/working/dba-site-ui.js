@@ -552,8 +552,8 @@
         if (rec.btn.classList.contains('is-card')) {          // bottom corner (inline-end) of the card, centred on the credit line when there is one
           var ir2 = item.getBoundingClientRect(), pt = rec.btn.firstChild, txt2 = pinText(), small = ir2.width < 360 || window.innerWidth <= 920, rtl2 = getComputedStyle(item).direction === 'rtl';
           if (pt.textContent !== txt2) pt.textContent = txt2; rec.btn.classList.toggle('icon', small);
-          var du = parseFloat(getComputedStyle(item.querySelector('.ui-dwd') || item).fontSize) || 12.5; if (window.innerWidth > 920 || item.closest('.ui-deck[data-view="list"]')) rec.btn.style.fontSize = Math.max(10.5, Math.min(15.5, du * .92)).toFixed(2) + 'px'; else rec.btn.style.fontSize = '';          // the pill follows the card's type unit
-          var bw = rec.btn.offsetWidth || 28, bh = rec.btn.offsetHeight || 26, cr2 = item.querySelector('.ui-dcr .ui-dcp-ag'), crr = cr2 && cr2.getBoundingClientRect(), ins = 10, ty;
+          var du = parseFloat(getComputedStyle((function () { var v = item.querySelector('.ui-dv2'); return v && v.offsetParent ? v : (item.querySelector('.ui-dwd') || item); })()).fontSize) || 12.5; if (window.innerWidth > 920 || item.closest('.ui-deck[data-view="list"]')) rec.btn.style.fontSize = Math.max(10.5, Math.min(15.5, du * .92)).toFixed(2) + 'px'; else rec.btn.style.fontSize = '';          // the pill follows the card's type unit
+          var bw = rec.btn.offsetWidth || 28, bh = rec.btn.offsetHeight || 26, cr2 = item.querySelector('.ui-dv2 .ui-v2m') || item.querySelector('.ui-dcr .ui-dcp-ag'), crr = cr2 && cr2.getBoundingClientRect(), ins = 10, ty;
           ty = crr && crr.height && window.innerWidth > 920 ? crr.top + crr.height / 2 - bh / 2 : ir2.bottom - ins - bh; ty = Math.min(ty, ir2.bottom - 6 - bh);
           rec.btn.style.left = ((rtl2 ? ir2.left + ins : ir2.right - ins - bw) - lr.left) + 'px'; rec.btn.style.top = (ty - lr.top) + 'px';
         } else {
@@ -2002,7 +2002,7 @@
         cards = document.querySelectorAll(sels[s]);
         for (i = 0; i < cards.length && rows.length < max; i++) {
           c = cards[i]; im = c.querySelector(C.photo || 'img'); if (!im || !(im.currentSrc || im.getAttribute('src'))) continue;
-          r = { card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage), plan: tx(c, C.plan || '.dba-payment:not(.dba-compact-plan)'), by: tx(c, C.by || '.dba-attribution strong, .dba-publisher'), facts: [], dev: (function () { var e = c.querySelector(C.dev || '.dba-publisher'); if (!e) return ''; e = e.cloneNode(true); Array.prototype.forEach.call(e.querySelectorAll('.sr-only'), function (x) { x.remove(); }); return e.textContent.replace(/\s+/g, ' ').replace(/^\s*developer\s+/i, '').trim(); })(), lby: attr(c, /listed by/i), cby: attr(c, /created by/i), rank: (function () { var e = c.querySelector(C.rank || '.dba-importance'); return e ? e.outerHTML : ''; })() }; r.direct = isDirect(r.by);          // rank = the importance pill (4 coloured 3-step bars) the card shows on its photo
+          r = { card: c, src: im.currentSrc || im.getAttribute('src'), area: tx(c, C.area), project: tx(c, C.project), name: tx(c, C.name), price: tx(c, C.price), stage: tx(c, C.stage), plan: tx(c, C.plan || '.dba-payment:not(.dba-compact-plan)'), by: tx(c, C.by || '.dba-attribution strong, .dba-publisher'), facts: [], dev: (function () { var e = c.querySelector(C.dev || '.dba-publisher'); if (!e) return ''; e = e.cloneNode(true); Array.prototype.forEach.call(e.querySelectorAll('.sr-only'), function (x) { x.remove(); }); return e.textContent.replace(/\s+/g, ' ').replace(/^\s*developer\s+/i, '').trim(); })(), lby: attr(c, /listed by/i), cby: attr(c, /created by/i), rank: (function () { var e = c.querySelector(C.rank || '.dba-importance'); return e ? e.outerHTML : ''; })() }; r.direct = isDirect(r.by); r.prop = readProp(c, C); r.ev = readEval(c);          // rank = the importance pill (4 coloured 3-step bars) the card shows on its photo
           Array.prototype.forEach.call(c.querySelectorAll(C.facts || '.dba-facts > span'), function (f) { var t = f.textContent.replace(/\s+/g, ' ').trim(); if (t) r.facts.push(t); });
           if (/on request/i.test(r.project)) r.project = '';          // the site's placeholder "Project on request" says nothing: the listing name takes its place
           r.listingId = c.getAttribute('data-listing-id');
@@ -2166,6 +2166,82 @@
       if (who) out += person('ag' + (r.direct ? ' is-direct' : ''), r.cby && !off && r.lby ? tr('cr.lby').replace('{f}', r.lby) : (off ? r.cby : tr('cr.lby').replace('{f}', '').trim()), who);
       return out ? '<span class="ui-dcr">' + out + '</span>' : '';
     }
+    /* ---- card v2 (desktop, >= 921px): identity first, price in the footer, two ratings in the top corner (config intro.deck.card2 = false keeps the older text block) ---- */
+    var RT = D && D.rating || {};
+    var STAR = '<svg class="ui-st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+    var FLOWER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7C8 0 3 3 6.5 9C-1 9 0 15 6.5 15C3 21 8 24 12 17C16 24 21 21 17.5 15C24 15 25 9 17.5 9C21 3 16 0 12 7Z"/></svg>';
+    function tierName(n) { var t = tr('rk.' + n); return t && t !== 'rk.' + n ? t.replace(/^[\d\u06f0-\u06f9\u0660-\u0669]+\s*\u00b7\s*/, '') : String(n); }
+    function readProp(c, C) {                          // the importance pill: one row per category, one flower per level
+      var e = c.querySelector(C.rank || '.dba-importance'), rows = e ? e.querySelectorAll('.dba-importance-row') : [], cats = [], sum = 0, top = 0;
+      Array.prototype.forEach.call(rows, function (row) {
+        var lv = row.querySelectorAll('svg').length, nm = (row.getAttribute('title') || row.getAttribute('aria-label') || '').split(/\s*[\u00b7:]\s*/)[0].trim();
+        if (lv) { cats.push({ n: nm, v: lv }); sum += lv; if (lv > top) top = lv; }
+      });
+      if (!cats.length) return null;
+      return { cats: cats, level: Math.max(1, Math.min(3, RT.summary === 'max' ? top : Math.round(sum / cats.length))) };          // summary level of a card: the average of the categories (rounded) or, with rating.summary = 'max', the best one
+    }
+    function readEval(c) {                             // developer evaluation from the portal, as attributes the site puts on the card: data-developer-score (+ -score-max, -rank, -score-filtered, -criteria='[["True or False",20,20],...]', -key)
+      var s = c.getAttribute('data-developer-score'); if (s == null || s === '' || isNaN(+s)) return null;
+      var o = { score: +s, max: +(c.getAttribute('data-developer-score-max') || RT.max || 60) || 60, rank: +(c.getAttribute('data-developer-rank') || 0) || 0, filtered: c.getAttribute('data-developer-score-filtered') === 'true', key: c.getAttribute('data-developer-key') || '', crit: [] };
+      try { (JSON.parse(c.getAttribute('data-developer-criteria') || '[]') || []).forEach(function (a) { if (a && a.length > 2) o.crit.push({ n: String(a[0]), v: +a[1], m: +a[2] }); }); } catch (e) { }
+      return o;
+    }
+    function propChip(r) {
+      if (!r.prop) return '';
+      var n = r.prop.level, g = '', i; for (i = 1; i <= 3; i++) g += '<i class="' + (i <= n ? 'on' : '') + '">' + FLOWER + '</i>';
+      return '<span class="ui-rt ui-rt-p" role="button" tabindex="0" data-rt="p" title="' + esc(tr('rt.prop') + ': ' + tierName(n)) + '" aria-label="' + esc(tr('rt.prop') + ': ' + tierName(n)) + '"><span class="ui-rg">' + g + '</span><b class="ui-rw">' + esc(tierName(n)) + '</b></span>';
+    }
+    function devChip(r) {                                // style: 'rank' (star, 57/60 and the #1 badge: default) | 'score' (star and 57/60) | 'ring' (progress ring and 57)
+      var e = r.ev; if (!e) return '';
+      var st = RT.style === 'score' || RT.style === 'ring' ? RT.style : 'rank', t = tr('rt.dev') + ': ' + e.score + '/' + e.max + (e.rank ? ' \u00b7 #' + e.rank : ''), ring = '';
+      if (st === 'ring') { var rr = 7.5, cc = 2 * Math.PI * rr; ring = '<svg class="ui-rn" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle class="v" cx="10" cy="10" r="7.5" stroke-dasharray="' + (cc * Math.max(0, Math.min(1, e.score / e.max))).toFixed(1) + ' ' + cc.toFixed(1) + '" transform="rotate(-90 10 10)"/></svg>'; }
+      return '<span class="ui-rt ui-rt-d" role="button" tabindex="0" data-rt="d" title="' + esc(t) + '" aria-label="' + esc(t) + '">' + (st === 'ring' ? ring : STAR) + '<b>' + esc(String(e.score)) + '</b>' + (st === 'ring' ? '' : '<i class="ui-rm">/' + esc(String(e.max)) + '</i>') + (st === 'rank' && e.rank ? '<em class="ui-rk">#' + e.rank + '</em>' : '') + '</span>';
+    }
+    function agentHTML(r) {
+      var off = r.cby && /official/i.test(r.cby), who = r.cby && !off ? r.cby : (r.lby || r.by || '');
+      return who ? person('ag' + (r.direct ? ' is-direct' : ''), r.cby && !off && r.lby ? tr('cr.lby').replace('{f}', r.lby) : (off ? r.cby : tr('cr.lby').replace('{f}', '').trim()), who) : '';
+    }
+    function v2html(r) {
+      var chips = propChip(r) + devChip(r), pin = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+      return '<span class="ui-dv2"><span class="ui-v2t"><span class="ui-v2e">' + esc(r.project || '') + '</span>' + (chips ? '<span class="ui-drts">' + chips + '</span>' : '') + '</span>'
+        + '<strong class="ui-v2n">' + esc(r.name) + '</strong><span class="ui-v2l">' + pin + '<span>' + esc(r.area) + '</span>' + (r.project ? '<span class="ui-v2p">\u00b7 ' + esc(r.project) + '</span>' : '') + '</span>'
+        + chipsHTML(r) + '<span class="ui-v2f"><span class="ui-v2a">' + agentHTML(r) + '</span><span class="ui-v2m' + (r.price.length > 17 ? ' is-xl' : r.price.length > 12 ? ' is-long' : '') + '">' + esc(r.price) + '</span></span></span>';
+    }
+    var rpop = null;
+    function wireRatings(g) {                          // rating chips live inside the card button: they open their own explanation and never open the listing
+      function go(e) {
+        var t = e.target instanceof Element ? e.target.closest('.ui-rt') : null; if (!t) return;
+        if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+        e.stopPropagation(); if (e.type === 'click') e.preventDefault();
+        var card = t.closest('.ui-dc'), k = card && card.getAttribute('data-k'), rows = merged ? allRows() : readPage(), row = null, i;
+        for (i = 0; i < rows.length; i++) if (rows[i].key === k) row = rows[i];
+        if (row) ratingPop(t.getAttribute('data-rt'), row);
+      }
+      g.addEventListener('click', go, true); g.addEventListener('keydown', go, true);
+    }
+    function ratingPop(kind, r) {                      // the explanation of one rating: a themed <dialog> (same look as the ranking guide)
+      if (!rpop) {
+        rpop = document.createElement('dialog'); rpop.className = 'ui-guide ui-rpop';
+        rpop.innerHTML = '<div class="ui-guide-bar"><span></span><button type="button" class="ui-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="ui-guide-body" tabindex="0"></div>';
+        rpop.querySelector('.ui-x').addEventListener('click', function () { rpop.close(); });
+        rpop.addEventListener('click', function (e) { if (e.target === rpop) rpop.close(); });
+        document.body.appendChild(rpop);
+      }
+      var h = '', body = rpop.querySelector('.ui-guide-body'), i;
+      if (kind === 'p' && r.prop) {
+        rpop.querySelector('.ui-guide-bar span').textContent = tr('rt.prop');
+        h += '<h3 class="ui-rp-h">' + esc(tierName(r.prop.level)) + '</h3><p class="ui-rp-s">' + esc(r.name) + '</p><div class="ui-rp-cats">';
+        r.prop.cats.forEach(function (c) { var g = ''; for (i = 1; i <= 3; i++) g += '<i class="' + (i <= c.v ? 'on' : '') + '">' + FLOWER + '</i>'; h += '<div><span>' + esc(c.n) + '</span><span class="ui-rg">' + g + '</span><em>' + esc(tierName(c.v)) + '</em></div>'; });
+        h += '</div>'; var gl = document.querySelector('a.dba-guide-link'); h += '<p class="ui-rp-a">' + (gl ? '<a class="dba-guide-link" href="' + esc(gl.getAttribute('href')) + '">' + esc(tr('rt.how')) + ' \u2197</a>' : '') + '</p>';
+      } else if (kind === 'd' && r.ev) {
+        var e = r.ev, ru = RT.rateUrl ? String(RT.rateUrl).replace('{key}', encodeURIComponent(e.key || r.dev || '')) : '', gu = RT.guideUrl || '';
+        rpop.querySelector('.ui-guide-bar span').textContent = tr('rt.dev');
+        h += '<h3 class="ui-rp-h">' + esc(shortDev(r.dev || '')) + '</h3><div class="ui-rp-big"><strong>' + e.score + '</strong><span>/ ' + e.max + '</span>' + (e.rank ? '<em class="ui-rk">' + esc(tr('rt.rank').replace('{n}', e.rank)) + '</em>' : '') + '</div>' + (e.filtered ? '<p class="ui-rp-s">' + esc(tr('rt.filt')) + '</p>' : '');
+        if (e.crit.length) { h += '<div class="ui-rp-sub">' + esc(tr('rt.brk')) + '</div><div class="ui-rp-crit">'; e.crit.forEach(function (c) { h += '<div><span>' + esc(c.n) + '</span><i><b style="width:' + Math.max(0, Math.min(100, c.m ? c.v / c.m * 100 : 0)).toFixed(0) + '%"></b></i><em>' + c.v + ' / ' + c.m + '</em></div>'; }); h += '</div>'; }
+        h += '<p class="ui-rp-a">' + (ru ? '<a class="ui-rp-btn" target="_blank" rel="noopener" href="' + esc(ru) + '">' + esc(tr('rt.rate')) + ' \u2192</a>' : '') + (gu ? '<a class="ui-rp-btn is-2" target="_blank" rel="noopener" href="' + esc(gu) + '">' + esc(tr('rt.hoe')) + ' \u2197</a>' : '') + '</p>';
+      } else return;
+      body.innerHTML = h; body.scrollTop = 0; if (!rpop.open) rpop.showModal(); track('rating_popup', { kind: kind });
+    }
     function setView(v) {
       if (v === viewMode) return; viewMode = v; try { localStorage.setItem('ui-view', v); } catch (e) { }
       deck.setAttribute('data-view', v === 'list' ? 'list' : 'grid'); visible = largeOn() ? firstN() : Math.max(visible || 0, firstN()); track('view_changed', { view: v });          // entering the large view starts again at its first screen (6)
@@ -2273,7 +2349,7 @@
     }
     function growFit() {                                 // one screen (3x3, hero = 100svh) until "more" is loaded; taller only when the cards would otherwise lose information
       var gg = deck.querySelector('.ui-dgrid'), n = gg ? gg.children.length : 0, wide = wideMQ.matches;
-      deck.setAttribute('data-card', tileOn() ? 'tile' : 'row'); deck.setAttribute('data-view', listOn() ? 'list' : 'grid'); deck.setAttribute('data-size', largeOn() ? 'lg' : 'sm');
+      deck.setAttribute('data-card', tileOn() ? 'tile' : 'row'); deck.setAttribute('data-view', listOn() ? 'list' : 'grid'); deck.setAttribute('data-size', largeOn() ? 'lg' : 'sm'); deck.setAttribute('data-c2', D.card2 === false ? '0' : '1');
       var pr = hero.__uiPb || (hero.__uiPb = document.createElement('i')); pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:0;height:var(--ui-pb,24px)'; if (!pr.parentNode) hero.appendChild(pr);
       var pb = pr.offsetHeight || 24, grow = false, rowH = 0;
       if (merged && gg) {
@@ -2313,12 +2389,12 @@
       if (!rows.length) return 0;
       g = deck.querySelector('.ui-dgrid');
       if (g) { var em = g.querySelector('.ui-dempty'); if (em) { g.innerHTML = ''; } for (i = 0; i < g.children.length && same; i++) if (!rows[i] || rows[i].key !== g.children[i].getAttribute('data-k')) same = false; if (!same) g.innerHTML = ''; }          // a richer card appeared for an earlier slot while the page was still rendering: draw the deck again
-      if (!g) { deck.innerHTML = ''; deckHead(); g = el('div', 'ui-dgrid'); deck.appendChild(g); }
+      if (!g) { deck.innerHTML = ''; deckHead(); g = el('div', 'ui-dgrid'); deck.appendChild(g); wireRatings(g); }
       function add(r, i) {
         var b = el('button', 'ui-dc', '<span class="ui-dph"><img alt="" decoding="async" draggable="false" src="' + esc(r.src) + '">' + (r.stage ? '<em title="' + esc(r.stage) + '">' + esc(r.stage) + '</em>' : '') + (r.direct ? '<i class="ui-dd" title="' + esc(tr('direct')) + '">' + svg('ok') + esc(tr('direct')) + '</i>' : (r.by ? '<i class="ui-dd ui-dpub" title="' + esc(r.by) + '">' + esc(r.by) + '</i>' : '')) + (r.rank || '') + devPill(r) + '</span>'
           + '<span class="ui-dtx"><strong>' + esc(r.price) + '</strong><span class="ui-dnm">' + esc(r.project || r.name) + '</span><span class="ui-dar">' + esc([r.project ? r.name : '', r.area].filter(Boolean).join(' \u00b7 ')) + '</span></span>'
           + '<span class="ui-dwd"><span class="ui-dmeta"><span class="ui-dloc">' + svg('pin') + '<span>' + esc(r.area) + '</span></span><span class="ui-dprj">' + esc(r.project) + '</span></span><strong class="ui-dname">' + esc(r.name) + '</strong><span class="ui-dprice">' + esc(r.price) + '</span>'
-          + '<span class="ui-dchips">' + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '" title="' + esc(r.plan) + '">' + esc(r.plan) + '</span>' : '') + '</span>' + (r.by && !r.direct ? '<span class="ui-dby">' + esc(r.by) + '</span>' : '') + credits(r) + '</span>');
+          + '<span class="ui-dchips">' + (r.facts.length ? '<span class="ui-dfacts">' + r.facts.map(function (t) { return '<span class="' + (/\b(bed|studio)/i.test(t) ? 'f-bed' : /ft\u00b2|sq\.?\s?ft|m\u00b2|sqm/i.test(t) ? 'f-area' : '') + '">' + esc(t) + '</span>'; }).join('') + '</span>' : '') + (r.plan ? '<span class="ui-dplan' + (/roi/i.test(r.plan) ? ' is-roi' : '') + '" title="' + esc(r.plan) + '">' + esc(r.plan) + '</span>' : '') + '</span>' + (r.by && !r.direct ? '<span class="ui-dby">' + esc(r.by) + '</span>' : '') + credits(r) + '</span>' + (D.card2 === false ? '' : v2html(r)));
         if (mapPage && r.card && r.card.dataset.lat && r.card.dataset.lng) {
           ['lat', 'lng', 'place', 'projectId'].forEach(function (key) {
             if (r.card.dataset[key] != null) b.dataset[key] = r.card.dataset[key];

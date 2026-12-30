@@ -94,6 +94,13 @@ window.DBA_NIGHT_IMG = 'assets/marina-night.webp';   /* preview only: the night 
 
     cards.innerHTML = slice.map(function (l) { return l.card; }).join('');
     qa('.dba-property', cards).forEach(function (b, i) { b._l = slice[i]; });
+    /* PREVIEW ONLY: stand-in "developer evaluation" data (the real site will put these attributes on its cards from the portal's Evaluation section). Zenith = the numbers of the portal screenshot. */
+    qa('.dba-property', cards).forEach(function (b) {
+      var pb = b.querySelector('.dba-publisher'), n = pb ? pb.textContent.replace(/\s+/g, ' ').replace(/^\s*developer\s+/i, '').trim() : ''; if (!n || window.DBA_PREVIEW_EVAL === false) return;
+      var demo = { zenith: [57, 1, true, [['True or False', 20, 20], ['Verification', 5, 7]]], azizi: [35, 2, false, [['True or False', 5, 20], ['Verification', 7, 7]]], armas: [32, 3, false, [['True or False', 5, 20], ['Verification', 7, 7]]] }, k = n.toLowerCase().split(/\s+/)[0], d = demo[k];
+      if (!d) { var h = 0; for (var q = 0; q < n.length; q++) h = (h * 31 + n.charCodeAt(q)) % 97; d = [18 + h % 30, 4 + h % 5, false, [['True or False', 4 + h % 10, 20], ['Verification', 2 + h % 5, 7]]]; }
+      b.setAttribute('data-developer-score', d[0]); b.setAttribute('data-developer-score-max', '60'); b.setAttribute('data-developer-rank', d[1]); if (d[2]) b.setAttribute('data-developer-score-filtered', 'true'); b.setAttribute('data-developer-criteria', JSON.stringify(d[3])); b.setAttribute('data-developer-key', k);
+    });
 
     status.textContent = list.length ? (from + 1) + '–' + (from + slice.length) + ' of ' + list.length : '0 results';
 
