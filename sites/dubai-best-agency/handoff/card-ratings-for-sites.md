@@ -74,3 +74,6 @@ No markup or data needed: when the map opens beside a long list (>= 701px) the p
 
 ### List view + map (1.19.8)
 No markup/data needed. In the list view (>= 921px) opening the map turns the rows into one column of compact cards (deck gets `data-rail="1"` temporarily) with the sticky map beside them; closing it restores the rows. CSS block 59 in `dba-glass.css`; optional `intro.deck.railRowH` (default 150).
+
+### Role bar floats when the visitor already scrolled (1.19.9)
+No markup/data needed. If the role cards are due (~5 s after load) while the page is scrolled more than ~35% of the window height, the folded role bar floats in the bottom corner (bounce, a few shakes, speech bubble, x to dismiss) instead of the big overlay opening out of sight. New translation keys `mini.fhint` and `mini.close` (drafts for ar/fa/ru/ur/zh). Windows >= 701px only.

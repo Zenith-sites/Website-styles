@@ -1916,13 +1916,13 @@
         var sec = el('section', 'ui-grp'), cs = el('div', 'ui-gc'), mg = el('div', 'ui-mg'), mc = el('div', 'ui-mgc'), mt = el('button', 'ui-mgt', '<span>' + esc(tr('group.' + g.key + '.s')) + '</span>' + svg('chev'));
         sec.setAttribute('data-g', g.key); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', tr('group.' + g.key + '.t'));
         sec.appendChild(el('header', 'ui-gh', inl() ? '<h3 class="ui-gt">' + esc(tr('group.' + g.key + '.s')) + '</h3>' : '<h3 class="ui-gt">' + esc(tr('group.' + g.key + '.t')) + '</h3><p class="ui-gd">' + esc(tr('group.' + g.key + '.d')) + '</p>')); sec.appendChild(cs); roles.appendChild(sec);
-        mg.setAttribute('data-g', g.key); mt.type = 'button'; mt.setAttribute('aria-label', tr('group.' + g.key + '.t') + ' \u2013 ' + tr('group.more')); mt.addEventListener('click', fromMini); mg.appendChild(mt); mg.appendChild(mc); mini.appendChild(mg);
+        mg.setAttribute('data-g', g.key); mt.type = 'button'; mt.setAttribute('aria-label', tr('group.' + g.key + '.t') + ' \u2013 ' + tr('group.more')); mt.addEventListener('click', function () { viaTop(fromMini); }); mg.appendChild(mt); mg.appendChild(mc); mini.appendChild(mg);
         gbox[g.key] = cs; gmini[g.key] = mc;
       });
       (I.roles || []).forEach(function (r, i) {
         var b = el('button', 'ui-rcard', '<i>' + svg(r.icon) + '</i><span class="ui-rt">' + esc(inl() ? trs(r.key) : tr(r.key + '.t')) + '</span>' + (inl() ? '' : '<span class="ui-rd">' + esc(tr(r.key + '.d')) + '</span>') + (r.badge ? '<em class="ui-rbadge">' + esc(tr('new')) + '</em>' : '') + (inl() ? '' : '<b>' + svg('arrow') + '</b>'));
         function act() { if (inl()) selectRole(r.key); else if (r.go) goProps(r.go); else pick(r.key); }
-        function actMini() { if (inl()) { fromMini(); setTimeout(function () { selectRole(r.key, true); }, 520); } else act(); }
+        function actMini() { viaTop(function () { if (inl()) { fromMini(); setTimeout(function () { selectRole(r.key, true); }, 520); } else act(); }); }
         if (inl()) b.setAttribute('aria-pressed', 'false');
         b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', act); (useG && gbox[r.group] || roles).appendChild(b);
         if (useG && gmini[r.group]) { var mb = el('button', 'ui-mc', '<i>' + svg(r.icon) + '</i><span>' + esc(trs(r.key)) + '</span>' + (r.badge ? '<em class="ui-mdot" title="' + esc(tr('new')) + '"></em>' : '')); mb.type = 'button'; mb.setAttribute('data-role', r.key); mb.setAttribute('aria-label', tr(r.key + '.t')); mb.addEventListener('click', actMini); gmini[r.group].appendChild(mb); }
@@ -1931,7 +1931,8 @@
       });
       if (useG) { Array.prototype.forEach.call(roles.querySelectorAll('.ui-gc'), function (c) { c.style.setProperty('--n', c.children.length); }); Array.prototype.forEach.call(mini.querySelectorAll('.ui-mgc'), function (c) { c.parentNode.style.setProperty('--n', c.children.length); }); }
       mini.setAttribute('aria-label', tr('group.nav'));
-      var oh = mini.querySelector('.ui-mhint'); if (oh) oh.remove(); if (I.miniHint !== false && tr('mini.hint') !== 'mini.hint' && tr('mini.hint')) { var mh = el('div', 'ui-mhint'); mh.setAttribute('aria-hidden', 'true'); mh.textContent = tr('mini.hint'); mini.appendChild(mh); }      // the speech bubble under the bar (shown on the first folds only)
+      var oh = mini.querySelector('.ui-mhint'); if (oh) oh.remove(); if (I.miniHint !== false && tr('mini.hint') !== 'mini.hint' && tr('mini.hint')) { var mh = el('div', 'ui-mhint'); mh.setAttribute('aria-hidden', 'true'); mh.textContent = tr(floatOn && tr('mini.fhint') !== 'mini.fhint' ? 'mini.fhint' : 'mini.hint'); mini.appendChild(mh); }
+      var xf = el('button', 'ui-mfx', '<span aria-hidden="true">\u00d7</span>'); xf.type = 'button'; xf.setAttribute('aria-label', tr('mini.close') !== 'mini.close' ? tr('mini.close') : 'Close'); xf.addEventListener('click', function () { floatSet(false); }); mini.appendChild(xf);          // only visible while the bar floats      // the speech bubble under the bar (shown on the first folds only)
       if (inl()) { roles.classList.add('is-inline'); roles.appendChild(flowEl); flowEl.hidden = true; if (sel) selectRole(sel, true); } else roles.classList.remove('is-inline');
       xbtn.innerHTML = svg('back') + '<span>' + esc(tr('back')) + '</span>'; deck.setAttribute('aria-label', tr('buy.featured')); if (deck.firstChild) deckHead();
       if (role) renderPanel();
@@ -2467,7 +2468,27 @@
         if (tries > 40 || n >= deckMax()) { clearInterval(deckIv); deckIv = 0; }
       }, 400);
     }
-    function showDock() { if (dockUp) return; dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked', 'ui-ov', 'ui-veil-on'); if (!role) box.setAttribute('data-s', 'pick'); }
+    /* The role cards come ~5 s after the page loaded. A visitor who already scrolled away would get them on the hero's first screen, out of sight: then the cards do not open as an
+       overlay. The (folded) bar floats in the corner of the window instead, comes in with a bounce, shakes a few times and shows a bubble; a click scrolls back to the top and opens
+       the normal flow, the x closes it. Back at the top the bar simply sits in its place beside the title. Windows >= 701px only (phones keep the old behaviour). */
+    var floatOn = false, floatT = 0, nudgeN = 0;
+    function awayFromTop() { return !!(G && deckOn) && window.innerWidth >= 701 && (window.pageYOffset || 0) > window.innerHeight * .35; }
+    function floatSet(on) {
+      if (on === floatOn) return; floatOn = on; clearTimeout(floatT); hero.classList.toggle('ui-mini-float', on); mini.classList.remove('ui-fin', 'ui-nudge');
+      var h = mini.querySelector('.ui-mhint'); if (h) h.textContent = tr(on && tr('mini.fhint') !== 'mini.fhint' ? 'mini.fhint' : 'mini.hint');
+      if (!on) return; nudgeN = 0; void mini.offsetWidth; if (!reduce.matches) { mini.classList.add('ui-fin'); floatT = setTimeout(function nudge() { if (!floatOn) return; mini.classList.remove('ui-fin', 'ui-nudge'); void mini.offsetWidth; mini.classList.add('ui-nudge'); if (++nudgeN < 4) floatT = setTimeout(nudge, 6500); }, 1500); }
+    }
+    function floatDock() {
+      dockUp = true; clearTimeout(dockTimer); placeTop(); hero.classList.add('ui-docked', 'ui-mini-on'); box.setAttribute('data-s', 'pick'); miniOn = true;
+      floatSet(true); arrive(); track('dock_floated', {});
+    }
+    function viaTop(fn) {                              // a click on the floating bar: first back to the top (smooth), then the normal flow
+      if (!floatOn) return fn();
+      clearTimeout(floatT); window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' }); var t0 = Date.now();
+      (function wait() { if ((window.pageYOffset || 0) < 6 || Date.now() - t0 > 2000) { floatSet(false); setTimeout(fn, 80); return; } requestAnimationFrame(wait); })();
+    }
+    window.addEventListener('scroll', function () { if (floatOn && (window.pageYOffset || 0) < 40) floatSet(false); }, { passive: true });
+    function showDock() { if (dockUp) return; if (awayFromTop() && !role) return floatDock(); dockUp = true; clearTimeout(dockTimer); hero.classList.add('ui-docked', 'ui-ov', 'ui-veil-on'); if (!role) box.setAttribute('data-s', 'pick'); }
     /* While the role-cards overlay is open the page must not scroll (it is a one-screen view over a blurred deck): lock the page and switch the section glide off, but only when the whole overlay fits the screen (on very short screens the funnel's last buttons would become unreachable). Phones keep their natural scroll. */
     var lockOn = false, lockT = 0;
     function lockSync() {

@@ -2289,3 +2289,22 @@ dialog.ui-guide.ui-rpop { color: var(--gl-text); --ui-sheet-line: var(--gl-line)
   html .dba-home .ui-deck[data-rail="1"] .ui-dgrid { grid-template-columns: minmax(340px, 33%) minmax(0, 1fr); }
   html .dba-home .ui-deck[data-rail="1"] .ui-dgrid > .ui-dc { grid-column: 1; }
 }
+
+/* ============ 60. FLOATING ROLE BAR (R98) ============
+   Why: the role cards come ~5 s after load; a visitor who already scrolled away got them on the hero's first screen, out of sight. Then showDock() (site-ui.js)
+   skips the overlay and floats the folded bar (.ui-mini) in the window's corner instead: it comes in with a bounce, shakes (.ui-nudge, 4 times) and shows a speech bubble;
+   a click scrolls back to the top and opens the normal flow; the x (.ui-mfx) dismisses it. >= 701px, hero class .ui-mini-float; none of it under prefers-reduced-motion. */
+.dba-home .ui-mfx { display: none; }
+.dba-home .zen-hero.ui-mini-float .ui-mini { position: fixed; z-index: 60; top: auto; height: auto; inset-inline-start: auto; width: max-content; inset-block-end: max(16px, env(safe-area-inset-bottom)); inset-inline-end: 16px; max-width: calc(100vw - 32px); padding: calc(8px * var(--uu)); border-radius: calc(28px * var(--uu)); background-color: var(--ui-i-solid, rgba(16, 22, 38, .94)); box-shadow: var(--gl-rim), 0 20px 56px rgba(5, 12, 24, .34); }
+.dba-home .zen-hero.ui-mini-float .ui-mini.ui-fin { animation: ui-float-in .8s cubic-bezier(.2, 1.25, .4, 1) both; }
+.dba-home .zen-hero.ui-mini-float .ui-mini.ui-nudge { animation: ui-nudge 1s ease-in-out both; }
+.dba-home .zen-hero.ui-mini-float .ui-mfx { display: grid; place-items: center; position: absolute; z-index: 7; inset-block-start: -11px; inset-inline-end: -8px; inline-size: 28px; block-size: 28px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: var(--gl-text); color: var(--ui-i-solid, #10162a); font: 700 17px/1 var(--dba-font-sans); box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
+.dba-home .zen-hero.ui-mini-float .ui-mfx:focus-visible { outline: 2px solid var(--gl-accent); outline-offset: 2px; }
+.dba-home .zen-hero.ui-mini-float .ui-mhint { top: auto; bottom: calc(100% + 12px); left: auto; inset-inline-end: 18px; transform: none; text-align: start; }
+.dba-home .zen-hero.ui-mini-float .ui-mhint::before { inset-block-start: auto; inset-block-end: -5px; left: auto; inset-inline-end: 30px; border-radius: 0 0 3px 0; }
+.dba-home .zen-hero.ui-mini-float .ui-mini.ui-arrive-b .ui-mhint { animation-name: ui-hint-up; animation-duration: 6s; }
+@media (max-width: 920px) { .dba-home .zen-hero.ui-mini-float .ui-mini { min-inline-size: min(540px, calc(100vw - 32px)); } }          /* tablets: wide enough for the labels */
+@keyframes ui-float-in { from { opacity: 0; translate: 0 56px; scale: .92; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes ui-nudge { 0%, 100% { translate: 0 0; rotate: 0deg; } 14% { translate: 0 -10px; rotate: -2deg; } 28% { translate: 0 0; rotate: 1.8deg; } 42% { translate: 0 -5px; rotate: -1.2deg; } 56% { translate: 0 0; rotate: .8deg; } 72% { rotate: 0deg; } }
+@keyframes ui-hint-up { 0% { opacity: 0; translate: 0 8px; } 8%, 85% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 4px; } }
+@media (prefers-reduced-motion: reduce) { .dba-home .zen-hero.ui-mini-float .ui-mini.ui-fin, .dba-home .zen-hero.ui-mini-float .ui-mini.ui-nudge { animation: none !important; } }
