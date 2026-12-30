@@ -940,6 +940,26 @@
       if (e.key === 'Escape' && opened && !document.querySelector('dialog[open]')) { e.preventDefault(); closeMap(); }
     });
     ['input', 'change'].forEach(function (t) { document.addEventListener(t, function (e) { if (opened && e.target.closest && !e.target.closest('.ui-map')) closeNow(); }, true); });
+    /* While the map is open, a click on ANOTHER card moves the map to that card's location instead of opening its details (the owner's rule).
+       Clicking the card that is already shown on the map still opens its details (same as the "Details" button), and so do the card's own controls
+       (rating chips, the Map pin, links). Capture phase, before the app's own handler. Cards without a known location behave as before. */
+    document.addEventListener('click', function (e) {
+      if (!opened || busy || revealing || !mm || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var t = e.target instanceof Element ? e.target : null;
+      if (!t || t.closest('.ui-map, .ui-pin, [data-ui-pin], .ui-rt, a[href], dialog')) return;
+      var c = box(), its = c ? itemsOf(c) : [], item = null, i;
+      for (i = 0; i < its.length; i++) if (its[i].contains(t)) { item = its[i]; break; }
+      if (!item) return;
+      var p = locate(item); if (!p) return;
+      if (item === sel) return;                                  // already on the map: this click is the "open details" one
+      e.preventDefault(); e.stopImmediatePropagation();
+      var rec = null; for (i = 0; i < pins.length; i++) if (pins[i].item === item) rec = pins[i];
+      if (view === 'one' && rec) openPin = rec.btn;
+      p = projById(p.id) || p;
+      panel.querySelector('.ui-map-head').animate([{ opacity: .2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' });
+      setProject(p);
+      if (view === 'all') mm.view(p.lat, p.lng, p.zoom || ZOOM1);          // overview: keep every pin, centre on this one
+    }, true);
     window.__siteUIMap = { close: closeMap, place: place, now: closeNow };
   }
 

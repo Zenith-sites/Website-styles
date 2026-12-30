@@ -86,3 +86,6 @@ CSS only (`dba-glass.css` block 62, grid cards >= 921px): title and location for
 
 ### "Direct" mark is now a seal (1.19.12)
 `dba-site-ui.js` (function `person`) renders a verified-style seal SVG instead of a tick circle; `dba-glass.css` block 63 styles it. No data change: it is still driven by the same `direct` flag; the word "Direct" stays in the tooltip / aria-label (`tr('direct')`).
+
+### Open map: clicking another card moves the map (1.19.13)
+`dba-site-ui.js` only (map widget). While the map is open, a click on another listing card moves the map to that card's project instead of opening its details; clicking the card already shown on the map still opens the details. Rating chips, the card Map pin, links and cards without a location behave as before. If Sites has its own click handling for the map selection, remove it: this one runs in the capture phase on `document`.
