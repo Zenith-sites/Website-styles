@@ -83,3 +83,6 @@ CSS only (`dba-glass.css` block 61): at >= 1100px the active-filter chips sit be
 
 ### Card text rhythm (1.19.11)
 CSS only (`dba-glass.css` block 62, grid cards >= 921px): title and location form a tight group, facts sit ~2.5x further away, the plan sentence is softer than the title; compact 3x3 location text 11.25 -> 12.5px at 1440x900. No markup or data change.
+
+### "Direct" mark is now a seal (1.19.12)
+`dba-site-ui.js` (function `person`) renders a verified-style seal SVG instead of a tick circle; `dba-glass.css` block 63 styles it. No data change: it is still driven by the same `direct` flag; the word "Direct" stays in the tooltip / aria-label (`tr('direct')`).

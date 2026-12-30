@@ -2336,3 +2336,14 @@ dialog.ui-guide.ui-rpop { color: var(--gl-text); --ui-sheet-line: var(--gl-line)
   html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-v2l { margin-block-start: .22em; font-size: 1em; }
   html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-dv2 .ui-dchips { margin-block-start: .6em; }
 }
+
+/* ============ 63. "DIRECT" MARK: verified-style seal instead of a plain gold tick circle (R101) ============
+   Why: a circle with a tick reads as "selected / done" and says nothing about trust. A scalloped seal is the familiar "verified" shape. The word "Direct" stays in the tooltip / aria-label only
+   (owner decision). Medal was rejected: too fussy at 14-18px and it reads as a prize/rank, which clashes with the rank pill and the developer score. Gold fill comes from the token --gl-accent. */
+html .dba-home .ui-dcr .ui-dchk, html .dba-home .ui-v2a .ui-dchk, html .dba-home .ui-rs .ui-dcr .ui-dchk, html .dba-home .ui-deck .ui-dcr .ui-dchk {
+  background: none; border-radius: 0; color: var(--gl-accent); inline-size: 1.6em; block-size: 1.6em; margin-block: -.1em; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .22));
+}
+html .dba-home .ui-dchk svg { inline-size: 1.6em !important; block-size: 1.6em !important; fill: none; stroke: none; }   /* !important: older per-view rules size this icon at .95em for the tick circle */
+html .dba-home .ui-dchk svg .s { fill: currentColor; }
+html .dba-home .ui-dchk svg .t { fill: none; stroke: #1a1205; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (forced-colors: active) { html .dba-home .ui-dchk svg .s { fill: Highlight; } html .dba-home .ui-dchk svg .t { stroke: HighlightText; } }
