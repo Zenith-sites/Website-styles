@@ -97,7 +97,7 @@ window.DBA_NIGHT_IMG = 'assets/marina-night.webp';   /* preview only: the night 
     /* PREVIEW ONLY: stand-in "developer evaluation" data (the real site will put these attributes on its cards from the portal's Evaluation section). Zenith = the numbers of the portal screenshot. */
     qa('.dba-property', cards).forEach(function (b) {
       var pb = b.querySelector('.dba-publisher'), n = pb ? pb.textContent.replace(/\s+/g, ' ').replace(/^\s*developer\s+/i, '').trim() : ''; if (!n || window.DBA_PREVIEW_EVAL === false) return;
-      var demo = { zenith: [57, 1, true, [['True or False', 20, 20], ['Verification', 5, 7]]], }, k = n.toLowerCase().split(/\s+/)[0], d = demo[k];
+      var demo = { zenith: [57, 1, true, [['Quality & amenities', 10, 10], ['Developer record', 15, 15], ['Post-handover services', 7, 8], ['Project & certificate verification', 5, 7], ['True or False', 20, 20]]], }, k = n.toLowerCase().split(/\s+/)[0], d = demo[k];
       if (!d) return;   /* every other developer has NO evaluation yet: the cards show the "No rating yet" chip */
       b.setAttribute('data-developer-score', d[0]); b.setAttribute('data-developer-score-max', '60'); b.setAttribute('data-developer-rank', d[1]); if (d[2]) b.setAttribute('data-developer-score-filtered', 'true'); b.setAttribute('data-developer-criteria', JSON.stringify(d[3])); b.setAttribute('data-developer-key', k);
     });

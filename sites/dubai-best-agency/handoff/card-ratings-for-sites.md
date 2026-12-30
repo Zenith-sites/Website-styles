@@ -62,3 +62,9 @@ A card whose developer is known but has no `data-developer-score` shows a quiet 
 
 ### Developer dialog (1.19.5)
 The developer dialog now ends with the same two exits as the property one: a **Vote** button (`rateUrl`) and a **How evaluation is calculated** link (`guideUrl`). Both currently point at placeholders (`/visit`, `/evaluation-guide`): please provide the real pages / URL pattern.
+
+### Criteria shown in the developer dialog (1.19.6)
+Seen in the portal's "Review developer" form, so `data-developer-criteria` should carry exactly these, in this order, as `[label, points, max]`:
+`["Quality & amenities",10,10]`, `["Developer record",15,15]`, `["Post-handover services",7,8]`, `["Project & certificate verification",5,7]`, `["True or False",20,20]` (max sums to 60). The dialog draws whatever is sent.
+
+Card prices: no decimals on the card (`priceRound`), Dirham sign instead of "AED" (`dirham`; a stand-in SVG until the official file is dropped into `--ui-dirham`).

@@ -2206,11 +2206,18 @@
       var off = r.cby && /official/i.test(r.cby), who = r.cby && !off ? r.cby : (r.lby || r.by || '');
       return who ? person('ag' + (r.direct ? ' is-direct' : ''), r.cby && !off && r.lby ? tr('cr.lby').replace('{f}', r.lby) : (off ? r.cby : tr('cr.lby').replace('{f}', '').trim()), who) : '';
     }
+    function priceText(t) {                           // card price: no decimals (1,843,851.79 -> 1,843,852); the listing dialog keeps the full number. config intro.deck.priceRound:false = as on the page
+      t = String(t || ''); return D.priceRound === false ? t : t.replace(/(\d[\d,]*)\.(\d+)/g, function (m, a, b) { return Math.round(parseFloat(a.replace(/,/g, '') + '.' + b)).toLocaleString('en-US'); });
+    }
+    function priceHTML(t) {                            // "AED 938,669" -> [dirham sign] 938,669 (CSS mask .ui-dh; intro.deck.dirham:false keeps the word AED)
+      var m = D.dirham === false ? null : t.match(/^(.*?)\bAED\b\s*(.*)$/);
+      return m ? (m[1].trim() ? '<small class="ui-pf">' + esc(m[1].trim()) + '</small>' : '') + '<i class="ui-dh" role="img" aria-label="AED"></i>' + esc(m[2]) : esc(t);
+    }
     function v2html(r) {
-      var chips = propChip(r) + devChip(r), pin = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+      var pt = priceText(r.price), chips = propChip(r) + devChip(r), pin = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
       return '<span class="ui-dv2"><span class="ui-v2t"><span class="ui-v2e">' + esc(r.project || '') + '</span>' + (chips ? '<span class="ui-drts">' + chips + '</span>' : '') + '</span>'
         + '<strong class="ui-v2n">' + esc(r.name) + '</strong><span class="ui-v2l">' + pin + '<span>' + esc(r.area) + '</span>' + (r.project ? '<span class="ui-v2p">\u00b7 ' + esc(r.project) + '</span>' : '') + '</span>'
-        + chipsHTML(r) + '<span class="ui-v2f"><span class="ui-v2a">' + agentHTML(r) + '</span><span class="ui-v2m' + (r.price.length > 17 ? ' is-xl' : r.price.length > 12 ? ' is-long' : '') + '">' + esc(r.price) + '</span></span></span>';
+        + chipsHTML(r) + '<span class="ui-v2f"><span class="ui-v2a">' + agentHTML(r) + '</span><span class="ui-v2m' + (pt.replace(/^.*?AED\s*/, '').length > 14 ? ' is-xl' : pt.replace(/^.*?AED\s*/, '').length > 11 ? ' is-long' : '') + '" title="' + esc(r.price) + '">' + priceHTML(pt) + '</span></span></span>';
     }
     var rpop = null;
     function wireRatings(g) {                          // rating chips live inside the card button: they open their own explanation and never open the listing

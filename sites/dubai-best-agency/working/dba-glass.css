@@ -2249,3 +2249,34 @@ dialog.ui-guide.ui-rpop { color: var(--gl-text); --ui-sheet-line: var(--gl-line)
 .ui-rpop .ui-rp-link { align-self: center; }
 .ui-rpop .ui-rp-btn.is-2 { background: transparent; color: inherit !important; box-shadow: inset 0 0 0 1px var(--gl-line, rgba(130, 142, 170, .4)); }
 @media (prefers-reduced-motion: reduce) { .dba-home .ui-rt { transition: none; } }
+
+/* ---- 58. R95: calmer card (>= 921px). Review of block 57: seven boxed things per card (2 rating chips, 2 fact pills, plan pill, tick, Map), ratings flush right while all text is flush left, title only ~8px under the chips, price too big/bold and touching the Map pill. Now: ratings strip flush LEFT above the title with a real gap, facts and the payment plan as plain text with icons (only ROI keeps its gold pill), smaller lighter price with the new Dirham sign instead of "AED" (and no decimals, see site-ui.js priceText), project name always on the place line. ---- */
+:root { --ui-dirham: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-width='9'%3E%3Cpath d='M29 14H50C74 14 90 30 90 50S74 86 50 86H29Z'/%3E%3Cpath d='M8 41H76M8 59H76'/%3E%3C/svg%3E"); }   /* stand-in drawing of the new Dirham sign (a D with two bars): replace the data URL by the official SVG, nothing else changes */
+.ui-dh { display: inline-block; inline-size: .9em; block-size: .9em; margin-inline-end: .2em; vertical-align: -.1em; background: currentColor; -webkit-mask: var(--ui-dirham) center / contain no-repeat; mask: var(--ui-dirham) center / contain no-repeat; }
+@media (min-width: 921px) {
+  html .dba-home .ui-deck[data-c2="1"] .ui-v2t { justify-content: flex-start; margin-block-end: .75em; min-block-size: 0; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-v2e { display: none !important; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-v2p { display: inline !important; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-rt { block-size: 1.7em; font-size: .86em; background: transparent; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-v2n { font-size: 1.15em; margin-block-end: .1em; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-v2l { margin-block-end: .3em; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-dv2 .ui-dfacts > span, html .dba-home .ui-deck[data-c2="1"] .ui-dv2 .ui-dplan:not(.is-roi) { background: none; box-shadow: none; padding: 0; font-weight: 500; color: var(--ui-i-muted); }
+  html .dba-home .ui-deck[data-c2="1"] .ui-dv2 .ui-dplan:not(.is-roi) { color: var(--gl-text); font-weight: 600; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-dv2 .ui-dplan.is-roi { padding: .2em .65em; font-weight: 700; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-dv2 .ui-dchips { gap: .25em 1em; }
+  /* compact 3x3: no room for the plan sentence (it was cut with "..."): ROI stays, the plan lives in large and list cards */
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-dv2 .ui-dplan:not(.is-roi) { display: none !important; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-dv2 .ui-dfacts > span { font-size: .95em; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-rt { font-size: .9em; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-dv2 .ui-dplan.is-roi { background: none; box-shadow: none; padding: 0; color: var(--gl-accent-text); }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-dchips { flex-wrap: wrap; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-dv2 .ui-dchips:has(.is-roi) .f-area { display: none; }   /* compact: the ROI sentence needs the room, the area stays in large/list cards */
+  .ui-v2m .ui-pf { display: inline; }
+  .ui-pf { font-size: .72em; font-weight: 600; color: var(--ui-i-muted); margin-inline-end: .35em; }
+  /* price: lighter and smaller so it never competes with the title or touches the Map pill */
+  html .dba-home .ui-deck[data-c2="1"] .ui-v2m { font-size: 1.08em !important; font-weight: 700 !important; letter-spacing: 0; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-v2m { font-size: 1.15em !important; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="list"] .ui-v2m { font-size: 1.4em !important; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-v2m.is-long { font-size: .98em !important; }
+  html .dba-home .ui-deck[data-c2="1"] .ui-v2m.is-xl { font-size: .9em !important; }
+}
