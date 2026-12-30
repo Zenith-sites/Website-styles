@@ -2105,8 +2105,8 @@ html.ui-scroll-lock body { overflow: hidden; }
 @media (max-width: 920px) { .dba-home .ui-dvw [data-v="large"] { display: none; } }
 
 /* ---- 57. R89: card v2 (>= 921px). Identity first (project, name, place), two ratings in the top corner (property rank + developer evaluation), chips, and the PRICE in the footer next to the map pill. One markup (.ui-dv2) for all three views: compact grid, large cards, list. config intro.deck.card2 = false brings the older text block back. Below 921px nothing changes. ---- */
-.dba-home { --ui-rp: #0b8f7f; }
-:root[data-theme="dark"] .dba-home { --ui-rp: #4fd1c5; }
+:root { --ui-rp: #2f64d8; }   /* property-rank flowers: ONE token for the colour (blue = default; alternatives tried: gold #8a5a00, ink #1d1d1f, rose #b0314f, violet #6b46c1). Not on .dba-home: the explanation dialog lives on <body>. */
+:root[data-theme="dark"] { --ui-rp: #8db4ff; }
 .dba-home .ui-dv2 { display: none; }
 @media (min-width: 921px) {
   .dba-home .ui-deck[data-c2="1"] .ui-dwd { display: none !important; }
@@ -2221,7 +2221,7 @@ html.ui-scroll-lock body { overflow: hidden; }
 }
 
 /* the explanation dialog of a rating (same glass sheet as the ranking guide) */
-.ui-rpop .ui-rp-big, .ui-rpop .ui-rk { direction: ltr; unicode-bidi: isolate; }
+.ui-rpop .ui-rp-big, .ui-rpop .ui-rp-crit em { direction: ltr; unicode-bidi: isolate; }   /* "5 / 7" never reads 7 / 5 in RTL */
 dialog.ui-guide.ui-rpop { width: min(94vw, 480px); height: fit-content !important; min-height: 0 !important; max-height: min(88svh, 640px); }
 dialog.ui-guide.ui-rpop { color: var(--gl-text); --ui-sheet-line: var(--gl-line); }   /* the sheet sits on body, outside .dba-home: it must take the theme text colour itself (dark navy on dark glass before) */
 .ui-rpop .ui-x { color: var(--gl-text); }
@@ -2246,5 +2246,6 @@ dialog.ui-guide.ui-rpop { color: var(--gl-text); --ui-sheet-line: var(--gl-line)
 .ui-rpop .ui-rp-a { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
 .ui-rpop .ui-rp-a a { font: 700 14px/1.2 var(--dba-font-sans, system-ui); color: inherit; text-underline-offset: 3px; }
 .ui-rpop .ui-rp-btn { padding: 11px 18px; border-radius: 12px; background: var(--gl-accent, #e0a21c); color: #1a1205 !important; text-decoration: none; }
+.ui-rpop .ui-rp-link { align-self: center; }
 .ui-rpop .ui-rp-btn.is-2 { background: transparent; color: inherit !important; box-shadow: inset 0 0 0 1px var(--gl-line, rgba(130, 142, 170, .4)); }
 @media (prefers-reduced-motion: reduce) { .dba-home .ui-rt { transition: none; } }

@@ -50,8 +50,8 @@ rating: {
   style: 'score',         // 'score' (star + 57/60, default)  |  'rank' (+ #1 badge)  |  'ring'
   max: 60,
   summary: 'avg',
-  guideUrl: '',           // Evaluation guide page (popup-friendly). Empty = link hidden
-  rateUrl: ''             // e.g. 'https://.../developers/{key}/rate'. Empty = button hidden
+  guideUrl: '/evaluation-guide',  // PLACEHOLDER: the Evaluation guide page does not exist yet, Sites please create it. Empty = link hidden
+  rateUrl: '/visit'               // PLACEHOLDER (portal entry). Vote button; use e.g. '/developers/{key}/vote' once it exists. Empty = button hidden
 }
 ```
 
@@ -59,3 +59,6 @@ Preview-only demo data lives in `working/preview/dba-preview-app.js` and is not 
 
 ### Empty state (1.19.1)
 A card whose developer is known but has no `data-developer-score` shows a quiet "No rating yet" chip (click: "not evaluated yet" + the Rate button when `rateUrl` is set). To hide it instead: `intro.deck.rating.empty: 'hide'`.
+
+### Developer dialog (1.19.5)
+The developer dialog now ends with the same two exits as the property one: a **Vote** button (`rateUrl`) and a **How evaluation is calculated** link (`guideUrl`). Both currently point at placeholders (`/visit`, `/evaluation-guide`): please provide the real pages / URL pattern.

@@ -2224,6 +2224,10 @@
       }
       g.addEventListener('click', go, true); g.addEventListener('keydown', go, true);
     }
+    function devActions(r) {                           // the two exits of the developer dialog, like the property one: "How evaluation is calculated" (link) and "Vote" (button, goes to the portal). Empty URL in the config hides it.
+      var key = encodeURIComponent((r.ev && r.ev.key) || r.dev || ''), ru = RT.rateUrl ? String(RT.rateUrl).replace('{key}', key) : '', gu = RT.guideUrl ? String(RT.guideUrl).replace('{key}', key) : '';
+      return '<p class="ui-rp-a">' + (ru ? '<a class="ui-rp-btn" target="_blank" rel="noopener" href="' + esc(ru) + '">' + esc(tr('rt.rate')) + ' \u2192</a>' : '') + (gu ? '<a class="ui-rp-link" target="_blank" rel="noopener" href="' + esc(gu) + '">' + esc(tr('rt.hoe')) + ' \u2197</a>' : '') + '</p>';
+    }
     function ratingPop(kind, r) {                      // the explanation of one rating: a themed <dialog> (same look as the ranking guide)
       if (!rpop) {
         rpop = document.createElement('dialog'); rpop.className = 'ui-guide ui-rpop';
@@ -2232,6 +2236,7 @@
         rpop.addEventListener('click', function (e) { if (e.target === rpop) rpop.close(); });
         document.body.appendChild(rpop);
       }
+      rpop.setAttribute('dir', getComputedStyle(deck).direction === 'rtl' ? 'rtl' : 'ltr');            // the sheet sits on <body>: give it the page's reading direction
       var h = '', body = rpop.querySelector('.ui-guide-body'), i;
       if (kind === 'p' && r.prop) {
         rpop.querySelector('.ui-guide-bar span').textContent = tr('rt.prop');
@@ -2242,13 +2247,13 @@
         var ru0 = RT.rateUrl ? String(RT.rateUrl).replace('{key}', encodeURIComponent(r.dev)) : '', gu0 = RT.guideUrl || '';
         rpop.querySelector('.ui-guide-bar span').textContent = tr('rt.dev');
         h += '<h3 class="ui-rp-h">' + esc(shortDev(r.dev)) + '</h3><p class="ui-rp-s">' + esc(tr('rt.none')) + '. ' + esc(tr('rt.nonehint')) + '</p>';
-        h += '<p class="ui-rp-a">' + (ru0 ? '<a class="ui-rp-btn" target="_blank" rel="noopener" href="' + esc(ru0) + '">' + esc(tr('rt.rate')) + ' \u2192</a>' : '') + (gu0 ? '<a class="ui-rp-btn is-2" target="_blank" rel="noopener" href="' + esc(gu0) + '">' + esc(tr('rt.hoe')) + ' \u2197</a>' : '') + '</p>';
+        h += devActions(r);
       } else if (kind === 'd' && r.ev) {
         var e = r.ev, ru = RT.rateUrl ? String(RT.rateUrl).replace('{key}', encodeURIComponent(e.key || r.dev || '')) : '', gu = RT.guideUrl || '';
         rpop.querySelector('.ui-guide-bar span').textContent = tr('rt.dev');
         h += '<h3 class="ui-rp-h">' + esc(shortDev(r.dev || '')) + '</h3><div class="ui-rp-big"><strong>' + e.score + '</strong><span>/ ' + e.max + '</span>' + (e.rank ? '<em class="ui-rk">' + esc(tr('rt.rank').replace('{n}', e.rank)) + '</em>' : '') + '</div>' + (e.filtered ? '<p class="ui-rp-s">' + esc(tr('rt.filt')) + '</p>' : '');
         if (e.crit.length) { h += '<div class="ui-rp-sub">' + esc(tr('rt.brk')) + '</div><div class="ui-rp-crit">'; e.crit.forEach(function (c) { h += '<div><span>' + esc(c.n) + '</span><i><b style="width:' + Math.max(0, Math.min(100, c.m ? c.v / c.m * 100 : 0)).toFixed(0) + '%"></b></i><em>' + c.v + ' / ' + c.m + '</em></div>'; }); h += '</div>'; }
-        h += '<p class="ui-rp-a">' + (ru ? '<a class="ui-rp-btn" target="_blank" rel="noopener" href="' + esc(ru) + '">' + esc(tr('rt.rate')) + ' \u2192</a>' : '') + (gu ? '<a class="ui-rp-btn is-2" target="_blank" rel="noopener" href="' + esc(gu) + '">' + esc(tr('rt.hoe')) + ' \u2197</a>' : '') + '</p>';
+        h += devActions(r);
       } else return;
       body.innerHTML = h; body.scrollTop = 0; if (!rpop.open) rpop.showModal(); track('rating_popup', { kind: kind });
     }
