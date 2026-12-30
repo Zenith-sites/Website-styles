@@ -2280,3 +2280,12 @@ dialog.ui-guide.ui-rpop { color: var(--gl-text); --ui-sheet-line: var(--gl-line)
   html .dba-home .ui-deck[data-c2="1"] .ui-v2m.is-long { font-size: .98em !important; }
   html .dba-home .ui-deck[data-c2="1"] .ui-v2m.is-xl { font-size: .9em !important; }
 }
+
+/* ============ 59. LIST VIEW + MAP ("rail", R97) ============
+   Why: in the list view every card is a full-width row, so the map used to open as a bottom sheet over the page. Now the rows turn (animated, see
+   railSet in site-ui.js) into ONE column of the compact 3x3 cards and the map sits beside them, sticky under the header like in the grid views.
+   The deck gets data-rail="1" (and data-view="grid" data-size="sm") only while the map is open; closing the map turns the rows back. */
+@media (min-width: 921px) {
+  html .dba-home .ui-deck[data-rail="1"] .ui-dgrid { grid-template-columns: minmax(340px, 33%) minmax(0, 1fr); }
+  html .dba-home .ui-deck[data-rail="1"] .ui-dgrid > .ui-dc { grid-column: 1; }
+}

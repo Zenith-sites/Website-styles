@@ -71,3 +71,6 @@ Card prices: no decimals on the card (`priceRound`), Dirham sign instead of "AED
 
 ### Map panel is sticky (1.19.7)
 No markup or data needed: when the map opens beside a long list (>= 701px) the panel is `position: sticky` under the header, so only the card column scrolls. The header is found with `list.header` from the config (`.zen-nav`), falling back to `header`.
+
+### List view + map (1.19.8)
+No markup/data needed. In the list view (>= 921px) opening the map turns the rows into one column of compact cards (deck gets `data-rail="1"` temporarily) with the sticky map beside them; closing it restores the rows. CSS block 59 in `dba-glass.css`; optional `intro.deck.railRowH` (default 150).

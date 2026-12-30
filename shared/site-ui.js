@@ -778,6 +778,8 @@
       return Math.round((hd && (pos === 'sticky' || pos === 'fixed') ? Math.max(0, hd.getBoundingClientRect().bottom) : 0) + 12);
     }
     function openMap(rec) {
+      var R = window.__siteUIRail;          // list view: first turn the rows into a column of cards (the deck does it with an animation), then open the map beside them
+      if (R && !openMap.r && R.need()) { openMap.r = 1; R.on(function () { openMap.r = 0; openMap(rec); }); return; }
       var c = box(); if (!c) return;
       var items = itemsOf(c), cs = getComputedStyle(c);
       var tracks = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(function (n) { return !isNaN(n); }), gap = parseFloat(cs.columnGap) || 0, h = c.clientHeight;
@@ -789,15 +791,17 @@
         layer.appendChild(P); P.classList.remove('sheet');
         var offs = [], acc = 0; tracks.forEach(function (w) { offs.push(acc); acc += w + gap; });
         var x2 = offs[1], mapW = acc - gap - x2;
+        var railOn = !!document.querySelector('.ui-deck[data-rail="1"]');          // list view + map: ONE column of cards (the first track) beside the map; in RTL the cards are on the right, so the map takes the left
+        if (railOn && getComputedStyle(c).direction === 'rtl') x2 = 0;
         var stTop = stickTop(), capH = Math.min(h, Math.max(380, window.innerHeight - stTop - 16));        // a long list (more cards loaded): the map is one screen high (below the sticky header), not as tall as the list
         /* sticky, not absolute: the layer is exactly as tall as the list, so the map follows the page scroll under the header and stops at the end of the list (only the card column moves) */
         P.style.cssText = 'position:sticky;left:auto;top:' + stTop + 'px;margin:0 auto 0 ' + x2 + 'px;width:' + mapW + 'px;height:' + capH + 'px';
         var gt = c.getBoundingClientRect().top; if (gt < 90 || gt > window.innerHeight - 200) window.scrollBy({ top: gt - 100, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         var cr = c.getBoundingClientRect();
         var col = function (it) { var r = it.getBoundingClientRect(), mid = r.left + r.width / 2 - cr.left, k = 0; offs.forEach(function (o, j) { if (o <= mid) k = j; }); return k; };
-        var sc = item ? col(item) : 0;
-        items.forEach(function (it) { it.__uiCol = col(it); it.__uiShown = it.__uiCol === sc; });
-        colInfo = { offs: offs, n: tracks.length, sc: sc };
+        var sc = item && !railOn ? col(item) : 0;
+        items.forEach(function (it) { it.__uiCol = railOn ? 0 : col(it); it.__uiShown = it.__uiCol === sc; });
+        colInfo = { offs: offs, n: railOn ? 1 : tracks.length, sc: sc };
         var out = items.filter(function (it) { return it.__uiCol !== sc; });
         out.forEach(function (it, i) {
           A(it, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (it.__uiCol > sc ? 56 : -56) + 'px) scale(.97)' }], { delay: i * 55 });
@@ -912,6 +916,7 @@
       if (scrim && scrim.parentNode) scrim.parentNode.removeChild(scrim); scrim = null;
       sel = null; curProj = null; opened = false; busy = false; mode = ''; view = 'one'; colInfo = null; revealing = false;
       if (btn) btn.setAttribute('aria-pressed', 'false');
+      if (window.__siteUIRail) window.__siteUIRail.off();          // list view: the cards turn back into rows
       if (document.querySelector('#properties[data-map-listing-page]')) {
         document.dispatchEvent(new Event('dba:close-map-listing-page'));
         var deck = document.querySelector('.ui-deck[data-dba-map-page-bridge]');
@@ -935,7 +940,7 @@
       if (e.key === 'Escape' && opened && !document.querySelector('dialog[open]')) { e.preventDefault(); closeMap(); }
     });
     ['input', 'change'].forEach(function (t) { document.addEventListener(t, function (e) { if (opened && e.target.closest && !e.target.closest('.ui-map')) closeNow(); }, true); });
-    window.__siteUIMap = { close: closeMap, place: place };
+    window.__siteUIMap = { close: closeMap, place: place, now: closeNow };
   }
 
   /* ---- 6. Guide popup: a link opens its page's content inside a themed <dialog> ----------------------------------
@@ -2141,7 +2146,8 @@
     function pagerBtn(re) { var bs = document.querySelectorAll((I.list || {}).pager || '.dba-pages button'), i, t; for (i = 0; i < bs.length; i++) { t = bs[i].getAttribute('aria-label') || bs[i].textContent; if (re.test(t) && !bs[i].disabled) return bs[i]; } return null; }
     var viewMode = (function () { var v = ''; try { v = localStorage.getItem('ui-view'); } catch (e) { } return v === 'list' || v === 'large' || v === 'grid' ? v : (D && (D.view === 'large' || D.view === 'list') ? D.view : 'grid'); })();      // 'grid' = compact 3 x 3, 'large' = 2 rows x 3 (bigger cards, room for more information), 'list' = one wide card per row (config intro.deck.view = the first-visit choice)
     function largeOn() { return merged && viewMode === 'large' && wideMQ.matches && !(D.card === 'tile'); }          // >= 921px only (below that the compact grid is used and the button is hidden)
-    function listOn() { return merged && viewMode === 'list'; }          // the "list" view: one wide card per row (all information has room), chosen with the grid / list switch in the tools row
+    var rail = false;                                    // list view + map: the wide rows turn into ONE column of compact cards (like the 3x3 cards) beside the sticky map; closing the map turns them back
+    function listOn() { return merged && viewMode === 'list' && !rail; }          // the "list" view: one wide card per row (all information has room), chosen with the grid / list switch in the tools row
     function initials(t) { var w = String(t || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean); return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase(); }
     function hue(t) { var h = 0, i; t = String(t || ''); for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360; return h; }
     function person(role, small, name) { var dr = / is-direct/.test(role); role = role.replace(' is-direct', ''); return '<span class="ui-dcp ui-dcp-' + role + '" title="' + esc(small + ': ' + name) + '"><i class="ui-av" style="--h:' + hue(name) + '" aria-hidden="true">' + esc(initials(name)) + '</i><span><small>' + esc(small) + '</small><b>' + esc(name) + '</b></span>' + (dr ? '<i class="ui-dchk" title="' + esc(tr('direct')) + '">' + svg('ok') + '</i>' : '') + '</span>'; }
@@ -2269,8 +2275,29 @@
       } else return;
       body.innerHTML = h; body.scrollTop = 0; if (!rpop.open) rpop.showModal(); track('rating_popup', { kind: kind });
     }
+    function railNeed() { return merged && viewMode === 'list' && !rail && wideMQ.matches && !tileOn() && !!deck.querySelector('.ui-dgrid > .ui-dc'); }
+    function railSet(on, cb, instant) {
+      if (rail === on) { if (cb) cb(); return; }
+      var cards = Array.prototype.slice.call(deck.querySelectorAll('.ui-dgrid > .ui-dc')), before = cards.map(function (c) { return c.getBoundingClientRect(); }), vh = window.innerHeight;
+      var lay = document.querySelector('.ui-map-layer'), hold = instant ? 0 : 780;          // the card pins stay hidden while the cards move, then sit on their final spot
+      if (lay && hold) { lay.classList.add('wait'); setTimeout(function () { lay.classList.add('wait'); }, 0); setTimeout(function () { lay.classList.remove('wait'); if (window.SITE_UI_PLACE) window.SITE_UI_PLACE(); }, hold); }
+      rail = on; growFit();
+      if (!instant && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var k = 0;          // FLIP: every visible card starts where it was (corner + a gentle scale, cross-faded because a wide row and a narrow card cannot be stretched into each other)
+        cards.forEach(function (c, i) {
+          var a = before[i], b = c.getBoundingClientRect(); if (!c.animate || !b.width) return;
+          if ((a.bottom < -40 || a.top > vh + 40) && (b.bottom < -40 || b.top > vh + 40)) return;
+          var sx = Math.max(.6, Math.min(1.5, a.width / b.width)), sy = Math.max(.6, Math.min(1.5, a.height / b.height));
+          c.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + sx + ',' + sy + ')', opacity: 0, transformOrigin: '0 0' }, { opacity: 1, offset: .45 }, { transform: 'none', opacity: 1, transformOrigin: '0 0' }], { duration: 520, delay: Math.min(k++, 9) * 20, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+        });
+      }
+      if (cb) cb();
+    }
+    window.__siteUIRail = { need: railNeed, on: function (cb) { railSet(true, cb); }, off: function () { railSet(false); } };
     function setView(v) {
-      if (v === viewMode) return; viewMode = v; try { localStorage.setItem('ui-view', v); } catch (e) { }
+      if (v === viewMode) return;
+      if (rail) { rail = false; if (window.__siteUIMap && window.__siteUIMap.now) window.__siteUIMap.now(); }          // another view chosen while the map is open: the map closes, the new view applies at once
+      viewMode = v; try { localStorage.setItem('ui-view', v); } catch (e) { }
       deck.setAttribute('data-view', v === 'list' ? 'list' : 'grid'); visible = largeOn() ? firstN() : Math.max(visible || 0, firstN()); track('view_changed', { view: v });          // entering the large view starts again at its first screen (6)
       toolsSync(); fetchUntil(); growFit(); window.scrollTo({ top: Math.min(window.pageYOffset, Math.max(0, (deck.getBoundingClientRect().top + window.pageYOffset) - 90)), behavior: 'auto' });
     }
@@ -2376,7 +2403,7 @@
     }
     function growFit() {                                 // one screen (3x3, hero = 100svh) until "more" is loaded; taller only when the cards would otherwise lose information
       var gg = deck.querySelector('.ui-dgrid'), n = gg ? gg.children.length : 0, wide = wideMQ.matches;
-      deck.setAttribute('data-card', tileOn() ? 'tile' : 'row'); deck.setAttribute('data-view', listOn() ? 'list' : 'grid'); deck.setAttribute('data-size', largeOn() ? 'lg' : 'sm'); deck.setAttribute('data-c2', D.card2 === false ? '0' : '1');
+      deck.setAttribute('data-card', tileOn() ? 'tile' : 'row'); deck.setAttribute('data-view', listOn() ? 'list' : 'grid'); deck.setAttribute('data-size', largeOn() ? 'lg' : 'sm'); if (rail) deck.setAttribute('data-rail', '1'); else deck.removeAttribute('data-rail'); deck.setAttribute('data-c2', D.card2 === false ? '0' : '1');
       var pr = hero.__uiPb || (hero.__uiPb = document.createElement('i')); pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:0;height:var(--ui-pb,24px)'; if (!pr.parentNode) hero.appendChild(pr);
       var pb = pr.offsetHeight || 24, grow = false, rowH = 0;
       if (merged && gg) {
@@ -2385,7 +2412,7 @@
         if (dac && dst && dac.offsetHeight > 0 && dac.offsetTop > dst.offsetTop + dst.offsetHeight / 2) extra = dac.offsetHeight + (parseFloat(getComputedStyle(toolsEl).rowGap) || 0);      // the active-filter chips sit on a line of their own (narrow screens): that line must not make the cards smaller
         var avail = window.innerHeight - deck.offsetTop - gg.offsetTop - pb + extra, fitRow = Math.floor((avail - (rowsN - 1) * gap) / rowsN);
         var short = minRow > 0 && fitRow < minRow;           // a short screen: rows keep their minimum height (nothing is cut or hidden), the page scrolls a little instead
-        grow = tileOn() || listOn() || n > (lg ? firstN() : deckMax()) || short || extra > 0; rowH = listOn() ? (D.rowH || (wide ? 136 : 158)) : Math.max(minRow, fitRow);
+        grow = tileOn() || listOn() || rail || n > (lg ? firstN() : deckMax()) || short || extra > 0; rowH = listOn() ? (D.rowH || (wide ? 136 : 158)) : rail ? (D.railRowH || 150) : Math.max(minRow, fitRow);
       }
       hero.classList.toggle('ui-grow', !!grow);
       if (merged && rowH) hero.style.setProperty('--ui-cu', (rowH / 12).toFixed(2) + 'px'); else hero.style.removeProperty('--ui-cu');          // one type unit per card height: all sizes in a card are multiples of it, so the proportions never change with the screen
