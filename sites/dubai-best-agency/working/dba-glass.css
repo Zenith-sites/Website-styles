@@ -2308,3 +2308,14 @@ dialog.ui-guide.ui-rpop { color: var(--gl-text); --ui-sheet-line: var(--gl-line)
 @keyframes ui-nudge { 0%, 100% { translate: 0 0; rotate: 0deg; } 14% { translate: 0 -10px; rotate: -2deg; } 28% { translate: 0 0; rotate: 1.8deg; } 42% { translate: 0 -5px; rotate: -1.2deg; } 56% { translate: 0 0; rotate: .8deg; } 72% { rotate: 0deg; } }
 @keyframes ui-hint-up { 0% { opacity: 0; translate: 0 8px; } 8%, 85% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 4px; } }
 @media (prefers-reduced-motion: reduce) { .dba-home .zen-hero.ui-mini-float .ui-mini.ui-fin, .dba-home .zen-hero.ui-mini-float .ui-mini.ui-nudge { animation: none !important; } }
+
+/* ============ 61. TOOLS ROW: the right-hand group never jumps (R99) ============
+   Bug (video): choosing All / Ready / Off-plan / Rent made the active-filter chips ("Clear all") appear; from 1100px they share the row (block 45) with flex:1 and sat AFTER the
+   tools group, so they took all the free space and pushed count / sort / Map / view buttons to the left; clearing the filter pushed them back.
+   Fix: row order = status tabs | filter chips (the free space in the middle) | tools group. The group keeps margin-inline-start:auto, so it is glued to the end edge with or without
+   chips. The chips area keeps a minimum so "Clear all" is never squeezed away. Narrow screens (own line for the chips) are untouched. */
+@media (min-width: 1100px) {
+  html .dba-home .ui-dtb .ui-dst { order: 1; }
+  html .dba-home .ui-dtb .ui-dac { order: 2; min-inline-size: calc(112px * var(--uu)); }
+  html .dba-home .ui-dtb .ui-dtr { order: 3; margin-inline-start: auto; flex: none; }
+}

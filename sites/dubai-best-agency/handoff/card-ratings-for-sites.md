@@ -77,3 +77,6 @@ No markup/data needed. In the list view (>= 921px) opening the map turns the row
 
 ### Role bar floats when the visitor already scrolled (1.19.9)
 No markup/data needed. If the role cards are due (~5 s after load) while the page is scrolled more than ~35% of the window height, the folded role bar floats in the bottom corner (bounce, a few shakes, speech bubble, x to dismiss) instead of the big overlay opening out of sight. New translation keys `mini.fhint` and `mini.close` (drafts for ar/fa/ru/ur/zh). Windows >= 701px only.
+
+### Tools row no longer jumps (1.19.10)
+CSS only (`dba-glass.css` block 61): at >= 1100px the active-filter chips sit between the status tabs and the tools group, so selecting Ready / Off-plan / Rent keeps count, sort, Map and view buttons where they are.
