@@ -2220,8 +2220,10 @@ html.ui-scroll-lock body { overflow: hidden; }
 
 /* the explanation dialog of a rating (same glass sheet as the ranking guide) */
 .ui-rpop .ui-rp-big, .ui-rpop .ui-rk { direction: ltr; unicode-bidi: isolate; }
-dialog.ui-guide.ui-rpop { width: min(94vw, 480px); height: auto !important; min-height: 0 !important; max-height: min(88svh, 640px); }
-.ui-rpop .ui-guide-body { padding: 18px 24px 22px; }
+dialog.ui-guide.ui-rpop { width: min(94vw, 480px); height: fit-content !important; min-height: 0 !important; max-height: min(88svh, 640px); }
+dialog.ui-guide.ui-rpop { color: var(--gl-text); --ui-sheet-line: var(--gl-line); }   /* the sheet sits on body, outside .dba-home: it must take the theme text colour itself (dark navy on dark glass before) */
+.ui-rpop .ui-x { color: var(--gl-text); }
+.ui-rpop .ui-guide-body { flex: 0 1 auto; padding: 18px 24px 22px; }
 .ui-rpop .ui-rp-h { margin: 0 0 4px; font: 800 22px/1.2 var(--dba-font-sans, system-ui); letter-spacing: -.01em; }
 .ui-rpop .ui-rp-s { margin: 0 0 12px; font: 500 13.5px/1.4 var(--dba-font-sans, system-ui); opacity: .75; }
 .ui-rpop .ui-rg { display: inline-flex; gap: 2px; }
@@ -2233,7 +2235,7 @@ dialog.ui-guide.ui-rpop { width: min(94vw, 480px); height: auto !important; min-
 .ui-rpop .ui-rp-big { display: flex; align-items: baseline; gap: 6px; margin: 6px 0 4px; flex-wrap: wrap; }
 .ui-rpop .ui-rp-big strong { font: 800 46px/1 var(--dba-font-sans, system-ui); }
 .ui-rpop .ui-rp-big span { font: 600 20px/1 var(--dba-font-sans, system-ui); opacity: .6; }
-.ui-rpop .ui-rk { margin-inline-start: 10px; font-size: 13px; padding: 4px 10px; }
+.ui-rpop .ui-rk { margin-inline-start: 10px; font: 800 13px/1 var(--dba-font-sans, system-ui); font-style: normal; padding: 5px 11px; border-radius: 99px; background: var(--gl-accent, #e0a21c); color: #1a1205; }
 .ui-rpop .ui-rp-sub { margin: 14px 0 4px; font: 700 11.5px/1.2 var(--dba-font-sans, system-ui); letter-spacing: .08em; text-transform: uppercase; opacity: .65; }
 .ui-rpop .ui-rp-crit > div { display: grid; grid-template-columns: 1fr 120px 64px; gap: 10px; align-items: center; padding: 6px 0; font: 600 14px/1.3 var(--dba-font-sans, system-ui); }
 .ui-rpop .ui-rp-crit i { display: block; block-size: 7px; border-radius: 6px; background: rgba(130, 142, 170, .3); overflow: hidden; }
