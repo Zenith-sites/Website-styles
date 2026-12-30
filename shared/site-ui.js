@@ -2191,14 +2191,14 @@
       var n = r.prop.level, g = '', i; for (i = 1; i <= 3; i++) g += '<i class="' + (i <= n ? 'on' : '') + '">' + FLOWER + '</i>';
       return '<span class="ui-rt ui-rt-p" role="button" tabindex="0" data-rt="p" title="' + esc(tr('rt.prop') + ': ' + tierName(n)) + '" aria-label="' + esc(tr('rt.prop') + ': ' + tierName(n)) + '"><span class="ui-rg">' + g + '</span><b class="ui-rw">' + esc(tierName(n)) + '</b></span>';
     }
-    function devChip(r) {                                // style: 'rank' (star, 57/60 and the #1 badge: default) | 'score' (star and 57/60) | 'ring' (progress ring and 57)
+    function devChip(r) {                                // style: 'score' (star and 57/60: default) | 'rank' (star, 57/60 and the #1 badge) | 'ring' (progress ring and 57)
       var e = r.ev;
       if (!e) {                                          // developer without an evaluation yet: a quiet "No rating yet" chip (config rating.empty: 'hide' removes it)
         if (!r.dev || RT.empty === 'hide') return '';
         var tn = tr('rt.dev') + ': ' + tr('rt.none');
         return '<span class="ui-rt ui-rt-d is-none" role="button" tabindex="0" data-rt="d" title="' + esc(tn) + '" aria-label="' + esc(tn) + '">' + STAR + '<b>' + esc(tr('rt.none')) + '</b></span>';
       }
-      var st = RT.style === 'score' || RT.style === 'ring' ? RT.style : 'rank', t = tr('rt.dev') + ': ' + e.score + '/' + e.max + (e.rank ? ' \u00b7 #' + e.rank : ''), ring = '';
+      var st = RT.style === 'rank' || RT.style === 'ring' ? RT.style : 'score', t = tr('rt.dev') + ': ' + e.score + '/' + e.max + (e.rank ? ' \u00b7 #' + e.rank : ''), ring = '';
       if (st === 'ring') { var rr = 7.5, cc = 2 * Math.PI * rr; ring = '<svg class="ui-rn" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle class="v" cx="10" cy="10" r="7.5" stroke-dasharray="' + (cc * Math.max(0, Math.min(1, e.score / e.max))).toFixed(1) + ' ' + cc.toFixed(1) + '" transform="rotate(-90 10 10)"/></svg>'; }
       return '<span class="ui-rt ui-rt-d" role="button" tabindex="0" data-rt="d" title="' + esc(t) + '" aria-label="' + esc(t) + '">' + (st === 'ring' ? ring : STAR) + '<b>' + esc(String(e.score)) + '</b>' + (st === 'ring' ? '' : '<i class="ui-rm">/' + esc(String(e.max)) + '</i>') + (st === 'rank' && e.rank ? '<em class="ui-rk">#' + e.rank + '</em>' : '') + '</span>';
     }

@@ -38,7 +38,7 @@ window.SITE_UI = {
     photoFit: { box: '.dba-market .dba-photo' },
     calm: true,                                                  /* >= 921px: the hero photo fades out during the ~5 s before the role cards rise (navy at night, light grey by day) */
     tabs: false,                                                 /* no tab bar inside a role (for now): a Back button returns to the role cards */
-    deck: { max: 9, dockDelay: 5000, view: 'large', rating: { style: 'rank', max: 60, summary: 'avg', empty: 'text', guideUrl: '', rateUrl: '' } },                          /* >= 921px: the real listings fill the hero (3 x 3); after ~5 s the role cards rise from the bottom. Delete `deck` to go back to the plain role cards */
+    deck: { max: 9, dockDelay: 5000, view: 'large', rating: { style: 'score', max: 60, summary: 'avg', empty: 'text', guideUrl: '', rateUrl: '' } },                          /* >= 921px: the real listings fill the hero (3 x 3); after ~5 s the role cards rise from the bottom. Delete `deck` to go back to the plain role cards */
     searchRoles: ['buyer', 'rent'],                             /* roles whose panel starts with the real search form + three listings */
     actions: {
       developer: [{ key: 'register', href: '/firms/register?type=Developer', primary: true, icon: 'building' }, { key: 'portal', href: '/visit', icon: 'door' }],
