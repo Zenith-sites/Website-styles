@@ -2347,3 +2347,24 @@ html .dba-home .ui-dchk svg { inline-size: 1.6em !important; block-size: 1.6em !
 html .dba-home .ui-dchk svg .s { fill: currentColor; }
 html .dba-home .ui-dchk svg .t { fill: none; stroke: #1a1205; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @media (forced-colors: active) { html .dba-home .ui-dchk svg .s { fill: Highlight; } html .dba-home .ui-dchk svg .t { stroke: HighlightText; } }
+
+/* ============ 64. COMPACT 3x3: the two valuation chips come back WITHOUT titles (R103) ============
+   Why (found on the live site, package 1.19.13 + the team's design-local.css): the team turned the chips into two titled columns ("Offer Valuation" / "Developer Valuation" + value,
+   ~51px tall, `.ui-v2t{flex:none}`). In the compact 3x3 (card ~150px) that block eats a third of the card, the title is squeezed to ~11px (half a line is cut), the cards grow
+   from 150 to 182px and the third row falls below the first screen. Owner decision: the compact grid goes back to the agreed look: two outlined chips, tier flowers + word, star + score,
+   no titles. Large 2x3 / list / phones keep the team's titled version (>= 921px only here). Same markup (the label spans stay in the DOM for screen readers), CSS only. */
+@media (min-width: 921px) {
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-v2t .ui-drts { display: inline-flex; grid-template-columns: none; gap: .3em; inline-size: auto; align-items: center; position: static; container-type: normal; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-drts::after { content: none; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-drts .ui-rt[data-rt] {
+    display: inline-flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: .3em; grid-column: auto; justify-self: auto;
+    block-size: 1.7em; min-inline-size: auto; padding: 0 .7em; border-radius: 99px; background: transparent; box-shadow: inset 0 0 0 1px var(--gl-line);
+    color: var(--gl-text); font: 700 .9em/1 var(--dba-font-sans); text-align: start; white-space: nowrap;
+  }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-drts .ui-rt[data-rt]:hover { background: transparent; box-shadow: inset 0 0 0 1px var(--gl-accent); }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-drts .dba-valuation-label { display: none; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-drts .dba-valuation-value { display: inline-flex; align-items: center; gap: .3em; min-block-size: 0; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .ui-drts .dba-valuation-value :is(.ui-st, .ui-rg) { margin-inline-end: 0; }
+  /* the team's "Fully furnished" row (14px, own line) has no room in the ~150px compact card: it was cut in half; it stays in the large and list cards */
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .dba-furnishing { display: none; }
+}
