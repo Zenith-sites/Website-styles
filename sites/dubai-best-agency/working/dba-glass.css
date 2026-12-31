@@ -1926,7 +1926,7 @@ html.ui-mf-lock { overflow: hidden; }
 .dba-home .ui-dchk { display: none; }
 @media (min-width: 921px) {
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dc { container-type: inline-size; }
-  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) :is(.ui-dph, .ui-dwd) { font-size: clamp(12px, min(var(--ui-cu, 12.5px), 4.2cqw), 17px); }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) :is(.ui-dph, .ui-dwd) { font-size: clamp(calc(12px * max(1, var(--ui-u, 1))), min(var(--ui-cu, 12.5px), 4.2cqw), calc(17px * max(1, var(--ui-u, 1)))); }
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dwd { gap: .2em .45em; padding: .5em 1.1em; }
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dprice { font: 800 1.5em/1.1 var(--dba-font-sans); letter-spacing: -.01em; }
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dname { font: 700 1em/1.2 var(--dba-font-sans); }
@@ -1950,18 +1950,18 @@ html.ui-mf-lock { overflow: hidden; }
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-ddv { position: absolute; z-index: 3; inset-block-end: .55em; inset-inline-start: .55em; max-inline-size: calc(100% - 1.1em); display: inline-flex; align-items: center; gap: .45em; padding: .28em .8em .28em .28em; border-radius: 99px; background: rgb(8 12 26 / .78); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); color: #fff; }
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-ddv b { font: 700 .86em/1.2 var(--dba-font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-ddv .ui-av { inline-size: 1.7em; block-size: 1.7em; font-size: .6em; border-radius: 6px; }
-  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dph { font-size: clamp(12px, min(var(--ui-cu, 12.5px), 4.2cqw), 17px); }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dph { font-size: clamp(calc(12px * max(1, var(--ui-u, 1))), min(var(--ui-cu, 12.5px), 4.2cqw), calc(17px * max(1, var(--ui-u, 1)))); }
 }
 @container (max-width: 345px) {
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dph { flex-basis: 31%; }
-  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) :is(.ui-dph, .ui-dwd) { font-size: clamp(11px, min(var(--ui-cu, 12.5px), 3.9cqw), 17px); }
+  .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) :is(.ui-dph, .ui-dwd) { font-size: clamp(calc(11px * max(1, var(--ui-u, 1))), min(var(--ui-cu, 12.5px), 3.9cqw), calc(17px * max(1, var(--ui-u, 1)))); }
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dwd { padding-inline: .8em; }
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dph em { top: 7px; inset-inline-start: 7px; max-width: calc(100% - 14px); padding: 3px 7px; font-size: 10px; }
   .dba-home .ui-deck[data-view="grid"]:not([data-card="tile"]) .ui-dplan { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 /* list view: the same idea, its own unit (a little larger: the row is wide) */
 @media (min-width: 921px) {
-  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dwd { font-size: clamp(11px, calc(var(--ui-cu, 11px) * 1.2), 17px); }
+  .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dwd { font-size: clamp(calc(11px * max(1, var(--ui-u, 1))), calc(var(--ui-cu, 11px) * 1.2), calc(17px * max(1, var(--ui-u, 1)))); }
   .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dprice { font-size: 1.7em; }
   .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dname { font-size: 1.15em; }
   .dba-home .ui-deck[data-view="list"]:not([data-card="tile"]) .ui-dmeta { font-size: .9em; }
@@ -1980,7 +1980,7 @@ html.ui-mf-lock { overflow: hidden; }
 /* ---- 49. R79: the map pin is a small "Map" pill in the card's bottom corner (inline-end), folded-map icon; text only on wide cards (>= 360px), icon only on small ones.
    The place line gets a small quiet pin glyph at text size (before: an invisible 24px slot under the big teal pin, which did not match the text). ---- */
 .dba-home .ui-pin.is-card { background: #1d1b55; border: 1px solid rgb(255 255 255 / .32); box-shadow: 0 6px 16px rgb(5 8 30 / .4); }
-.dba-home .ui-pin.is-card { font-size: clamp(10.5px, calc(var(--ui-cu, 12.5px) * .92), 15px); height: 2.3em; padding: 0 .9em; gap: .5em; font-weight: 700; }
+.dba-home .ui-pin.is-card { font-size: clamp(calc(10.5px * max(1, var(--ui-u, 1))), calc(var(--ui-cu, 12.5px) * .92), calc(15px * max(1, var(--ui-u, 1)))); height: 2.3em; padding: 0 .9em; gap: .5em; font-weight: 700; }
 .dba-home .ui-pin.is-card svg { inline-size: 1.3em; block-size: 1.3em; }
 .dba-home .ui-pin.is-card.icon { width: 2.5em; height: 2.5em; padding: 0; }
 @media (max-width: 920px) { .dba-home .ui-pin.is-card.icon { width: 30px; height: 30px; } .dba-home .ui-pin.is-card.icon svg { inline-size: 16px; block-size: 16px; } }
@@ -2100,7 +2100,7 @@ html.ui-scroll-lock body { overflow: hidden; }
   .dba-home .ui-deck[data-size="lg"] .ui-dgrid { grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .dba-home .ui-deck[data-size="lg"] .ui-dc { max-height: calc(440px * max(1, var(--ui-u, 1))); }
   .dba-home .ui-deck[data-view="grid"][data-size="lg"]:not([data-card="tile"]) .ui-dph { flex-basis: 36%; }
-  .dba-home .ui-deck[data-view="grid"][data-size="lg"]:not([data-card="tile"]) :is(.ui-dph, .ui-dwd) { font-size: clamp(12.5px, min(calc(var(--ui-cu, 17px) * .76), 3.5cqw), 17px); }          /* the card is as wide as before, only taller: the type grows a little (x1.15), the extra height becomes air */
+  .dba-home .ui-deck[data-view="grid"][data-size="lg"]:not([data-card="tile"]) :is(.ui-dph, .ui-dwd) { font-size: clamp(calc(12.5px * max(1, var(--ui-u, 1))), min(calc(var(--ui-cu, 17px) * .76), 3.5cqw), calc(17px * max(1, var(--ui-u, 1)))); }          /* the card is as wide as before, only taller: the type grows a little (x1.15), the extra height becomes air */
 }
 @media (max-width: 920px) { .dba-home .ui-dvw [data-v="large"] { display: none; } }
 
@@ -2112,9 +2112,9 @@ html.ui-scroll-lock body { overflow: hidden; }
   .dba-home .ui-deck[data-c2="1"] .ui-dwd { display: none !important; }
   .dba-home .ui-deck[data-c2="1"] .ui-dph > .dba-importance { display: none; }          /* the 4-bar pill left the photo: it is the flower chip in the top corner now */
   .dba-home .ui-deck[data-c2="1"] .ui-dc { container-type: inline-size; }
-  .dba-home .ui-deck[data-c2="1"] .ui-dph, .dba-home .ui-deck[data-c2="1"] .ui-dv2 { font-size: clamp(12px, min(var(--ui-cu, 12.5px), 4.2cqw), 17px); }
-  .dba-home .ui-deck[data-c2="1"][data-size="lg"] .ui-dph, .dba-home .ui-deck[data-c2="1"][data-size="lg"] .ui-dv2 { font-size: clamp(12.5px, min(calc(var(--ui-cu, 17px) * .76), 3.5cqw), 17px); }
-  .dba-home .ui-deck[data-c2="1"][data-view="list"] .ui-dph, .dba-home .ui-deck[data-c2="1"][data-view="list"] .ui-dv2 { font-size: clamp(11px, calc(var(--ui-cu, 11px) * 1.2), 17px); }
+  .dba-home .ui-deck[data-c2="1"] .ui-dph, .dba-home .ui-deck[data-c2="1"] .ui-dv2 { font-size: clamp(calc(12px * max(1, var(--ui-u, 1))), min(var(--ui-cu, 12.5px), 4.2cqw), calc(17px * max(1, var(--ui-u, 1)))); }
+  .dba-home .ui-deck[data-c2="1"][data-size="lg"] .ui-dph, .dba-home .ui-deck[data-c2="1"][data-size="lg"] .ui-dv2 { font-size: clamp(calc(12.5px * max(1, var(--ui-u, 1))), min(calc(var(--ui-cu, 17px) * .76), 3.5cqw), calc(17px * max(1, var(--ui-u, 1)))); }
+  .dba-home .ui-deck[data-c2="1"][data-view="list"] .ui-dph, .dba-home .ui-deck[data-c2="1"][data-view="list"] .ui-dv2 { font-size: clamp(calc(11px * max(1, var(--ui-u, 1))), calc(var(--ui-cu, 11px) * 1.2), calc(17px * max(1, var(--ui-u, 1)))); }
   .dba-home .ui-deck[data-c2="1"] .ui-ddv { position: absolute; z-index: 3; inset-block-end: .55em; inset-inline-start: .55em; max-inline-size: calc(100% - 1.1em); display: inline-flex; align-items: center; gap: .45em; padding: .28em .8em .28em .28em; border-radius: 99px; background: rgb(8 12 26 / .78); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); color: #fff; }
   .dba-home .ui-deck[data-c2="1"] .ui-ddv b { font: 700 .86em/1.2 var(--dba-font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
   .dba-home .ui-deck[data-c2="1"] .ui-ddv .ui-av { inline-size: 1.7em; block-size: 1.7em; font-size: .6em; border-radius: 6px; }
@@ -2389,3 +2389,17 @@ html .dba-home.dba-home .zen-hero.ui-mini-s .zen-hero-copy, html .dba-home.dba-h
 /* the bar sits at the window edge now: the speech bubble hangs from the bar's inline-end edge instead of its middle, so it is never cut off */
 .dba-home .zen-hero:is(.ui-mini-c, .ui-mini-s):not(.ui-mini-float) .ui-mhint { left: auto; inset-inline-end: 0; transform: none; text-align: start; max-inline-size: min(280px, calc(100vw - 32px)); }
 .dba-home .zen-hero:is(.ui-mini-c, .ui-mini-s):not(.ui-mini-float) .ui-mhint::before { left: auto; inset-inline-end: 40px; }
+
+/* ============ 67. 2K / 4K / 8K = THE 1920x1080 LOOK, SCALED (R105) ============
+   Owner rule: on bigger screens the page looks like the 1920x1080 one, just larger. `--ui-u` (on the hero) / `--ui-z` (on <html>) = min(width / 1920, height / 1080), >= 1 only on screens bigger than 1920x1080.
+   The hero title, role bar, search strip and toolbar already followed it; two things did not: (1) the card type was capped at 17px (clamp(..., 17px)) while the card itself grew, so 2560x1440 showed small text in huge empty cards:
+   every cap / floor in the card font-size rules above now carries `max(1, var(--ui-u, 1))`; (2) the floating header stayed 56px: it is zoomed by the same factor here (its height token follows, so the hero offset and the glide stay exact).
+   At <= 1920x1080 the factor is 1: nothing changes there. */
+@media (min-width: 1000px) {
+  .dba-home { --dba-header-h: calc(56px * var(--ui-z, 1)); }
+  .dba-home.dba-home .zen-nav { zoom: var(--ui-z, 1); }          /* --ui-z (site-ui.js, on <html>) = how many 1920x1080 screens fit the window: the same variable that already zooms the market section */
+}
+/* the team's titled valuation block (design-local.css) caps its type at 14 / 16px: same scale factor, so the labels grow with the card on 2K / 4K */
+html .dba-home .ui-deck[data-c2="1"] .ui-drts .ui-rt[data-rt] { font-size: clamp(calc(13px * max(1, var(--ui-u, 1))), 5cqi, calc(16px * max(1, var(--ui-u, 1)))); }
+html .dba-home .ui-deck[data-c2="1"] .ui-drts .dba-valuation-label { font-size: clamp(calc(12px * max(1, var(--ui-u, 1))), 4.25cqi, calc(14px * max(1, var(--ui-u, 1)))); }
+html .dba-home .ui-deck[data-c2="1"] .ui-drts .is-none .dba-valuation-value { font-size: calc(12px * max(1, var(--ui-u, 1))); }
