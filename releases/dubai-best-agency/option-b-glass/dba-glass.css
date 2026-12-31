@@ -2403,3 +2403,44 @@ html .dba-home.dba-home .zen-hero.ui-mini-s .zen-hero-copy, html .dba-home.dba-h
 html .dba-home .ui-deck[data-c2="1"] .ui-drts .ui-rt[data-rt] { font-size: clamp(calc(13px * max(1, var(--ui-u, 1))), 5cqi, calc(16px * max(1, var(--ui-u, 1)))); }
 html .dba-home .ui-deck[data-c2="1"] .ui-drts .dba-valuation-label { font-size: clamp(calc(12px * max(1, var(--ui-u, 1))), 4.25cqi, calc(14px * max(1, var(--ui-u, 1)))); }
 html .dba-home .ui-deck[data-c2="1"] .ui-drts .is-none .dba-valuation-value { font-size: calc(12px * max(1, var(--ui-u, 1))); }
+
+/* ============ 68. LARGE 2x3 CARDS: SMALL CAPTIONS OVER THE TWO RANKING MARKS (R106) ============
+   Owner decision: in the 2x3 view the property ranking and the developer evaluation keep a title, small, ABOVE their marks (pill stays the same outlined pill as in the 3x3 view, caption is a quiet 0.68em line over it).
+   Two DOMs, one look: (a) package / preview: the chip is the pill and its caption is a ::before from `data-label` (the label text of the language file); (b) live site: the team's decorator adds `.dba-valuation-label` + `.dba-valuation-value`
+   inside the chip: the chip becomes a transparent column, the value is the pill. Both end up ~1.15em taller than the compact strip (the old titled block was 51px, this is ~38px at 1440x900). >= 921px, `data-size="lg"` only:
+   the 3x3 view has no captions (block 64), the list and phones keep what they had. */
+@media (min-width: 921px) {
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-v2t .ui-drts { display: inline-flex; grid-template-columns: none; gap: .4em; inline-size: auto; max-inline-size: 100%; align-items: flex-end; position: static; container-type: normal; padding-block-start: 1.2em; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts::after { content: none; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt] { position: relative; grid-column: auto; justify-self: auto; font: 700 .84em/1 var(--dba-font-sans); text-align: start; white-space: nowrap; color: var(--gl-text); cursor: pointer; }
+  /* (a) the chip is the pill, the caption floats over it */
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:not(:has(.dba-valuation-label))::before { content: attr(data-label); position: absolute; inset-inline-start: .55em; inset-block-end: calc(100% + .32em); font: 600 .74em/1 var(--dba-font-sans); letter-spacing: .01em; color: var(--ui-i-muted); white-space: nowrap; pointer-events: none; }
+  /* (b) the team's decorated chip: transparent column, label on top, the value is the pill */
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:has(.dba-valuation-label) { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: .32em; block-size: auto; min-inline-size: 0; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:has(.dba-valuation-label):hover { background: transparent; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:has(.dba-valuation-label) .dba-valuation-label { font: 600 .74em/1 var(--dba-font-sans); letter-spacing: .01em; color: var(--ui-i-muted); text-align: start; text-wrap: nowrap; max-inline-size: none; padding-inline-start: .55em; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:has(.dba-valuation-label) .dba-valuation-value { display: inline-flex; align-items: center; justify-content: flex-start; gap: .3em; min-block-size: 0; block-size: 1.7em; padding: 0 .55em; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--gl-line); max-inline-size: none; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:has(.dba-valuation-label):hover .dba-valuation-value { box-shadow: inset 0 0 0 1px var(--gl-accent); }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .dba-valuation-value :is(.ui-st, .ui-rg) { margin-inline-end: 0; }
+  /* a chip without the pill look (package DOM) needs the same pill the compact view has */
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:not(:has(.dba-valuation-label)) { display: inline-flex; align-items: center; gap: .3em; block-size: 1.7em; padding: 0 .55em; border-radius: 99px; background: transparent; box-shadow: inset 0 0 0 1px var(--gl-line); }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:not(:has(.dba-valuation-label)):hover { box-shadow: inset 0 0 0 1px var(--gl-accent); }
+  /* the developer caption is longer than its pill and the pill is the last one in the row: it hangs from the pill's inline-end edge, so it can never run out of the card */
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt="d"]:not(:has(.dba-valuation-label))::before { inset-inline-start: auto; inset-inline-end: .35em; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt="d"]:has(.dba-valuation-label) { align-items: flex-end; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt="d"]:has(.dba-valuation-label) .dba-valuation-label { padding-inline-start: 0; padding-inline-end: .35em; }
+  /* package / preview DOM: the pill is as wide as its caption at least, so the two captions never touch (the live site's column does this by itself) */
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt="d"]:not(:has(.dba-valuation-label)) { min-inline-size: 7.9em; justify-content: center; }
+  html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt="p"]:not(:has(.dba-valuation-label)) { min-inline-size: 5.6em; }
+  /* narrow text column (3 cards across on 1000-1330px screens, ~170px of text): two captioned marks do not fit and stacking them would push the title out of the card,
+     so the captions are dropped there (the marks keep their tooltip / aria-label with the full name) and the marks stay one compact row, as in the 3x3 view */
+  @container (max-width: 400px) {
+    html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-v2t .ui-drts { padding-block-start: 0; align-items: center; }
+    html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:not(:has(.dba-valuation-label))::before { content: none; }
+    html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .dba-valuation-label { display: none; }
+    html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:not(:has(.dba-valuation-label)) { min-inline-size: 0; }
+    html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="lg"] .ui-drts .ui-rt[data-rt]:has(.dba-valuation-label) { align-items: center; }
+  }
+  /* "Fully furnished / Unfurnished" is for the 2x3 and the list only: the 3x3 card never shows it, at any width */
+}
+@media all { html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .dba-furnishing { display: none !important; } }
