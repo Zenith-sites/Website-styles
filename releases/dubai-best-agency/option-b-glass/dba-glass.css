@@ -2368,3 +2368,24 @@ html .dba-home .ui-dchk svg .t { fill: none; stroke: #1a1205; stroke-width: 2.4;
   /* the team's "Fully furnished" row (14px, own line) has no room in the ~150px compact card: it was cut in half; it stays in the large and list cards */
   html .dba-home .ui-deck[data-c2="1"][data-view="grid"][data-size="sm"] .dba-furnishing { display: none; }
 }
+
+/* ============ 65. CARD TITLE = PROJECT NAME; location line = area — unit number (R104) ============
+   Owner decision: the title is the project (not the unit type), the line under it stays the location, and "— Unit 302" follows it when the portal data has a unit number.
+   The unit type is already in the facts row (bed count / studio + size). The unit is a separate non-shrinking span: a long area name gets the ellipsis, the unit number never does.
+   JS (site-ui.js v2html): `.ui-v2n` = project (name when there is no project), `.ui-v2l` = pin + area + `.ui-v2u`; the old "· project" tag (`.ui-v2p`) is gone. */
+.dba-home .ui-v2u { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ============ 66. ROLE BAR ("I'm looking to" / "I am offering as") ALWAYS OPPOSITE THE TITLE (R104) ============
+   Owner decision: on no screen may the two groups drop under the title as a full-width row. JS (site-ui.js placeMini) tries three sizes in order and only then falls back to .ui-mini-low:
+   1. normal (as on desktop)  2. .ui-mini-c: icon chips (label kept for screen readers + title tooltip), tablets / narrow windows  3. .ui-mini-s: the two groups stacked in a narrow column, the title wraps beside it (phones).
+   The bar is never shorter than its content (a short title gives it a few more px; the deck moves down by the same amount). */
+.dba-home .zen-hero.ui-mini-c .ui-mc { min-width: calc(40px * var(--uu, 1)); padding-inline: calc(6px * var(--uu, 1)); }
+.dba-home .zen-hero.ui-mini-c .ui-mc > span, .dba-home .zen-hero.ui-mini-s .ui-mc > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dba-home .zen-hero.ui-mini-s .ui-mini { flex-direction: column; justify-content: flex-start; }
+.dba-home .zen-hero.ui-mini-s .ui-mg { flex: none; }
+.dba-home .zen-hero.ui-mini-s .ui-mc { min-width: 40px; padding-inline: 6px; block-size: 40px; }
+.dba-home .zen-hero.ui-mini-s .ui-mgc { flex: none; }
+html .dba-home.dba-home .zen-hero.ui-mini-s .zen-hero-copy, html .dba-home.dba-home .zen-hero.ui-mini-s .zen-hero-copy h1 { max-width: var(--ui-cmax, none) !important; }
+/* the bar sits at the window edge now: the speech bubble hangs from the bar's inline-end edge instead of its middle, so it is never cut off */
+.dba-home .zen-hero:is(.ui-mini-c, .ui-mini-s):not(.ui-mini-float) .ui-mhint { left: auto; inset-inline-end: 0; transform: none; text-align: start; max-inline-size: min(280px, calc(100vw - 32px)); }
+.dba-home .zen-hero:is(.ui-mini-c, .ui-mini-s):not(.ui-mini-float) .ui-mhint::before { left: auto; inset-inline-end: 40px; }

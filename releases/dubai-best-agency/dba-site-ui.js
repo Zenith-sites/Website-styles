@@ -1945,7 +1945,7 @@
         function actMini() { viaTop(function () { if (inl()) { fromMini(); setTimeout(function () { selectRole(r.key, true); }, 520); } else act(); }); }
         if (inl()) b.setAttribute('aria-pressed', 'false');
         b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('data-role', r.key); b.addEventListener('click', act); (useG && gbox[r.group] || roles).appendChild(b);
-        if (useG && gmini[r.group]) { var mb = el('button', 'ui-mc', '<i>' + svg(r.icon) + '</i><span>' + esc(trs(r.key)) + '</span>' + (r.badge ? '<em class="ui-mdot" title="' + esc(tr('new')) + '"></em>' : '')); mb.type = 'button'; mb.setAttribute('data-role', r.key); mb.setAttribute('aria-label', tr(r.key + '.t')); mb.addEventListener('click', actMini); gmini[r.group].appendChild(mb); }
+        if (useG && gmini[r.group]) { var mb = el('button', 'ui-mc', '<i>' + svg(r.icon) + '</i><span>' + esc(trs(r.key)) + '</span>' + (r.badge ? '<em class="ui-mdot" title="' + esc(tr('new')) + '"></em>' : '')); mb.type = 'button'; mb.setAttribute('data-role', r.key); mb.setAttribute('aria-label', tr(r.key + '.t')); mb.setAttribute('title', trs(r.key)); mb.addEventListener('click', actMini); gmini[r.group].appendChild(mb); }
         var t = el('button', 'ui-rtab', svg(r.icon) + '<span>' + esc(trs(r.key)) + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('data-role', r.key); t.setAttribute('aria-selected', String(r.key === role));
         t.addEventListener('click', function () { if (r.key !== role) swap(r.key); }); tabs.appendChild(t);
       });
@@ -1968,11 +1968,20 @@
       hero.style.setProperty('--ui-pt', Math.round(cb.bottom - hr.top + gap) + 'px');
       if (G && deckOn) placeMini(cb, hr, gap);
     }
-    function placeMini(cb, hr, gap) {                    // the mini bar sits opposite the title with the title's own height; if the title and the language chip leave too little room it moves under the title instead
-      var cr = chip.offsetWidth ? chip.getBoundingClientRect() : { width: 0, left: 1e5, right: -1e5 }, rtl = hero.getAttribute('dir') === 'rtl', cs = getComputedStyle(hero), px = parseFloat(cs.paddingLeft) || 0, side;
-      hero.classList.remove('ui-mini-low'); hero.style.setProperty('--ui-mt', Math.round(cb.top - hr.top) + 'px'); hero.style.setProperty('--ui-mh', Math.round(cb.height) + 'px'); hero.style.setProperty('--ui-cw', Math.round(cr.width) + 'px'); if (cr.width) hero.style.removeProperty('--ui-cg'); else hero.style.setProperty('--ui-cg', '0px');          // no language chip (it lives in the header now): the bar ends exactly on the content's right edge, like the search strip and the cards
-      var need = mini.offsetWidth, room = rtl ? (cb.left - cr.right) : (cr.left - cb.right);
-      if (!(need > 0) || room < need + 24 || cb.height < 92 * Math.max(1, parseFloat(hero.style.getPropertyValue('--ui-u')) || 1)) { hero.classList.add('ui-mini-low'); var mt2 = cb.bottom - hr.top + gap * .5; hero.style.setProperty('--ui-mt2', Math.round(mt2) + 'px'); hero.style.setProperty('--ui-pt2', Math.round(mt2 + mini.offsetHeight + gap * .8) + 'px'); }
+    function placeMini(cb, hr, gap) {                    // the role bar always sits opposite the title: normal (labels) -> .ui-mini-c (icon chips, tablets / narrow windows) -> .ui-mini-s (groups stacked, the title wraps in the rest: phones); under the title (.ui-mini-low) only if even that does not fit
+      var cr = chip.offsetWidth ? chip.getBoundingClientRect() : { width: 0, left: 1e5, right: -1e5 }, rtl = hero.getAttribute('dir') === 'rtl', cs = getComputedStyle(hero), px = parseFloat(cs.paddingLeft) || 0, pxr = parseFloat(cs.paddingRight) || 0, eL = hr.left + px, eR = hr.right - pxr, c = cb, need = 0, t, ok = false, mh, nat;
+      function room() { return cr.width ? (rtl ? c.left - cr.right : cr.left - c.right) : (rtl ? c.left - eL : eR - c.right); }
+      hero.classList.remove('ui-mini-low', 'ui-mini-c', 'ui-mini-s'); hero.style.removeProperty('--ui-cmax');
+      hero.style.setProperty('--ui-cw', Math.round(cr.width) + 'px'); if (cr.width) hero.style.removeProperty('--ui-cg'); else hero.style.setProperty('--ui-cg', '0px');          // no language chip (it lives in the header now): the bar ends exactly on the content's right edge, like the search strip and the cards
+      for (t = 0; t < 3 && !ok; t++) {
+        if (t === 1) hero.classList.add('ui-mini-c');
+        if (t === 2) { hero.classList.remove('ui-mini-c'); hero.classList.add('ui-mini-s'); hero.style.setProperty('--ui-cmax', Math.max(120, Math.floor(eR - eL - mini.offsetWidth - Math.max(12, gap * .5))) + 'px'); c = copy.getBoundingClientRect(); }          // phones: the bar is a narrow column, the title wraps ("property / network.") in what is left
+        need = mini.offsetWidth; ok = need > 0 && room() >= need + (t === 2 ? 8 : 24) && (t > 0 || window.innerWidth >= 921 || !Array.prototype.some.call(mini.querySelectorAll('.ui-mc > span:not(.ui-mdot)'), function (s) { return s.scrollWidth > s.clientWidth + 1; }));          // (tablets: labels cut with an ellipsis = too narrow, next size; desktop keeps its look)
+      }
+      if (!ok) { hero.classList.remove('ui-mini-c', 'ui-mini-s'); hero.style.removeProperty('--ui-cmax'); hero.classList.add('ui-mini-low'); var mt2 = cb.bottom - hr.top + gap * .5; hero.style.setProperty('--ui-mt2', Math.round(mt2) + 'px'); hero.style.setProperty('--ui-pt2', Math.round(mt2 + mini.offsetHeight + gap * .8) + 'px'); return; }
+      mini.style.height = 'auto'; nat = mini.offsetHeight; mini.style.height = ''; mh = Math.max(Math.round(c.height), nat);          // never shorter than its own content: a short title (tablets) gives the bar a few px more, the deck moves down by the same amount
+      hero.style.setProperty('--ui-mt', Math.round(c.top - hr.top) + 'px'); hero.style.setProperty('--ui-mh', mh + 'px');
+      hero.style.setProperty('--ui-pt', Math.round(Math.max(c.bottom - hr.top, c.top - hr.top + mh) + gap) + 'px');
     }
     function chipRect(key) { var c = mini.querySelector('.ui-mc[data-role="' + key + '"]'); return c && c.getBoundingClientRect(); }
     function flyCards(toMiniBar, done) {                 // every role card flies between its place and its chip in the mini bar (translate + scale, one WAAPI animation each)
@@ -2247,10 +2256,17 @@
       var m = D.dirham === false ? null : t.match(/^(.*?)\bAED\b\s*(.*)$/);
       return m ? (m[1].trim() ? '<small class="ui-pf">' + esc(m[1].trim()) + '</small>' : '') + '<i class="ui-dh" role="img" aria-label="AED"></i>' + esc(m[2]) : esc(t);
     }
+    function unitOf(r) {                               // the unit number, only when the portal has one: a data attribute on the card (data-unit-number / data-unit) or "Unit 302" inside the listing name ("1-bedroom apartment \u00b7 Unit 302"); '' when there is none
+      var d = r.card && r.card.dataset, v = d && (d.unitNumber || d.unit || ''), m;
+      if (v) return /^(unit|apt|apartment|flat|villa|office|shop)\b/i.test(v) ? v : 'Unit ' + v;
+      m = String(r.name || '').match(/\b(unit|apt\.?|apartment|flat|villa|office|shop)\s*(?:no\.?|number|#)?\s*([a-z]{0,2}\d[\w-]*)/i);
+      return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + ' ' + m[2] : '';
+    }
     function v2html(r) {
+      var area = r.area; if (r.project && area && area.toLowerCase().indexOf(r.project.toLowerCase()) === 0) area = area.slice(r.project.length).replace(/^[\s,\u00b7\-\u2013\u2014]+/, '') || r.area;          // the project is the title now: "Ivy, Damac Riverside, Dubai Investment Park 2 ..." starts with it, so the line under it starts with the community
       var pt = priceText(r.price), chips = propChip(r) + devChip(r), pin = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
-      return '<span class="ui-dv2"><span class="ui-v2t"><span class="ui-v2e">' + esc(r.project || '') + '</span>' + (chips ? '<span class="ui-drts">' + chips + '</span>' : '') + '</span>'
-        + '<strong class="ui-v2n">' + esc(r.name) + '</strong><span class="ui-v2l">' + pin + '<span>' + esc(r.area) + '</span>' + (r.project ? '<span class="ui-v2p">\u00b7 ' + esc(r.project) + '</span>' : '') + '</span>'
+      return '<span class="ui-dv2"><span class="ui-v2t"><span class="ui-v2e"></span>' + (chips ? '<span class="ui-drts">' + chips + '</span>' : '') + '</span>'
+        + '<strong class="ui-v2n">' + esc(r.project || r.name) + '</strong><span class="ui-v2l">' + pin + '<span>' + esc(area) + '</span>' + (r.project && unitOf(r) ? '<span class="ui-v2u">\u2014 ' + esc(unitOf(r)) + '</span>' : '') + '</span>'
         + chipsHTML(r) + '<span class="ui-v2f"><span class="ui-v2a">' + agentHTML(r) + '</span><span class="ui-v2m' + (pt.replace(/^.*?AED\s*/, '').length > 14 ? ' is-xl' : pt.replace(/^.*?AED\s*/, '').length > 11 ? ' is-long' : '') + '" title="' + esc(r.price) + '">' + priceHTML(pt) + '</span></span></span>';
     }
     var rpop = null;
